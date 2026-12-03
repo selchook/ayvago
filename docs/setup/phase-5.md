@@ -597,3 +597,5 @@ public; when it can't read the studio, the run fails with an error that points h
   (`/en`, `/tr`) and the most important game pages speeds up the first crawl (about ten requests a
   day).
 
+## 5.38 Desktop menu as an icon rail
+**Nothing to set up.** No secrets, env vars, functions or rules; merging deploys the web app.

@@ -70,7 +70,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <script dangerouslySetInnerHTML={{ __html: BAR_COLOR_SCRIPT }} />
         {/* Keeps an early beforeinstallprompt for the install banner (lib/pwa/install-store.ts). */}
         <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
-        {/* The tablet menu rail opens expanded when the player left it so (lib/shell/rail.ts). */}
+        {/* The menu rail opens pinned when the player left it so (lib/shell/rail.ts). */}
         <script dangerouslySetInnerHTML={{ __html: RAIL_BOOTSTRAP_SCRIPT }} />
       </head>
       <body>

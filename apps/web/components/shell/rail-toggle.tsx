@@ -8,6 +8,7 @@ import {
   RAIL_EXPANDED,
   RAIL_STORAGE_KEY,
   RAIL_WIDTHS,
+  DRAWER_WIDTHS,
   writeRailExpanded,
 } from '@/lib/shell/rail';
 import { ChevronLeftIcon, MenuIcon } from '../icons';
@@ -47,13 +48,15 @@ function subscribe(onChange: () => void) {
 }
 
 const isRail = () => window.matchMedia(RAIL_WIDTHS).matches;
+const isDrawer = () => window.matchMedia(DRAWER_WIDTHS).matches;
 
 type Tip = { label: string; top: number; left: number };
 
-// Tablet rail (slice 5.26): the toggle at the top of the side menu expands the icon rail to
-// icons and text, pushing the content, and collapses it again (also with Esc while focus is in
-// the menu). The choice is remembered (lib/shell/rail.ts). While collapsed, hovering or focusing
-// an icon shows its label beside the rail; the rail clips overflow, so the tip is fixed.
+// The rail toggle (slices 5.26, 5.38): at the top of the side menu on tablets and desktops it
+// pins the full menu open, pushing the content, and unpins it again (also with Esc while focus is
+// in the menu). The choice is remembered (lib/shell/rail.ts). On tablets, while collapsed,
+// hovering or focusing an icon shows its label beside the rail (the rail clips overflow, so the
+// tip is fixed); desktops need no tips, since the resting rail opens over the page on hover.
 export function RailToggle({ controls }: { controls: string }) {
   const t = useTranslations('nav');
   const expanded = useSyncExternalStore(subscribe, readExpanded, () => false);
@@ -87,7 +90,7 @@ export function RailToggle({ controls }: { controls: string }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setTip(null);
-      if (isRail() && readExpanded()) {
+      if (!isDrawer() && readExpanded()) {
         setExpanded(false);
         toggle?.focus();
       }

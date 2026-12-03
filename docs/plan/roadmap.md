@@ -583,6 +583,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Portrait cover art for adaptive games: optional `assets.cardPortrait` (360×640) / `cardPortrait2x` (720×1280) WebP; on a phone an `any` game's player cover shows it, in the player's language, filling the portrait stage; desktops and tablets keep the 16:9 card (slice 5.35, [ADR 0029](../adr/0029-adaptive-orientation.md#amendment-portrait-card-art-slice-535))
 - [x] Catalog sync from a private studio: `STUDIO_READ_TOKEN`, falling back to the workflow's token (slice 5.36)
 - [x] Sitemap dates: `lastmod` on game pages (the day the game joined) and list pages (their newest game) (slice 5.37)
+- [x] Desktop menu as an icon rail that opens over the page on hover or focus and can be pinned open; wider page and game stage (slice 5.38, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-desktop-icon-rail-slice-538))
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator

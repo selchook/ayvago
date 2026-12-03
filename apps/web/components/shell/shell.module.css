@@ -1,5 +1,6 @@
-/* App shell: top bar across the page; the full side menu on desktop, a collapsible icon rail on
-   tablets and a drawer behind the top bar's menu button on phones (slice 5.26). */
+/* App shell: top bar across the page; on desktop an icon rail that opens over the page on hover
+   (or stays open when pinned), a collapsible icon rail on tablets and a drawer behind the top
+   bar's menu button on phones (slices 5.26, 5.38). */
 
 .shell {
   /* The top bar grows by the top safe area: the iPhone status bar in the installed app
@@ -496,6 +497,144 @@ button.navItem {
 /* Locks the page behind the open drawer. */
 :global(html[data-drawer-open]) {
   overflow: hidden;
+}
+
+/* ---------- Desktop: an icon rail that opens over the page on hover ----------
+   The menu rests as a narrow column of icons, so the page (and a game's stage) gets the width.
+   Pointing at the rail, or tabbing into it, opens the full menu over the page without moving it;
+   leaving closes it again. The toggle at the top pins the full menu open instead, pushing the
+   page as on tablets (the choice is remembered, lib/shell/rail.ts). */
+@media (min-width: 1024px) {
+  .shell {
+    --rail-w: 76px;
+    --rail-open-w: 248px;
+    transition: grid-template-columns var(--motion-base) var(--easing);
+  }
+
+  :global(html[data-rail='expanded']) .shell {
+    --rail-w: var(--rail-open-w);
+  }
+
+  /* The rail keeps its column; when it opens it grows past it, over the page. */
+  .sideNav {
+    z-index: 30;
+    width: var(--rail-w);
+    padding: 12px 10px;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transition:
+      width var(--motion-base) var(--easing),
+      box-shadow var(--motion-base) var(--easing);
+  }
+
+  /* Opens after a short pause, so a pointer only passing over the rail does not open it. */
+  :global(html:not([data-rail='expanded'])) .sideNav:focus-within {
+    width: var(--rail-open-w);
+    box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / 0.18));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(html:not([data-rail='expanded'])) .sideNav:hover {
+      width: var(--rail-open-w);
+      box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / 0.18));
+      transition-delay: 120ms;
+    }
+  }
+
+  [data-theme='arcade'] .sideNav:hover,
+  [data-theme='arcade'] .sideNav:focus-within {
+    box-shadow: 6px 0 0 #000;
+  }
+
+  .railToggle {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 8px 6px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      background var(--motion-fast) var(--easing),
+      color var(--motion-fast) var(--easing);
+  }
+
+  .railToggle:hover {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--text);
+  }
+
+  /* Every item keeps its icon in the same place, open or not: a 56 px lane at the left. */
+  .sideNav .navItem {
+    gap: 14px;
+    padding: 10px 16px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  .sideNav .navItem svg {
+    flex-shrink: 0;
+  }
+
+  .sideNav .navLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity var(--motion-fast) var(--easing);
+  }
+
+  /* The current page: an accent bar at the rail's edge, so it reads even with the labels hidden. */
+  .sideNav .navItem[aria-current='page'] {
+    position: relative;
+  }
+
+  .sideNav .navItem[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: -10px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--accent);
+  }
+
+  /* Overflow is clipped for the fade, so keep flexbox from squeezing these to nothing when the
+     menu is taller than the screen (the rail scrolls instead). */
+  .sideNav > *,
+  .sideNav .navHeading {
+    flex-shrink: 0;
+  }
+
+  .sideNav .navHeading {
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity var(--motion-fast) var(--easing);
+  }
+
+  /* Resting (not open, not pinned): icons only. The labels fade out but stay in place for
+     screen readers; the categories heading becomes a thin rule. */
+  :global(html:not([data-rail='expanded'])) .sideNav:not(:hover, :focus-within) .navLabel {
+    opacity: 0;
+  }
+
+  :global(html:not([data-rail='expanded'])) .sideNav:not(:hover, :focus-within) .navHeading {
+    opacity: 0;
+    height: 1px;
+    margin: 12px 8px;
+    background: var(--border);
+  }
+
+  @media not ((hover: hover) and (pointer: fine)) {
+    :global(html:not([data-rail='expanded'])) .sideNav:not(:focus-within) .navLabel {
+      opacity: 0;
+    }
+  }
 }
 
 /* ---------- Tablet: the icon rail, expandable to the full menu ---------- */

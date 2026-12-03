@@ -15,7 +15,12 @@
   display: none;
 }
 
+/* As wide as the column allows, but never wider than a 16:9 stage of the height the screen
+   leaves: on a very wide screen the player stays centred instead of letterboxing the game. */
 .player {
+  width: 100%;
+  max-width: calc(min(80dvh, 100dvh - var(--topbar-h, 60px) - 36px) * 16 / 9);
+  justify-self: center;
   display: grid;
   gap: 0;
   border-radius: var(--radius-lg);

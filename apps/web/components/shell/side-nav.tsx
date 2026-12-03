@@ -5,8 +5,9 @@ import { RailToggle } from './rail-toggle';
 
 export const SIDE_NAV_ID = 'side-nav';
 
-// The side menu: the full menu on desktop, a collapsible icon rail on tablets (the toggle only
-// shows there). Phones use the drawer behind the top bar's menu button instead.
+// The side menu: an icon rail on tablets and desktops (on desktops it opens over the page on
+// hover; the toggle pins it open on both). Phones use the drawer behind the top bar's menu
+// button instead.
 export async function SideNav() {
   const t = await getTranslations('nav');
   return (

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 
 // Link that marks itself as the current page; "/" only matches exactly. `label` names the link
-// where its text may be hidden (the collapsed tablet rail shows icons only).
+// where its text may be hidden (the resting rail shows icons only).
 export function NavLink({
   href,
   className,

@@ -41,3 +41,20 @@ The owner asked for a hamburger menu on phones with every category, as on deskto
   further, down to 64 px wide, when the account menu or an invite bell needs the room.
 - While the drawer is open the rest of the page, a running game's iframe included, is inert.
   Nothing listens for gestures or keys while it is closed, so it never takes input from a game.
+
+## Amendment: desktop icon rail (slice 5.38)
+*2026-12-03.* The owner asked for the desktop category menu to collapse to icons and open when the
+pointer is on it, as large game portals do, so the page and a game's stage get the width.
+
+- **Desktop (1024 px and wider)** now rests as a 76 px icon rail. Pointing at it (after a 120 ms
+  pause, fine pointers only) or moving keyboard focus into it opens the full menu **over** the page,
+  without moving it; leaving closes it. Opening on hover over the page, rather than pushing it,
+  keeps a running game and the page still while the player reaches for the menu.
+- The toggle that expands the tablet rail now also exists on desktops, where it **pins** the full
+  menu open and pushes the page, for players who want the old layout. It shares the remembered
+  `ayvago-rail` choice, so a player who pinned it keeps it pinned.
+- Tablets and phones keep this ADR's rail and drawer. Tablets do not open on hover: touch has no
+  hover, and their tips already name the icons.
+- The game player is capped at a 16:9 stage of the screen's height and centred, so the wider column
+  makes the stage bigger without letterboxing the game on very wide screens.
+
