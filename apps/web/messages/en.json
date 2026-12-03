@@ -448,7 +448,6 @@
     "refreshAccess": "Refresh access",
     "loadFailed": "Could not load this list. Check the Firestore indexes and try again.",
     "actionFailed": "The action failed. Try again.",
-    "guest": "guest",
     "sort": {
       "ascending": "Sort by {column}, ascending",
       "descending": "Sort by {column}, descending",
@@ -466,13 +465,12 @@
     "flags": {
       "title": "Flagged scores ({count})",
       "intro": "Scores held back by the automatic checks. Approve to put a score on the boards, reject to drop it, or ban the player.",
-      "empty": "Nothing to review.",
+      "empty": "Every recent score passed the automatic checks. New flags show up here.",
       "durations": "Run length: {server} s by the server clock, {client} s reported by the browser",
       "continued": "used a continue",
       "approve": "Approve",
       "reject": "Reject",
       "ban": "Ban player",
-      "confirmBan": "Confirm ban",
       "reasons": {
         "too-fast": "Too many points per second",
         "max-score": "Over the maximum score",
@@ -483,7 +481,10 @@
         "approve": "Approved the score of {name}.",
         "reject": "Rejected the score of {name}.",
         "ban": "Banned {name}; their scores and votes were removed."
-      }
+      },
+      "emptyTitle": "Nothing to review",
+      "checkAgain": "Check again",
+      "reasonsLabel": "Why it was flagged"
     },
     "games": {
       "title": "Games",
@@ -492,7 +493,16 @@
       "plays7d": "Plays (7 days)",
       "votes": "Votes",
       "quality": "Quality",
-      "trend": "Trend"
+      "trend": "Trend",
+      "filter": "Filter games",
+      "filterPlaceholder": "Filter by name or id",
+      "clearFilter": "Clear the filter",
+      "shown": "{shown} of {total} games",
+      "count": "{count, plural, one {# game} other {# games}}",
+      "noMatch": "No game matches “{query}”.",
+      "likes": "Likes",
+      "dislikes": "Dislikes",
+      "liked": "{percent}% liked"
     },
     "report": {
       "title": "Players and plays",
@@ -576,7 +586,9 @@
       "title": "Negative feedback (last 14 days)",
       "count": "{count, plural, one {# feedback form} other {# feedback forms}}",
       "comments": "Latest comments",
-      "noComments": "No comments yet."
+      "noComments": "No comments yet.",
+      "reasons": "Reasons",
+      "none": "No negative feedback in the last 14 days."
     },
     "players": {
       "title": "Players",
@@ -585,10 +597,12 @@
       "none": "No player found.",
       "ban": "Ban",
       "unban": "Lift ban",
-      "bannedBadge": "banned",
       "banned": "Banned {name}; their scores and votes were removed.",
       "unbanned": "Lifted the ban on {name}.",
-      "joined": "joined {date}"
+      "joined": "joined {date}",
+      "hint": "The exact username (any case for registered names) or a full uid.",
+      "noneHint": "Check the spelling: the search needs the exact username or a full uid.",
+      "clear": "Clear search"
     },
     "appCheck": {
       "title": "App Check",
@@ -600,11 +614,19 @@
       "notReadyHint": "Not ready yet: enforcing needs at least 20 sessions in the last day, 95% of them verified. If the share stays near 0%, the App Check site key is not set up (see the Phase 2 setup checklist).",
       "enforce": "Turn on enforcement",
       "force": "Enforce anyway",
-      "confirmForce": "Confirm: unverified players will be refused",
+      "confirmForce": "Fewer than 95% of the last day's sessions were verified: players whose browsers fail App Check will be refused.",
       "monitor": "Back to monitoring",
       "enforced": "Enforcement is on.",
       "monitoring": "Back to monitoring; unverified calls are accepted again.",
-      "notReady": "Not enough verified sessions yet to enforce safely."
+      "notReady": "Not enough verified sessions yet to enforce safely.",
+      "statusMonitor": "Monitoring",
+      "statusEnforce": "Enforcing",
+      "modeTitle": "Mode",
+      "shareTitle": "Verified sessions",
+      "shareHint": "Game sessions of the last 24 hours that carried a valid App Check token. The line marks the 95% that enforcing needs.",
+      "shareCount": "{verified} of {sessions} sessions",
+      "confirmTitle": "Turn on enforcement?",
+      "confirmBody": "Score and vote calls without a valid App Check token are refused within a minute. You can switch back to monitoring here at any time."
     },
     "ads": {
       "title": "Ads",
@@ -680,6 +702,32 @@
         "confirm": "Turn ads on",
         "cancel": "Cancel"
       }
+    },
+    "intro": "Review flagged scores, follow the games and players, and switch App Check and ads.",
+    "tabsLabel": "Admin sections",
+    "tabCount": "{count, plural, one {# score to review} other {# scores to review}}",
+    "retry": "Try again",
+    "loadFailedTitle": "Could not load this",
+    "close": "Close",
+    "cancel": "Cancel",
+    "notAdminTitle": "Admins only",
+    "signIn": "Sign in",
+    "home": "Go to the home page",
+    "overview": {
+      "label": "Overview",
+      "flags": "Flagged scores",
+      "games": "Live games",
+      "plays": "Plays (7 days)",
+      "appCheck": "App Check",
+      "ads": "Ads"
+    },
+    "chips": {
+      "guest": "Guest",
+      "banned": "Banned"
+    },
+    "ban": {
+      "title": "Ban {name}?",
+      "body": "{name}'s board scores, votes and play stats are removed, and they are signed out everywhere. You can lift the ban under Players, but the removed data does not come back."
     }
   },
   "install": {

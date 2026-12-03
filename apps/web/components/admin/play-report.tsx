@@ -13,6 +13,10 @@ import { useState } from 'react';
 import { downloadCsv } from '@/lib/admin/csv';
 import { gameCsvRows, playerCsvRows, reportFileName, splitDuration } from '@/lib/admin/play-report';
 import { playReport } from '@/lib/admin/queries';
+import { ShelfHeader } from '../catalog/shelf-header';
+import { DownloadIcon } from '../icons';
+import { AlertIcon, ChartIcon, RefreshIcon } from './admin-icons';
+import { Skeleton } from './admin-parts';
 import styles from './admin.module.css';
 import { SortableTh } from './sortable-th';
 import { useTableSort, type SortColumn } from './use-table-sort';
@@ -55,10 +59,17 @@ export function PlayReportPanel({ titles }: { titles: Record<string, string> }) 
 
   return (
     <section className={styles.card} aria-labelledby="report-heading" aria-busy={busy}>
-      <h2 id="report-heading">{t('title')}</h2>
+      <ShelfHeader headingId="report-heading" title={t('title')} icon={<ChartIcon />} />
       <p className={styles.note}>{t('intro')}</p>
       <div className={styles.actions}>
-        <button type="button" className={styles.button} disabled={busy} onClick={run}>
+        <button
+          type="button"
+          className={styles.button}
+          disabled={busy}
+          aria-busy={busy}
+          onClick={run}
+        >
+          {report ? <RefreshIcon size={18} /> : <ChartIcon size={18} />}
           {busy ? t('running') : report ? t('rerun') : t('run')}
         </button>
         {report && !busy ? (
@@ -73,18 +84,26 @@ export function PlayReportPanel({ titles }: { titles: Record<string, string> }) 
         ) : null}
       </div>
       {busy ? (
-        <p role="status" className={styles.note}>
-          {t('runningHint')}
-        </p>
+        <>
+          <p role="status" className={styles.note}>
+            {t('runningHint')}
+          </p>
+          {report ? null : <Skeleton kind="rows" count={5} />}
+        </>
       ) : null}
       {failed ? (
-        <div role="alert">
-          <p className={styles.message}>{t('failed')}</p>
-          {detail ? (
-            <p className={styles.note}>
-              {t('failedDetail')} <code>{detail}</code>
-            </p>
-          ) : null}
+        <div role="alert" className={styles.errorCard}>
+          <span className={styles.errorIcon} aria-hidden="true">
+            <AlertIcon size={22} />
+          </span>
+          <div className={styles.errorText}>
+            <p className={styles.errorTitle}>{t('failed')}</p>
+            {detail ? (
+              <p>
+                {t('failedDetail')} <code className={styles.uid}>{detail}</code>
+              </p>
+            ) : null}
+          </div>
         </div>
       ) : null}
       {report ? <Report report={report} titles={titles} /> : null}
@@ -218,7 +237,9 @@ export function Report({ report, titles }: { report: PlayReport; titles: Record<
       </p>
       <p className={styles.note}>{t('kindsNote')}</p>
 
-      <h3>{t('summary.title')}</h3>
+      <div className={styles.subHead}>
+        <h3>{t('summary.title')}</h3>
+      </div>
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>
@@ -274,10 +295,11 @@ export function Report({ report, titles }: { report: PlayReport; titles: Record<
         </table>
       </div>
 
-      <div className={styles.sectionHead}>
+      <div className={styles.subHead}>
         <h3>{t('games.title')}</h3>
         {report.games.length > 0 ? (
           <button type="button" className={styles.plain} onClick={downloadGames}>
+            <DownloadIcon size={18} />
             {t('csv.download')}
           </button>
         ) : null}
@@ -285,7 +307,7 @@ export function Report({ report, titles }: { report: PlayReport; titles: Record<
       {report.games.length === 0 ? (
         <p className={styles.note}>{t('games.empty')}</p>
       ) : (
-        <div className={styles.tableWrap}>
+        <div className={styles.tableWrap} data-scroll="">
           <table className={styles.table}>
             <thead>
               <tr>
@@ -354,10 +376,11 @@ export function Report({ report, titles }: { report: PlayReport; titles: Record<
         </div>
       )}
 
-      <div className={styles.sectionHead}>
+      <div className={styles.subHead}>
         <h3>{t('players.title', { count: report.playerCount })}</h3>
         {report.players.length > 0 ? (
           <button type="button" className={styles.plain} onClick={downloadPlayers}>
+            <DownloadIcon size={18} />
             {t('csv.download')}
           </button>
         ) : null}
@@ -373,7 +396,7 @@ export function Report({ report, titles }: { report: PlayReport; titles: Record<
       {report.players.length === 0 ? (
         <p className={styles.note}>{t('players.empty')}</p>
       ) : (
-        <div className={styles.tableWrap}>
+        <div className={styles.tableWrap} data-scroll="">
           <table className={`${styles.table} ${styles.top}`}>
             <thead>
               <tr>

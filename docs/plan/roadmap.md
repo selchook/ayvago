@@ -599,6 +599,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Search page polish: a hero with the query and a large field, ranked accent- and Turkish-insensitive matching with the query marked, matching categories, a category filter and four orders in the address, "Did you mean", popular searches and shelves, an accessible top-bar combobox (slice 5.50)
 - [x] Lobby page polish: a hero with card art, live chips and the three ways to start, tables as cards with seat faces and the player's own table first, players with level tags and presence dots, skeletons, a friendly empty state, invite toasts with a countdown bar (slice 5.51)
 - [x] Mouse drag on the horizontal rows: shelves, the spotlight and the category chips can be dragged sideways with the mouse and settle on a snap point (slice 5.53)
+- [x] Admin panel polish: an overview hero, an accessible tab strip kept in the address, review cards for flagged scores with a ban confirmation, a filterable games table, player rows, App Check and ads as setting cards, skeletons, error cards and toasts (slice 5.55)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator
