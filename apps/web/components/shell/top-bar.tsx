@@ -1,8 +1,8 @@
-import { gameCategories, type Locale } from '@ayvago/shared';
+import type { Locale } from '@ayvago/shared';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { gameTitle, getAllGames, getTableGames } from '@/lib/catalog';
-import { gameSearchText } from '@/lib/catalog/tiles';
+import { searchGroupNames, searchSources } from '@/lib/catalog/search-sources';
 import { getTickerContent } from './ticker-items';
 import { AccountMenu } from '../account/account-menu';
 import { InviteCenter } from '../lobby/invite-center';
@@ -22,22 +22,22 @@ import styles from './shell.module.css';
 
 export async function TopBar() {
   const games = getAllGames();
-  const [t, tn, ticker, tc, locale] = await Promise.all([
+  const [t, tn, ticker, tc, locale, searchNames] = await Promise.all([
     getTranslations('metadata'),
     getTranslations('nav'),
     getTickerContent(games.length),
     getTranslations('categories'),
     getLocale() as Promise<Locale>,
+    searchGroupNames(),
   ]);
-  const searchEntries: SearchEntry[] = games.map((game) => {
-    const categories = gameCategories(game.manifest).map((category) => tc(category));
-    return {
-      slug: game.slug,
-      title: gameTitle(game, locale),
-      categories: categories.slice(0, 3).join(' · '),
-      search: gameSearchText(game, categories),
-    };
-  });
+  // The top bar's suggestions match titles, tags and categories; descriptions only on the page.
+  const searchEntries: SearchEntry[] = searchSources(games, locale).map((source) => ({
+    ...source,
+    meta: source.categories
+      .slice(0, 3)
+      .map((category) => tc(category))
+      .join(' · '),
+  }));
   // Titles for table invites (docs/adr/0019): only table games are invited to.
   const tableTitles = Object.fromEntries(
     getTableGames().map((game) => [game.slug, gameTitle(game, locale)]),
@@ -64,7 +64,7 @@ export async function TopBar() {
         <span className="visually-hidden">{t('title')}</span>
       </Link>
       <SloganTicker {...ticker} />
-      <TopSearch games={searchEntries} />
+      <TopSearch games={searchEntries} names={searchNames} />
       <div className={styles.topActions}>
         {/* Phones: search sits here as an icon (the field above is hidden below 640 px). */}
         <Link
