@@ -407,4 +407,7 @@ recent players and invites from anywhere (§7e) shipped with slice 5.21
 ([plan](../plan/phase-5.md#521-site-wide-online-status-and-recent-players--code)). Two-seat
 tables and the lobby for Tavla (§7a) shipped with slice 5.29
 ([plan](../plan/phase-5.md#529-tavla-in-the-lobby-two-seat-tables--code)) on the platform; the
-studio flags Tavla with `"multiplayer": 2` and ends its round when the opponent leaves.
+studio flags Tavla with `"multiplayer": 2` and ends its round when the opponent leaves. The
+lobby page was polished (a hero with live chips and actions, table cards, player rows with levels
+and presence, loading, empty and error states; UI only) in slice 5.51
+([plan](../plan/phase-5.md#551-lobby-page-polish--code)).

@@ -48,6 +48,29 @@
   align-self: center;
 }
 
+/* A game's card art in the tile (the game lobby, slice 5.51): 16:9, edge to edge. */
+.heroIcon[data-art] {
+  width: 160px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.heroIcon[data-art] > * {
+  width: 100%;
+  padding: 0;
+}
+
+/* The row under the intro (the lobby's chips and actions), aligned with the title. */
+.heroExtra {
+  grid-column: 2;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 6px;
+}
+
 .heroHead {
   display: flex;
   flex-wrap: wrap;
@@ -423,6 +446,20 @@ ul.grid {
   filter: brightness(1.08);
 }
 
+/* A button action (the lobby's "Open a table"). */
+button.emptyAction {
+  gap: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.emptyAction:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .readMore > svg,
   .segment,
@@ -458,6 +495,17 @@ ul.grid {
   .heroIcon > svg {
     width: 28px;
     height: 28px;
+  }
+
+  .heroIcon[data-art] {
+    width: 104px;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  .heroExtra {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 
   .heroHead {

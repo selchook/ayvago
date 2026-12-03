@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
+  gameCardArt,
   gamePath,
   gameTitle,
   getAllGames,
@@ -46,6 +47,13 @@ export function LobbyPage({ locale, slug }: { locale: Locale; slug: string }) {
       gameTitles={Object.fromEntries(
         getAllGames().map((other) => [other.manifest.id, gameTitle(other, locale)]),
       )}
+      // The hero shows the game's card art in the page's language, else its cover (slice 5.51).
+      art={{
+        id: game.manifest.id,
+        category: game.manifest.category,
+        ...gameCardArt(game, locale),
+        cover: game.coverUrl,
+      }}
     />
   );
 }

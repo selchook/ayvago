@@ -4,9 +4,15 @@ import styles from './list.module.css';
 
 type Href = ComponentProps<typeof Link>['href'];
 
+/** A link to another page, or (in client components) a button that acts on this one. */
+type EmptyAction =
+  | { href: Href; label: string }
+  | { onClick: () => void; label: string; icon?: ReactNode; disabled?: boolean };
+
 /**
  * A friendly empty list (slice 5.47): an icon tile, a short title, one line of help and a call
- * to action. Hook-free, so client lists (favorites, your most played) render it.
+ * to action. Hook-free, so client lists (favorites, your most played) render it. The game lobby
+ * (slice 5.51) uses a button action ("Open a table") and the same card for its error states.
  */
 export function EmptyState({
   icon,
@@ -19,7 +25,7 @@ export function EmptyState({
   /** Left out where the line of help says it all. */
   title?: string;
   text: string;
-  action: { href: Href; label: string };
+  action: EmptyAction;
   /** Extra help between the text and the action (the favorites page's three steps). */
   children?: ReactNode;
 }) {
@@ -31,9 +37,21 @@ export function EmptyState({
       {title ? <p className={styles.emptyTitle}>{title}</p> : null}
       <p className={styles.emptyText}>{text}</p>
       {children}
-      <Link href={action.href} className={styles.emptyAction}>
-        {action.label}
-      </Link>
+      {'href' in action ? (
+        <Link href={action.href} className={styles.emptyAction}>
+          {action.label}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className={styles.emptyAction}
+          onClick={action.onClick}
+          disabled={action.disabled}
+        >
+          {action.icon}
+          {action.label}
+        </button>
+      )}
     </div>
   );
 }
