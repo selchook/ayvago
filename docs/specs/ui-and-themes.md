@@ -105,6 +105,7 @@ rank chip on each (gold, silver and bronze for the top three) and a compact play
 
 ### 3.4 Profile, Leaderboard, Settings, Search
 Profile and settings per the [accounts spec](accounts.md); full leaderboard page per the [leaderboards spec](leaderboards.md); search page with instant results (title, tags; localized titles in both locales).
+*Implementation (slice 5.45):* the profile page is laid out as the player's home: a hero (character portrait with the level ring, name, XP bar, four headline numbers), then the sections Progress and badges, Personal bests, Settings, Account and Data behind an in-page navigation that is a sticky column from 940 px of page width and five tabs on phones. Settings are label-and-control rows (stacked on phones) with switches and segmented controls; deletion is a separate danger zone. Semantic tokens only; Arcade keeps square corners and hard black edges. Details in the [accounts spec](accounts.md#15-implementation-status).
 *Implementation (slice 2.10):* `/search?q=` filters the catalog as the player types. Matching ignores case and accents and folds the Turkish ı, so "yilan" finds "Yılan". A game matches on its titles in every locale, its slug and its category names. The top bar suggests up to six games and Enter opens the page. The page is `noindex`.
 
 ## 4. Components (`packages/ui`)

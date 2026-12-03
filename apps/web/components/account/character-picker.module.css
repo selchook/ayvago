@@ -2,6 +2,8 @@
 
 .grid {
   display: grid;
+  width: 100%;
+  max-width: 640px;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   margin: 0;
@@ -100,6 +102,13 @@
 [data-theme='arcade'] .option,
 [data-theme='arcade'] .option:has(input:checked)::before {
   border-radius: 0;
+}
+
+[data-theme='arcade'] .option:has(input:checked) {
+  border-color: #000;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 4px 0 #000;
 }
 
 @media (max-width: 520px) {

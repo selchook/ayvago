@@ -276,11 +276,8 @@
     "guestStart": "No account needed to play: press Play on any game and you start as a guest.",
     "deletedNotice": "Your account and all of its data were deleted.",
     "memberSince": "Member since {date}",
-    "statFavorites": "Favorites",
-    "statRecent": "Recently played",
-    "statBests": "Personal bests",
     "bestsTitle": "Personal bests",
-    "bestsEmpty": "Finish a game to record your first personal best.",
+    "bestsEmpty": "Finish a game and your best score lands here, with a link back to beat it.",
     "settingsTitle": "Settings",
     "avatar": "Avatar",
     "avatarIcon": "Avatar icon",
@@ -375,7 +372,42 @@
     "onlineHint": "Players you have played with see when you are online and can invite you to a table. When this is off you appear offline everywhere, game lobbies included, and nobody can invite you.",
     "invitesTitle": "Table invites",
     "invitesToggle": "Let other players invite me to their table",
-    "invitesHint": "When this is off, nobody can invite you and you get no invite notifications. You can still sit at any open table."
+    "invitesHint": "When this is off, nobody can invite you and you get no invite notifications. You can still sit at any open table.",
+    "heroLabel": "Your player card",
+    "statsLabel": "Highlights",
+    "statBadges": "Badges",
+    "statPending": "–",
+    "guestCallout": "You are playing as a guest. Sign in to keep your level, badges and bests on every device.",
+    "guestCalloutAction": "Save my progress",
+    "nav": {
+      "label": "Profile sections",
+      "progress": "Progress",
+      "bests": "Bests",
+      "settings": "Settings",
+      "account": "Account",
+      "data": "Data"
+    },
+    "bestsEmptyTitle": "No personal bests yet",
+    "bestsEmptyAction": "Find a game",
+    "bestsCount": "{count, plural, one {# game} other {# games}}",
+    "bestsShowAll": "Show all ({count})",
+    "bestsShowFewer": "Show fewer",
+    "avatarHint": "Shown next to your name when you have not picked a character.",
+    "appearanceHint": "The theme and colour mode of the site on this device.",
+    "languageHint": "The language of the site and of the games.",
+    "usernameTitle": "Your name on leaderboards and at tables.",
+    "sessionTitle": "Signed in",
+    "guestSaveTitle": "Save your progress",
+    "exportTitle": "Download my data",
+    "dangerTitle": "Danger zone",
+    "signedOut": {
+      "title": "Make Ayvago yours",
+      "body": "Sign in to keep your scores, level and badges on every device.",
+      "perkProgress": "Earn XP, level up and collect badges",
+      "perkBests": "Keep your personal bests everywhere",
+      "perkCharacter": "Pick the character you play as",
+      "keepPlaying": "Browse games"
+    }
   },
   "admin": {
     "title": "Admin panel",
@@ -958,7 +990,7 @@
     "settingsLink": "Change in profile settings"
   },
   "progress": {
-    "title": "Progress",
+    "title": "Progress and badges",
     "loading": "Loading your progress…",
     "level": "Level {level}",
     "chipLabel": "Level {level}: {xp} XP to level {next}",
@@ -972,7 +1004,6 @@
     "statCategories": "Categories",
     "statBests": "Records beaten",
     "statPlayTime": "Play time",
-    "statBadges": "Achievements",
     "playHours": "{hours} h {minutes} min",
     "playMinutes": "{minutes} min",
     "count": "{value}/{target}",
@@ -1003,7 +1034,9 @@
     "rarityNone": "No player yet",
     "rarityLabel": "Rarity: {tier}, {share}",
     "recent": "New",
-    "newBadge": "New badge!"
+    "newBadge": "New badge!",
+    "showAllBadges": "Show all {count} badges",
+    "showFewerBadges": "Show fewer badges"
   },
   "achievements": {
     "first-run": {

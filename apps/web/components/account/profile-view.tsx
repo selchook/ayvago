@@ -1,10 +1,17 @@
 'use client';
 
 import {
+  CHARACTER_IDS,
+  characterPreviewPath,
   LOCALE_NATIVE_NAMES,
   USERNAME_COOLDOWN_DAYS,
   usernameProblem,
   type AchievementContext,
+  type AchievementStats,
+  type BestEntry,
+  type GameCategory,
+  type ProgressSummary,
+  type RecentEntry,
 } from '@ayvago/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -18,6 +25,7 @@ import {
   type AvatarColor,
   type AvatarPreset,
 } from '@/lib/account/avatars';
+import { profileBests } from '@/lib/account/bests';
 import {
   changeUsername,
   connectProvider,
@@ -33,16 +41,29 @@ import {
   type UsernameResult,
 } from '@/lib/account/store';
 import { SIGN_IN_PROVIDERS } from '@/lib/account/sign-in-flow';
-import { formatScore, type ScoreFormat } from '@/lib/format';
-import { useBestScores, useFavorites, useRecent } from '@/lib/library';
-import { FacebookLogo, GoogleLogo } from '../icons';
+import { type ScoreFormat } from '@/lib/format';
+import { useBestScores, useRecent } from '@/lib/library';
+import { useAchievementStats } from '@/lib/progress/rarity';
+import { useProgressSummary } from '@/lib/progress/summary';
+import {
+  DownloadIcon,
+  ExitIcon,
+  FacebookLogo,
+  GoogleLogo,
+  SparkleIcon,
+  TrophyIcon,
+  UserIcon,
+} from '../icons';
 import pageStyles from '../page.module.css';
 import { ThemeControls } from '../theme-controls';
-import { Avatar } from './avatar';
 import { AvatarGlyphIcon } from './avatar-glyph';
 import { CharacterPicker } from './character-picker';
+import { BestsSection } from './profile-bests';
+import { ProfileHero } from './profile-hero';
+import { ProfileNav } from './profile-nav';
 import { ProgressSection } from './progress-section';
 import { RecentSection, type TableGame } from './recent-section';
+import { SettingRow } from './setting-row';
 import { SignInButtons } from './sign-in-buttons';
 import { useProvidersLabel } from './providers-label';
 import menuStyles from './account.module.css';
@@ -53,11 +74,19 @@ export type ProfileGame = {
   /** Manifest id (recent players and presence name games by it). */
   gameId: string;
   title: string;
+  category: GameCategory;
   scoreFormat: ScoreFormat;
   scoreLabel: string;
   /** Seats per table for live table games (recent players can be invited to them); else null. */
   tableSize: number | null;
+  /** The game's card art in the page's language and its cover (personal bests, slice 5.45). */
+  card: string | null;
+  card2x: string | null;
+  cover: string | null;
 };
+
+export type SignedInAccount = Extract<ReturnType<typeof useAccount>, { status: 'signedIn' }>;
+export type SignedInProfile = NonNullable<SignedInAccount['profile']>;
 
 export function ProfileView({
   games,
@@ -70,10 +99,14 @@ export function ProfileView({
   const t = useTranslations('profile');
   const account = useAccount();
   const [deleted, setDeleted] = useState(false);
+  // The signed-in page and the signed-out invitation carry their own visible heading.
+  const ready =
+    (account.status === 'signedIn' && account.profile !== null) ||
+    (account.status === 'signedOut' && !deleted);
 
   return (
     <>
-      <header className={pageStyles.header}>
+      <header className={ready ? 'visually-hidden' : pageStyles.header}>
         <h1>{t('title')}</h1>
       </header>
       {deleted ? (
@@ -104,22 +137,46 @@ export function ProfileView({
   );
 }
 
-function SignedOut() {
+/** Signed out (slice 5.45): what an account brings, the sign-in buttons and a way back to play. */
+export function SignedOut() {
   const t = useTranslations('profile');
-  const ta = useTranslations('account');
   return (
-    <section className={styles.card}>
-      <h2>{ta('signedOutTitle')}</h2>
-      <p className={styles.muted}>{ta('signedOutBody')}</p>
-      <div className={styles.actions}>
-        <SignInButtons purpose="continue" />
+    <section className={styles.welcome} aria-labelledby="welcome-heading" data-testid="signed-out">
+      <div className={styles.welcomeCast} aria-hidden="true">
+        {CHARACTER_IDS.map((id) => (
+          <img key={id} src={characterPreviewPath(id)} alt="" width={144} height={176} />
+        ))}
       </div>
-      <p className={styles.muted}>{t('guestStart')}</p>
+      <div className={styles.welcomeBody}>
+        <h2 id="welcome-heading">{t('signedOut.title')}</h2>
+        <p className={styles.muted}>{t('signedOut.body')}</p>
+        <ul className={styles.perks}>
+          <li>
+            <SparkleIcon size={18} aria-hidden="true" />
+            {t('signedOut.perkProgress')}
+          </li>
+          <li>
+            <TrophyIcon size={18} aria-hidden="true" />
+            {t('signedOut.perkBests')}
+          </li>
+          <li>
+            <UserIcon size={18} aria-hidden="true" />
+            {t('signedOut.perkCharacter')}
+          </li>
+        </ul>
+        <div className={styles.actions}>
+          <SignInButtons purpose="continue" />
+        </div>
+        <div className={styles.welcomeGuest}>
+          <p className={styles.muted}>{t('guestStart')}</p>
+          <Link href="/" className={menuStyles.secondaryButton}>
+            {t('signedOut.keepPlaying')}
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
-
-type SignedInAccount = Extract<ReturnType<typeof useAccount>, { status: 'signedIn' }>;
 
 function SignedIn({
   account,
@@ -129,25 +186,61 @@ function SignedIn({
   onDeleted,
 }: {
   account: SignedInAccount;
-  profile: NonNullable<SignedInAccount['profile']>;
+  profile: SignedInProfile;
   games: ProfileGame[];
   achievements: AchievementContext;
+  onDeleted: () => void;
+}) {
+  const summary = useProgressSummary(account.uid);
+  const stats = useAchievementStats();
+  const best = useBestScores();
+  const recent = useRecent();
+  return (
+    <ProfileHome
+      account={account}
+      profile={profile}
+      games={games}
+      achievements={achievements}
+      summary={summary}
+      stats={stats}
+      best={best}
+      recent={recent}
+      onDeleted={onDeleted}
+    />
+  );
+}
+
+/**
+ * The signed-in profile (slice 5.45), from data the caller loaded: the hero, then the sections
+ * Progress and badges, Personal bests (with Recent players), Settings, Account and Data, with an
+ * in-page navigation beside or above them.
+ */
+export function ProfileHome({
+  account,
+  profile,
+  games,
+  achievements,
+  summary,
+  stats,
+  best,
+  recent,
+  onDeleted,
+}: {
+  account: SignedInAccount;
+  profile: SignedInProfile;
+  games: ProfileGame[];
+  achievements: AchievementContext;
+  summary: ProgressSummary | null;
+  stats: AchievementStats | null;
+  best: Record<string, BestEntry>;
+  recent: RecentEntry[];
   onDeleted: () => void;
 }) {
   const t = useTranslations('profile');
   const ta = useTranslations('account');
   const locale = useLocale();
   const providersLabel = useProvidersLabel();
-  const favorites = useFavorites();
-  const recent = useRecent();
-  const best = useBestScores();
-  const bySlug = new Map(games.map((game) => [game.slug, game]));
-  const bests = Object.entries(best)
-    .flatMap(([slug, entry]) => {
-      const game = bySlug.get(slug);
-      return game ? [{ game, score: entry.score }] : [];
-    })
-    .sort((a, b) => a.game.title.localeCompare(b.game.title, locale));
+  const bests = profileBests(best, games, recent, locale);
   const titles = Object.fromEntries(games.map((game) => [game.gameId, game.title]));
   const tableGames: Record<string, TableGame> = Object.fromEntries(
     games.flatMap((game) =>
@@ -156,120 +249,88 @@ function SignedIn({
         : [],
     ),
   );
-  const memberSince = profile.createdAt
-    ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(profile.createdAt)
-    : null;
+  const accountMeta = account.isGuest
+    ? null
+    : (account.email ?? ta('signedInWith', { providers: providersLabel(account.providers) }));
 
   return (
-    <div className={styles.layout}>
-      <section className={`${styles.card} ${styles.identity}`} aria-labelledby="profile-name">
-        <Avatar uid={account.uid} name={profile.username} avatarId={profile.avatarId} size={88} />
-        <div>
-          <h2 id="profile-name" className={styles.name} data-testid="profile-name">
-            {profile.username}
-          </h2>
-          <p className={styles.meta}>
-            {account.isGuest ? (
-              <span className={menuStyles.badge}>{ta('guestBadge')}</span>
-            ) : (
-              <span>
-                {account.email ??
-                  ta('signedInWith', { providers: providersLabel(account.providers) })}
-              </span>
-            )}
-            {memberSince ? <span>{t('memberSince', { date: memberSince })}</span> : null}
-          </p>
-        </div>
-        <dl className={styles.stats}>
-          <div>
-            <dt>{t('statFavorites')}</dt>
-            <dd>{favorites.length}</dd>
-          </div>
-          <div>
-            <dt>{t('statRecent')}</dt>
-            <dd>{recent.length}</dd>
-          </div>
-          <div>
-            <dt>{t('statBests')}</dt>
-            <dd>{bests.length}</dd>
-          </div>
-        </dl>
-      </section>
+    <div className={styles.home}>
+      <ProfileHero
+        account={account}
+        profile={profile}
+        summary={summary}
+        accountMeta={accountMeta}
+      />
 
-      <ProgressSection uid={account.uid} context={achievements} />
+      <div className={styles.body}>
+        <ProfileNav />
+        <div className={styles.sections}>
+          <ProgressSection summary={summary} stats={stats} context={achievements} />
 
-      <section className={styles.card} aria-labelledby="bests-heading">
-        <h2 id="bests-heading">{t('bestsTitle')}</h2>
-        {bests.length === 0 ? (
-          <p className={styles.muted}>{t('bestsEmpty')}</p>
-        ) : (
-          <ul className={styles.bests}>
-            {bests.map(({ game, score }) => (
-              <li key={game.slug}>
-                <Link href={`/games/${game.slug}`}>{game.title}</Link>
-                <span>
-                  <span className={styles.muted}>{game.scoreLabel}</span>{' '}
-                  <strong>{formatScore(score, game.scoreFormat, locale)}</strong>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          <BestsSection bests={bests} />
 
-      <RecentSection titles={titles} tableGames={tableGames} />
+          <RecentSection titles={titles} tableGames={tableGames} />
 
-      <section className={styles.card} aria-labelledby="settings-heading">
-        <h2 id="settings-heading">{t('settingsTitle')}</h2>
-        <AvatarPicker current={parseAvatarId(profile.avatarId)} />
-        <CharacterPicker current={profile.characterId} />
-        <div className={styles.setting}>
-          <h3>{t('appearance')}</h3>
-          <div className={styles.themeBox}>
-            <ThemeControls name="ayvago-settings" />
-          </div>
-        </div>
-        <LanguagePicker />
-        <OnlineSetting hideOnline={profile.hideOnline} />
-        <InvitesSetting invitesOff={profile.invitesOff} />
-        <UsernameEditor profile={profile} isGuest={account.isGuest} />
-        <p className={styles.muted}>{t('settingsSync')}</p>
-      </section>
-
-      <section className={styles.card} aria-labelledby="account-heading">
-        <h2 id="account-heading">{t('accountTitle')}</h2>
-        {account.isGuest ? (
-          <>
-            <p className={styles.muted}>{ta('guestBody')}</p>
-            <div className={styles.actions}>
-              <SignInButtons purpose="save" />
+          <section id="settings" className={styles.card} aria-labelledby="settings-heading">
+            <h2 id="settings-heading">{t('settingsTitle')}</h2>
+            <div className={styles.rows}>
+              <CharacterPicker current={profile.characterId} />
+              <AvatarPicker current={parseAvatarId(profile.avatarId)} />
+              <UsernameEditor profile={profile} isGuest={account.isGuest} />
+              <SettingRow title={t('appearance')} hint={t('appearanceHint')}>
+                <div className={styles.themeBox}>
+                  <ThemeControls name="ayvago-settings" />
+                </div>
+              </SettingRow>
+              <LanguagePicker />
+              <OnlineSetting hideOnline={profile.hideOnline} />
+              <InvitesSetting invitesOff={profile.invitesOff} />
             </div>
-          </>
-        ) : (
-          <>
-            <p>
-              {account.email
-                ? t('signedInAs', {
-                    providers: providersLabel(account.providers),
-                    email: account.email,
-                  })
-                : ta('signedInWith', { providers: providersLabel(account.providers) })}
-            </p>
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={menuStyles.secondaryButton}
-                onClick={() => signOut()}
-              >
-                {ta('signOut')}
-              </button>
-            </div>
-            <SignInMethods connected={account.providers} />
-          </>
-        )}
-      </section>
+            <p className={styles.footnote}>{t('settingsSync')}</p>
+          </section>
 
-      <DataSection onDeleted={onDeleted} />
+          <section id="account" className={styles.card} aria-labelledby="account-heading">
+            <h2 id="account-heading">{t('accountTitle')}</h2>
+            <div className={styles.rows}>
+              {account.isGuest ? (
+                <SettingRow title={t('guestSaveTitle')} hint={ta('guestBody')}>
+                  <div className={styles.actions}>
+                    <SignInButtons purpose="save" />
+                  </div>
+                </SettingRow>
+              ) : (
+                <>
+                  <SettingRow
+                    title={t('sessionTitle')}
+                    hint={
+                      account.email
+                        ? t('signedInAs', {
+                            providers: providersLabel(account.providers),
+                            email: account.email,
+                          })
+                        : ta('signedInWith', { providers: providersLabel(account.providers) })
+                    }
+                  >
+                    <div className={styles.actions}>
+                      <button
+                        type="button"
+                        className={menuStyles.secondaryButton}
+                        onClick={() => signOut()}
+                      >
+                        <ExitIcon size={18} aria-hidden="true" />
+                        {ta('signOut')}
+                      </button>
+                    </div>
+                  </SettingRow>
+                  <SignInMethods connected={account.providers} />
+                </>
+              )}
+            </div>
+          </section>
+
+          <DataSection onDeleted={onDeleted} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -304,9 +365,7 @@ function SignInMethods({ connected }: { connected: SignInProvider[] }) {
   }
 
   return (
-    <div className={styles.setting} data-testid="sign-in-methods">
-      <h3>{t('title')}</h3>
-      <p className={styles.muted}>{t('body')}</p>
+    <SettingRow title={t('title')} hint={t('body')} testId="sign-in-methods">
       <ul className={styles.methods}>
         {shown.map((provider) => {
           const name = ta(`providers.${provider}`);
@@ -365,7 +424,7 @@ function SignInMethods({ connected }: { connected: SignInProvider[] }) {
           ) : null}
         </p>
       ) : null}
-    </div>
+    </SettingRow>
   );
 }
 
@@ -383,8 +442,7 @@ function AvatarPicker({ current }: { current: AvatarPreset | null }) {
   }
 
   return (
-    <div className={styles.setting}>
-      <h3>{t('avatar')}</h3>
+    <SettingRow title={t('avatar')} hint={t('avatarHint')}>
       <fieldset className={styles.choices}>
         <legend className="visually-hidden">{t('avatarIcon')}</legend>
         {AVATAR_GLYPHS.map((glyph) => (
@@ -429,7 +487,7 @@ function AvatarPicker({ current }: { current: AvatarPreset | null }) {
           {t('saveFailed')}
         </p>
       ) : null}
-    </div>
+    </SettingRow>
   );
 }
 
@@ -453,13 +511,9 @@ function UsernameEditor({
 
   if (isGuest) {
     return (
-      <div className={styles.setting}>
-        <h3>{t('username')}</h3>
-        <p>
-          <strong>{profile.username}</strong>
-        </p>
-        <p className={styles.muted}>{t('usernameGuest')}</p>
-      </div>
+      <SettingRow title={t('username')} hint={t('usernameGuest')}>
+        <p className={styles.staticValue}>{profile.username}</p>
+      </SettingRow>
     );
   }
 
@@ -478,45 +532,50 @@ function UsernameEditor({
   }
 
   return (
-    <form className={styles.setting} onSubmit={save}>
-      <h3>
-        <label htmlFor="username-input">{t('username')}</label>
-      </h3>
-      <div className={styles.inline}>
-        <input
-          id="username-input"
-          className={styles.input}
-          value={value}
-          onChange={(event) => {
-            setValue(event.target.value);
-            setResult(null);
-          }}
-          maxLength={20}
-          autoComplete="off"
-          spellCheck={false}
-          aria-describedby="username-help"
-        />
-        <button type="submit" className={menuStyles.secondaryButton} disabled={busy}>
-          {busy ? t('saving') : t('save')}
-        </button>
+    <form className={styles.row} onSubmit={save}>
+      <div className={styles.rowLabel}>
+        <h3>
+          <label htmlFor="username-input">{t('username')}</label>
+        </h3>
+        <p className={styles.muted}>{t('usernameTitle')}</p>
       </div>
-      <p id="username-help" className={styles.muted}>
-        {t('usernameRules', { days: USERNAME_COOLDOWN_DAYS })}
-        {nextChange && nextChange > Date.now()
-          ? ` ${t('usernameNextChange', { date: formatDate(nextChange) })}`
-          : null}
-      </p>
-      {result?.ok ? (
-        <p className={styles.success} role="status">
-          {t('usernameSaved')}
+      <div className={styles.rowControl}>
+        <div className={styles.inline}>
+          <input
+            id="username-input"
+            className={styles.input}
+            value={value}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setResult(null);
+            }}
+            maxLength={20}
+            autoComplete="off"
+            spellCheck={false}
+            aria-describedby="username-help"
+          />
+          <button type="submit" className={menuStyles.secondaryButton} disabled={busy}>
+            {busy ? t('saving') : t('save')}
+          </button>
+        </div>
+        <p id="username-help" className={styles.muted}>
+          {t('usernameRules', { days: USERNAME_COOLDOWN_DAYS })}
+          {nextChange && nextChange > Date.now()
+            ? ` ${t('usernameNextChange', { date: formatDate(nextChange) })}`
+            : null}
         </p>
-      ) : result ? (
-        <p className={menuStyles.error} role="alert">
-          {result.reason === 'cooldown' && result.availableAt
-            ? t('usernameErrors.cooldown', { date: formatDate(result.availableAt) })
-            : t(`usernameErrors.${result.reason === 'cooldown' ? 'generic' : result.reason}`)}
-        </p>
-      ) : null}
+        {result?.ok ? (
+          <p className={styles.success} role="status">
+            {t('usernameSaved')}
+          </p>
+        ) : result ? (
+          <p className={menuStyles.error} role="alert">
+            {result.reason === 'cooldown' && result.availableAt
+              ? t('usernameErrors.cooldown', { date: formatDate(result.availableAt) })
+              : t(`usernameErrors.${result.reason === 'cooldown' ? 'generic' : result.reason}`)}
+          </p>
+        ) : null}
+      </div>
     </form>
   );
 }
@@ -527,8 +586,7 @@ function LanguagePicker() {
   const router = useRouter();
   const pathname = usePathname();
   return (
-    <div className={styles.setting}>
-      <h3>{t('language')}</h3>
+    <SettingRow title={t('language')} hint={t('languageHint')}>
       <fieldset className={styles.segmented}>
         <legend className="visually-hidden">{t('language')}</legend>
         {routing.locales.map((option) => (
@@ -544,7 +602,7 @@ function LanguagePicker() {
           </label>
         ))}
       </fieldset>
-    </div>
+    </SettingRow>
   );
 }
 
@@ -553,33 +611,26 @@ function OnlineSetting({ hideOnline }: { hideOnline: boolean }) {
   const t = useTranslations('profile');
   const [error, setError] = useState(false);
   return (
-    <div className={styles.setting}>
-      <h3>{t('onlineTitle')}</h3>
-      <label className={styles.switchRow}>
-        <input
-          type="checkbox"
-          checked={!hideOnline}
-          aria-describedby="online-hint"
-          data-show-online
-          onChange={(event) => {
-            setError(false);
-            updateProfile({ hideOnline: !event.target.checked }).catch((cause) => {
-              console.error('[profile] saving the online setting failed', cause);
-              setError(true);
-            });
-          }}
-        />
-        <span>{t('onlineToggle')}</span>
-      </label>
-      <p id="online-hint" className={styles.muted}>
-        {t('onlineHint')}
-      </p>
+    <SettingRow title={t('onlineTitle')} hint={t('onlineHint')} hintId="online-hint">
+      <Switch
+        label={t('onlineToggle')}
+        checked={!hideOnline}
+        describedBy="online-hint"
+        dataAttribute="data-show-online"
+        onChange={(checked) => {
+          setError(false);
+          updateProfile({ hideOnline: !checked }).catch((cause) => {
+            console.error('[profile] saving the online setting failed', cause);
+            setError(true);
+          });
+        }}
+      />
       {error ? (
         <p className={menuStyles.error} role="alert">
           {t('saveFailed')}
         </p>
       ) : null}
-    </div>
+    </SettingRow>
   );
 }
 
@@ -588,32 +639,58 @@ function InvitesSetting({ invitesOff }: { invitesOff: boolean }) {
   const t = useTranslations('profile');
   const [error, setError] = useState(false);
   return (
-    <div className={styles.setting}>
-      <h3>{t('invitesTitle')}</h3>
-      <label className={styles.switchRow}>
-        <input
-          type="checkbox"
-          checked={!invitesOff}
-          aria-describedby="invites-hint"
-          onChange={(event) => {
-            setError(false);
-            updateProfile({ invitesOff: !event.target.checked }).catch((cause) => {
-              console.error('[profile] saving the invite setting failed', cause);
-              setError(true);
-            });
-          }}
-        />
-        <span>{t('invitesToggle')}</span>
-      </label>
-      <p id="invites-hint" className={styles.muted}>
-        {t('invitesHint')}
-      </p>
+    <SettingRow title={t('invitesTitle')} hint={t('invitesHint')} hintId="invites-hint">
+      <Switch
+        label={t('invitesToggle')}
+        checked={!invitesOff}
+        describedBy="invites-hint"
+        onChange={(checked) => {
+          setError(false);
+          updateProfile({ invitesOff: !checked }).catch((cause) => {
+            console.error('[profile] saving the invite setting failed', cause);
+            setError(true);
+          });
+        }}
+      />
       {error ? (
         <p className={menuStyles.error} role="alert">
           {t('saveFailed')}
         </p>
       ) : null}
-    </div>
+    </SettingRow>
+  );
+}
+
+/** An on/off switch (slice 5.45): a native checkbox with the switch role, drawn as a track. */
+function Switch({
+  label,
+  checked,
+  describedBy,
+  dataAttribute,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  describedBy: string;
+  /** A data attribute on the input (the online switch is found by `data-show-online`). */
+  dataAttribute?: `data-${string}`;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className={styles.switchRow}>
+      <span>{label}</span>
+      <span className={styles.switch}>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={checked}
+          aria-describedby={describedBy}
+          {...(dataAttribute ? { [dataAttribute]: true } : {})}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        <span className={styles.switchTrack} aria-hidden="true" />
+      </span>
+    </label>
   );
 }
 
@@ -653,42 +730,57 @@ function DataSection({ onDeleted }: { onDeleted: () => void }) {
   }
 
   return (
-    <section className={styles.card} aria-labelledby="data-heading">
+    <section id="data" className={styles.card} aria-labelledby="data-heading">
       <h2 id="data-heading">{t('dataTitle')}</h2>
-      <p className={styles.muted}>{t('exportBody')}</p>
-      <div className={styles.actions}>
-        <button type="button" className={menuStyles.secondaryButton} onClick={download}>
-          {t('exportButton')}
-        </button>
+      <div className={styles.rows}>
+        <SettingRow title={t('exportTitle')} hint={t('exportBody')}>
+          <div className={styles.actions}>
+            <button type="button" className={menuStyles.secondaryButton} onClick={download}>
+              <DownloadIcon size={18} aria-hidden="true" />
+              {t('exportButton')}
+            </button>
+          </div>
+        </SettingRow>
       </div>
-      <div className={styles.danger}>
-        <h3>{t('deleteTitle')}</h3>
-        <p className={styles.muted}>{t('deleteBody')}</p>
-        {confirming ? (
-          <div className={styles.actions}>
-            <button type="button" className={styles.dangerButton} onClick={remove} disabled={busy}>
-              {busy ? t('deleting') : t('deleteConfirm')}
-            </button>
-            <button
-              type="button"
-              className={menuStyles.secondaryButton}
-              onClick={() => setConfirming(false)}
-              disabled={busy}
-            >
-              {t('cancel')}
-            </button>
+      <div className={styles.danger} data-testid="danger-zone">
+        <p className={styles.dangerLabel}>{t('dangerTitle')}</p>
+        <div className={styles.dangerRow}>
+          <div className={styles.rowLabel}>
+            <h3>{t('deleteTitle')}</h3>
+            <p className={styles.muted}>{t('deleteBody')}</p>
           </div>
-        ) : (
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.dangerButton}
-              onClick={() => setConfirming(true)}
-            >
-              {t('deleteButton')}
-            </button>
-          </div>
-        )}
+          {confirming ? (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.dangerButton}
+                data-confirm
+                onClick={remove}
+                disabled={busy}
+              >
+                {busy ? t('deleting') : t('deleteConfirm')}
+              </button>
+              <button
+                type="button"
+                className={menuStyles.secondaryButton}
+                onClick={() => setConfirming(false)}
+                disabled={busy}
+              >
+                {t('cancel')}
+              </button>
+            </div>
+          ) : (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={() => setConfirming(true)}
+              >
+                {t('deleteButton')}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
       {error ? (
         <p className={menuStyles.error} role="alert">

@@ -10,8 +10,8 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { updateProfile } from '@/lib/account/store';
 import menuStyles from './account.module.css';
-import profileStyles from './profile.module.css';
 import styles from './character-picker.module.css';
+import { SettingRow } from './setting-row';
 
 type SaveState = 'idle' | 'saved' | 'error';
 
@@ -38,11 +38,14 @@ export function CharacterPicker({ current }: { current: CharacterId | null }) {
   }
 
   return (
-    <div className={profileStyles.setting} data-testid="character-picker">
-      <h3 id="character-heading">{t('character')}</h3>
-      <p id="character-help" className={profileStyles.muted}>
-        {t('characterHelp')}
-      </p>
+    <SettingRow
+      title={t('character')}
+      titleId="character-heading"
+      hint={t('characterHelp')}
+      hintId="character-help"
+      wide
+      testId="character-picker"
+    >
       <fieldset className={styles.grid} aria-describedby="character-help">
         <legend className="visually-hidden">{t('character')}</legend>
         {CHARACTER_IDS.map((id) => (
@@ -80,6 +83,6 @@ export function CharacterPicker({ current }: { current: CharacterId | null }) {
           {t('saveFailed')}
         </p>
       ) : null}
-    </div>
+    </SettingRow>
   );
 }

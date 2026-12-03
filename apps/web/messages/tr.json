@@ -276,11 +276,8 @@
     "guestStart": "Oynamak için hesap gerekmez: herhangi bir oyunda Oyna'ya bas, misafir olarak başlarsın.",
     "deletedNotice": "Hesabın ve tüm verileri silindi.",
     "memberSince": "Üyelik tarihi: {date}",
-    "statFavorites": "Favoriler",
-    "statRecent": "Son oynananlar",
-    "statBests": "Kişisel rekorlar",
     "bestsTitle": "Kişisel rekorlar",
-    "bestsEmpty": "İlk kişisel rekorunu kaydetmek için bir oyunu bitir.",
+    "bestsEmpty": "Bir oyunu bitir, en iyi skorun burada görünsün; onu geçmek için buradan oyuna dön.",
     "settingsTitle": "Ayarlar",
     "avatar": "Avatar",
     "avatarIcon": "Avatar simgesi",
@@ -375,7 +372,42 @@
     "onlineHint": "Birlikte oynadığın oyuncular çevrimiçi olduğunu görür ve seni bir masaya davet edebilir. Kapalıyken oyun lobileri dahil her yerde çevrimdışı görünürsün ve kimse seni davet edemez.",
     "invitesTitle": "Masa davetleri",
     "invitesToggle": "Diğer oyuncular beni masalarına davet edebilsin",
-    "invitesHint": "Kapalıyken kimse seni davet edemez ve davet bildirimi almazsın. Yine de açık masalara oturabilirsin."
+    "invitesHint": "Kapalıyken kimse seni davet edemez ve davet bildirimi almazsın. Yine de açık masalara oturabilirsin.",
+    "heroLabel": "Oyuncu kartın",
+    "statsLabel": "Öne çıkanlar",
+    "statBadges": "Rozetler",
+    "statPending": "–",
+    "guestCallout": "Misafir olarak oynuyorsun. Seviyeni, rozetlerini ve rekorlarını her cihazda korumak için giriş yap.",
+    "guestCalloutAction": "İlerlememi kaydet",
+    "nav": {
+      "label": "Profil bölümleri",
+      "progress": "İlerleme",
+      "bests": "Rekorlar",
+      "settings": "Ayarlar",
+      "account": "Hesap",
+      "data": "Veriler"
+    },
+    "bestsEmptyTitle": "Henüz kişisel rekorun yok",
+    "bestsEmptyAction": "Oyun bul",
+    "bestsCount": "{count, plural, one {# oyun} other {# oyun}}",
+    "bestsShowAll": "Tümünü göster ({count})",
+    "bestsShowFewer": "Daha az göster",
+    "avatarHint": "Karakter seçmediğinde adının yanında görünür.",
+    "appearanceHint": "Bu cihazda sitenin teması ve renk modu.",
+    "languageHint": "Sitenin ve oyunların dili.",
+    "usernameTitle": "Liderlik tablolarında ve masalarda görünen adın.",
+    "sessionTitle": "Giriş yapıldı",
+    "guestSaveTitle": "İlerlemeni kaydet",
+    "exportTitle": "Verilerimi indir",
+    "dangerTitle": "Tehlikeli bölge",
+    "signedOut": {
+      "title": "Ayvago'yu kendine göre yap",
+      "body": "Skorların, seviyen ve rozetlerin her cihazda seninle olsun diye giriş yap.",
+      "perkProgress": "XP kazan, seviye atla, rozet topla",
+      "perkBests": "Kişisel rekorların her yerde seninle",
+      "perkCharacter": "Oynadığın karakteri seç",
+      "keepPlaying": "Oyunlara göz at"
+    }
   },
   "admin": {
     "title": "Yönetim paneli",
@@ -958,7 +990,7 @@
     "settingsLink": "Profil ayarlarından değiştir"
   },
   "progress": {
-    "title": "İlerleme",
+    "title": "İlerleme ve rozetler",
     "loading": "İlerlemen yükleniyor…",
     "level": "Seviye {level}",
     "chipLabel": "Seviye {level}: {next}. seviyeye {xp} XP kaldı",
@@ -972,7 +1004,6 @@
     "statCategories": "Kategoriler",
     "statBests": "Kırılan rekorlar",
     "statPlayTime": "Oyun süresi",
-    "statBadges": "Başarımlar",
     "playHours": "{hours} sa {minutes} dk",
     "playMinutes": "{minutes} dk",
     "count": "{value}/{target}",
@@ -1003,7 +1034,9 @@
     "rarityNone": "Henüz kimsede yok",
     "rarityLabel": "Nadirlik: {tier}, {share}",
     "recent": "Yeni",
-    "newBadge": "Yeni rozet!"
+    "newBadge": "Yeni rozet!",
+    "showAllBadges": "{count} rozetin tümünü göster",
+    "showFewerBadges": "Daha az rozet göster"
   },
   "achievements": {
     "first-run": {

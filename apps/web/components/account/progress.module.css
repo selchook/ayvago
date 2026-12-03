@@ -41,29 +41,6 @@
   font-size: 0.72em;
 }
 
-.levelRow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.levelText {
-  display: grid;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.levelTitle {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-}
-
-[data-theme='arcade'] .levelTitle {
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-
 .bar,
 .miniBar {
   display: block;
@@ -102,26 +79,17 @@
   transition: width var(--motion-slow) var(--easing);
 }
 
-.levelMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
+/* The counters the hero leaves out and how XP is earned, above the badges (slice 5.45). */
+.progressIntro {
+  display: grid;
+  gap: 10px;
 }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 220px));
   gap: 10px;
   margin: 0;
-}
-
-@media (max-width: 520px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .stats div {
@@ -220,6 +188,10 @@
   border-radius: var(--radius-sm);
   border: var(--border-width) solid var(--border);
   background: var(--surface-raised);
+}
+
+.badge[hidden] {
+  display: none;
 }
 
 .badge[data-unlocked='true'] {
@@ -532,4 +504,27 @@
   .toasts[data-leaving='true'] {
     visibility: hidden;
   }
+}
+
+/* "Show all badges" (slice 5.45). */
+.moreBadges {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.moreBadges:hover {
+  border-color: var(--accent);
+}
+
+.moreBadges:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
