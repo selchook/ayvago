@@ -16,6 +16,7 @@ import {
 } from '../icons';
 import catalog from './catalog.module.css';
 import type { SpotlightReason } from '@/lib/catalog/spotlight';
+import { useDragScroll } from '@/lib/drag-scroll';
 import { CoverArt } from './cover-art';
 import styles from './spotlight-carousel.module.css';
 
@@ -59,7 +60,7 @@ const REASON_ICONS: Record<SpotlightReason, typeof StarIcon> = {
 
 // The home spotlight (slices 5.17 and 5.27): a native scroll-snap track, so touch swipes,
 // trackpads and shift+wheel move it without any script; buttons, thumbnails and arrow keys move
-// it too (slice 5.46 moved prev / next beside the progress bar). A slim progress bar shows where the carousel is and fills while a slide waits; when the
+// it too (slice 5.46 moved prev / next beside the progress bar), and a mouse can drag it (slice 5.53). A slim progress bar shows where the carousel is and fills while a slide waits; when the
 // fill ends it moves on. It stops while the pointer is over it, while it has keyboard focus, for a
 // while after the player touches it, while the tab is hidden, when the player stopped it, and
 // never moves by itself when the system asks for reduced motion. Only the first slide's art loads
@@ -128,6 +129,9 @@ export function SpotlightCarousel({
     window.clearTimeout(holdTimer.current);
     holdTimer.current = window.setTimeout(() => setHeld(false), HOLD_MS);
   }, []);
+
+  // A mouse can drag the track one slide at a time (slice 5.53); a drag holds the auto-advance.
+  useDragScroll(trackRef, { paged: true, onDragStart: hold });
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');

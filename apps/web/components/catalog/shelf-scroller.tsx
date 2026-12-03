@@ -2,15 +2,18 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDragScroll } from '@/lib/drag-scroll';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import styles from './catalog.module.css';
 
 // Horizontal, snap-scrolling row with arrow buttons that appear only when there is more to see.
-// The row's edges fade out on the sides where more tiles follow (slice 5.46; `data-more`).
+// The row's edges fade out on the sides where more tiles follow (slice 5.46; `data-more`). A mouse
+// can grab the row and drag it sideways (slice 5.53, lib/drag-scroll.ts).
 export function ShelfScroller({ children }: { children: React.ReactNode }) {
   const t = useTranslations('shelf');
   const listRef = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
+  useDragScroll(listRef);
 
   const update = useCallback(() => {
     const el = listRef.current;

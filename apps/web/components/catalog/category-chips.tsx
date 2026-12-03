@@ -2,6 +2,7 @@ import type { GameCategory } from '@ayvago/shared';
 import { Link } from '@/i18n/navigation';
 import { CategoryIcon } from '../category-icon';
 import { UsersIcon } from '../icons';
+import { DragScrollList } from './drag-scroll-list';
 import { RevealCurrentChip } from './reveal-current-chip';
 import styles from './catalog.module.css';
 
@@ -26,7 +27,7 @@ export function CategoryChips({
   if (categories.length === 0) return null;
   return (
     <nav className={styles.chipsNav} aria-label={label}>
-      <ul className={styles.chips}>
+      <DragScrollList className={styles.chips}>
         {categories.map(({ category, href, name }) => (
           <li key={category}>
             <Link
@@ -55,7 +56,7 @@ export function CategoryChips({
             </Link>
           </li>
         ) : null}
-      </ul>
+      </DragScrollList>
       {current ? <RevealCurrentChip /> : null}
     </nav>
   );
