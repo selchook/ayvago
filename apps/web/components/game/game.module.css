@@ -1,17 +1,33 @@
 /* Game page: player stage, toolbar, details and side column. */
 
+/* Wide screens (slice 5.48): the main column (player, header, online card, guide) beside the side
+   column (leaderboard, ad), with the related games under the side column. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'main aside'
+    'main related';
   gap: 24px;
   align-items: start;
 }
 
-:global(html[data-theater]) .layout {
+.main {
+  grid-area: main;
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
 }
 
-:global(html[data-theater]) .aside {
+:global(html[data-theater]) .layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: 'main';
+}
+
+:global(html[data-theater]) :is(.aside, .related) {
   display: none;
 }
 
@@ -337,12 +353,7 @@
   box-shadow: 0 3px 0 #000;
 }
 
-.details {
-  display: grid;
-  gap: 18px;
-  margin-top: 24px;
-}
-
+/* Room and table pages: the title and the line under it. */
 .titleRow {
   display: grid;
   gap: 6px;
@@ -361,119 +372,37 @@
   font-weight: 600;
 }
 
-.section {
+/* The details header under the toolbar (slice 5.48): the title (hidden when the art carries the
+   logo), the category chips of the home page and a row of facts. */
+.gameHeader {
   display: grid;
-  gap: 8px;
-}
-
-.section p {
-  margin: 0;
-  max-width: 70ch;
-}
-
-/* The written guide (slice 3.5): calm, readable text in every theme. */
-.guide {
-  display: grid;
-  gap: 24px;
-}
-
-.guide .section {
   gap: 10px;
+  min-width: 0;
 }
 
-.guide p,
-.guide li,
-.guide dd {
-  line-height: 1.6;
-}
-
-.lead {
-  font-weight: 600;
-}
-
-.steps,
-.bullets {
+.gameTitle {
   margin: 0;
-  padding-left: 1.4em;
-  display: grid;
-  gap: 6px;
-  max-width: 70ch;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
-.steps li::marker {
-  color: var(--accent);
-  font-weight: 700;
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
 }
 
-.bullets li::marker {
-  color: var(--accent);
-}
-
-.controls {
+/* The home page's chip row, without the page-top spacing it has there. */
+.headerRow > nav {
+  flex: 0 1 auto;
+  min-width: 0;
   margin: 0;
-  display: grid;
-  max-width: 70ch;
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  overflow: hidden;
 }
 
-.controls > div {
-  display: grid;
-  grid-template-columns: minmax(7em, max-content) minmax(0, 1fr);
-  gap: 4px 16px;
-  padding: 10px 14px;
-}
-
-.controls > div + div {
-  border-top: var(--border-width) solid var(--border);
-}
-
-.controls dt {
-  font-weight: 700;
-}
-
-.controls dd {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.faq {
-  display: grid;
-  gap: 14px;
-  max-width: 70ch;
-}
-
-.faq > div {
-  display: grid;
-  gap: 4px;
-}
-
-/* Questions read as body text, not as display headings (the pixel font is for titles). */
-.faq h3 {
-  font-family: var(--font-body);
-  text-transform: none;
-  font-size: inherit;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.faq p {
-  color: var(--text-muted);
-}
-
-@media (max-width: 480px) {
-  .controls > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-[data-theme='arcade'] .controls {
-  border-radius: 0;
-}
-
-.chips {
+.facts {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -482,23 +411,400 @@
   gap: 8px;
 }
 
-.chips li {
-  padding: 4px 12px;
+.facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
   border-radius: 999px;
   border: var(--border-width) solid var(--border);
-  background: var(--surface);
-  font-size: 0.85rem;
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-[data-theme='arcade'] .chips li {
-  border-radius: 0;
+.facts svg {
+  flex: none;
+  color: var(--accent);
 }
 
-.aside {
+.facts [data-fact='liked'] svg {
+  color: var(--success);
+}
+
+/* The cards of the page: the online card, the guide's parts and the leaderboard. Each opens with
+   the home page's section header (icon tile and title). */
+.onlineCard,
+.guideCard,
+.boardCard {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+:is(.onlineCard, .guideCard, .boardCard) h2 {
+  font-size: 1.15rem;
+}
+
+/* Online play: the list pages' hero wash, so it reads as the page's call to action. */
+.onlineCard {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 60%
+    ),
+    var(--surface);
+}
+
+.onlineCard p,
+.boardCard > p {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.onlineCard p a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.boardCard {
+  gap: 12px;
+  padding: 16px;
+}
+
+/* The written guide (slice 3.5; cards since slice 5.48): readable text in every theme. Tips and
+   features sit side by side where the column is wide enough. */
+.guideArea {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
+@container (min-width: 760px) {
+  .guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guide > [data-wide] {
+    grid-column: 1 / -1;
+  }
+}
+
+.prose {
+  display: grid;
+  gap: 12px;
+  max-width: 75ch;
+}
+
+.prose p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.lead {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* How to play: numbered discs in the accent. */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  max-width: 75ch;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  line-height: 1.6;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Controls: one row per input with its icon; the keyboard row draws its keys as key caps. */
+.controls {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.controls > div {
+  display: grid;
+  grid-template-columns: minmax(9.5em, max-content) minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: color-mix(in srgb, var(--text) 3%, var(--surface));
+}
+
+.controls dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.controls dd {
+  margin: 0;
+  padding-top: 3px;
+  max-width: 75ch;
+  line-height: 1.8;
+}
+
+.inputIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.key {
+  display: inline-block;
+  min-width: 1.9em;
+  margin: 0 1px;
+  padding: 0 0.45em;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 3px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1.55;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.inputChips,
+.tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inputChips li,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.inputChips svg {
+  color: var(--accent);
+}
+
+/* Tags: the ones with a page (a category, multiplayer) are links like the home page's chips. */
+span.tag {
+  color: var(--text-muted);
+}
+
+a.tag {
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+a.tag:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  transform: translateY(-1px);
+}
+
+a.tag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tips and features: lists with an icon tile per item. */
+.iconList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  max-width: 75ch;
+}
+
+.iconList li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  line-height: 1.6;
+}
+
+.iconList svg {
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 9px;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+}
+
+.iconList[data-tone='success'] svg {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+}
+
+/* FAQ: one disclosure per question; the answers stay in the HTML (and the FAQPage JSON-LD). */
+.faq {
+  display: grid;
+  gap: 8px;
+}
+
+.faq details {
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: color-mix(in srgb, var(--text) 3%, var(--surface));
+  overflow: hidden;
+  transition: border-color var(--motion-fast) var(--easing);
+}
+
+.faq details[open] {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 16px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary:hover {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.faq summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.faq summary > svg {
+  flex: none;
+  color: var(--accent);
+  transition: transform var(--motion-fast) var(--easing);
+}
+
+.faq details[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
+/* Questions read as body text, not as display headings (the pixel font is for titles). */
+.faq h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.faq details > p {
+  margin: 0;
+  max-width: 75ch;
+  padding: 0 16px 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.tag,
+  .faq details,
+  .faq summary > svg {
+    transition: none;
+  }
+
+  a.tag:hover {
+    transform: none;
+  }
+}
+
+/* The side column: the leaderboard card and the ad. */
+.aside {
+  grid-area: aside;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Room and table pages' cards. */
 .card {
   display: grid;
   gap: 10px;
@@ -520,27 +826,155 @@
   font-size: 0.9rem;
 }
 
+/* Related games: the home page's shelf (header with "See all", tiles in a scrolling row) on one
+   column, two columns of tiles under the side column on wide screens. */
 .related {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  grid-area: related;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
 }
 
+@media (min-width: 1100px) {
+  .related h2 {
+    font-size: 1.1rem;
+  }
+
+  .related > div > ul {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    overflow: visible;
+    padding: 4px 0 0;
+    scroll-snap-type: none;
+    mask-image: none;
+  }
+
+  .related > div > button {
+    display: none;
+  }
+}
+
+/* One column: player, header, online card, leaderboard, guide, related games. */
 @media (max-width: 1099px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: none;
+    gap: 20px;
+  }
+
+  .main {
+    display: contents;
+  }
+
+  .aside,
+  .related {
+    grid-area: auto;
+  }
+
+  .guideArea {
+    order: 1;
   }
 
   .related {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    order: 2;
   }
 
   .toolButton[data-desktop-only] {
     display: none;
   }
+}
+
+@media (max-width: 640px) {
+  .layout {
+    gap: 16px;
+  }
+
+  .guide,
+  .guideArea {
+    gap: 16px;
+  }
+
+  .onlineCard,
+  .guideCard,
+  .boardCard {
+    padding: 16px;
+  }
+
+  .headerRow {
+    gap: 2px 12px;
+  }
+
+  .facts li {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .controls > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .controls dd {
+    padding-top: 0;
+  }
+}
+
+/* Cartoon: the theme's ink outline and offset shadow. */
+[data-theme='cartoon'] :is(.onlineCard, .guideCard, .boardCard) {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='cartoon'] a.tag {
+  box-shadow: 0 2px 0 var(--border);
+}
+
+/* Arcade: square shapes, ink edges, hard shadows. */
+[data-theme='arcade']
+  :is(
+    .onlineCard,
+    .guideCard,
+    .boardCard,
+    .facts li,
+    .controls > div,
+    .inputIcon,
+    .key,
+    .inputChips li,
+    .tag,
+    .iconList svg,
+    .faq details
+  ) {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] .steps li::before {
+  border-radius: 0;
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+[data-theme='arcade'] :is(.onlineCard, .guideCard, .boardCard) {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] .key {
+  border: 2px solid #000;
+  border-bottom-width: 4px;
+}
+
+[data-theme='arcade'] :is(.onlineCard, .guideCard, .boardCard) h2 {
+  font-size: 0.85rem;
+}
+
+[data-theme='arcade'] a.tag:hover {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
 }
 
 .runNote {
@@ -1122,6 +1556,76 @@
 
 [data-theme='cartoon'] .secondaryButton {
   border-color: var(--border);
+}
+
+/* Slice 5.48: the online buttons get the game toolbar's states (slice 5.43): a hover tint and
+   lift, a press, a focus ring. */
+.friendButton,
+.secondaryButton {
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.friendButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+  transform: translateY(-1px);
+}
+
+.secondaryButton:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  transform: translateY(-1px);
+}
+
+.overlayContent .secondaryButton:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+:is(.friendButton, .secondaryButton):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.friendButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* On the game page they are the card's main actions: taller, with the toolbar's corners. */
+.onlineCard :is(.friendButton, .secondaryButton) {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+}
+
+.onlineCard .tableActions {
+  gap: 10px;
+}
+
+[data-theme='cartoon'] .onlineCard :is(.friendButton, .secondaryButton) {
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='arcade'] .onlineCard :is(.friendButton, .secondaryButton) {
+  border-radius: 0;
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friendButton,
+  .secondaryButton {
+    transition: none;
+  }
+
+  .friendButton:hover:not(:disabled),
+  .secondaryButton:hover {
+    transform: none;
+  }
 }
 
 /* The player overlay's "Reload game" button sits on the dark scrim in every theme: white text and

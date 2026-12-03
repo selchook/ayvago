@@ -652,3 +652,6 @@ without a filter, which needs no index.
 
 ## 5.47 Category pages polish
 **Nothing to set up.** Merging deploys the web app.
+
+## 5.48 Game page polish
+**Nothing to set up.** Merging deploys the web app.
