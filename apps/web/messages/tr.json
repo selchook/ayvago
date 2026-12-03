@@ -97,7 +97,17 @@
     "newIntro": "Ayvago'ya en son eklenen oyunlar.",
     "multiplayerTitle": "Çok oyunculu oyunlar",
     "multiplayerIntro": "Bir arkadaşına meydan oku ya da çevrimiçi oyna.",
-    "count": "{count, plural, one {# oyun} other {# oyun}}"
+    "count": "{count, plural, one {# oyun} other {# oyun}}",
+    "sortLabel": "Sırala",
+    "sortPopular": "Popüler",
+    "sortNew": "Yeni",
+    "sortAz": "A–Z",
+    "multiplayerOnly": "Yalnızca çok oyunculu",
+    "shown": "{count, plural, one {# oyun gösteriliyor} other {# oyun gösteriliyor}}",
+    "readMore": "Devamını oku",
+    "readLess": "Daha az göster",
+    "moreCategories": "Diğer kategoriler",
+    "browseCategories": "Kategorilere göz at"
   },
   "tile": {
     "comingSoon": "Yakında",
@@ -218,7 +228,9 @@
     "favoritesTitle": "Favoriler",
     "favoritesEmpty": "Bir oyunu burada tutmak için kalbe dokun.",
     "browse": "Oyunlara göz at",
-    "syncNote": "Hesabınla eşitlenir. Misafirsen, her cihazda görmek için giriş yap."
+    "syncNote": "Hesabınla eşitlenir. Misafirsen, her cihazda görmek için giriş yap.",
+    "favoritesIntro": "Kalple işaretlediğin oyunlar, yeniden oynamaya hazır.",
+    "favoritesEmptyTitle": "Henüz favorin yok"
   },
   "mostPlayed": {
     "title": "En çok oynananlar",

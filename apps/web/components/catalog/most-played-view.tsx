@@ -2,7 +2,6 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useMemo, useRef, useState } from 'react';
-import { Link } from '@/i18n/navigation';
 import { useRecent } from '@/lib/library';
 import {
   activeTab,
@@ -14,8 +13,9 @@ import {
 } from '@/lib/catalog/most-played';
 import { useMyStats } from '@/lib/catalog/my-stats';
 import page from '../page.module.css';
-import { PlayIcon } from '../icons';
+import { ClockIcon, PlayIcon, TrophyIcon } from '../icons';
 import catalog from './catalog.module.css';
+import { EmptyState } from './empty-state';
 import { GameTile, type TileData, type TileLabels } from './game-tile';
 import styles from './most-played.module.css';
 
@@ -144,12 +144,11 @@ export function MostPlayedView({
         {loading ? (
           <p className={page.note}>{t('loading')}</p>
         ) : entries.length === 0 ? (
-          <div className={page.empty}>
-            <p>{empty}</p>
-            <Link href="/" className={page.button}>
-              {tl('browse')}
-            </Link>
-          </div>
+          <EmptyState
+            icon={tab === 'mine' ? <ClockIcon size={30} /> : <TrophyIcon size={30} />}
+            text={empty}
+            action={{ href: '/', label: tl('browse') }}
+          />
         ) : (
           <RankedGrid entries={entries} tiles={tiles} labels={labels} />
         )}

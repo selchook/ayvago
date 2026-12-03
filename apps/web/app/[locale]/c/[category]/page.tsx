@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListPage } from '@/components/catalog/list-page';
+import { CategoryIcon } from '@/components/category-icon';
 import { categoryPath, getGamesByCategory } from '@/lib/catalog';
-import { getRankings, rankGames } from '@/lib/catalog/rankings';
+import { getRankings, hasRankScores, rankGames } from '@/lib/catalog/rankings';
 import { localizedAlternates } from '@/lib/seo';
 
 type Props = { params: Promise<{ locale: Locale; category: string }> };
@@ -34,12 +35,19 @@ export default async function CategoryPage({ params }: Props) {
   if (!category) notFound();
   const [t, rankings] = await Promise.all([getTranslations(), getRankings()]);
   const label = t(`categories.${category}`);
+  const games = getGamesByCategory(category);
+  // Best rated first (the server order search engines read); Popular is the first sort, so
+  // the page renders the same HTML whatever the visitor picks later (slice 5.47).
   return (
     <ListPage
       title={label}
       intro={t(`categoryIntro.${category}`)}
-      games={rankGames(getGamesByCategory(category), rankings, 'qualityScore')}
+      icon={<CategoryIcon category={category} size={34} />}
+      games={rankGames(games, rankings, 'qualityScore')}
       locale={locale}
+      current={category}
+      sorts={['popular', 'new', 'az']}
+      ranked={hasRankScores(games, rankings, 'qualityScore')}
     />
   );
 }

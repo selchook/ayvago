@@ -1,6 +1,6 @@
 # Spec — UI Components and Theme System
 
-- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38; one menu look on tablets and phones: slice 5.39; menu button in the top bar: slice 5.42; home page polish: slice 5.46)
+- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38; one menu look on tablets and phones: slice 5.39; menu button in the top bar: slice 5.42; home page polish: slice 5.46; category pages polish: slice 5.47)
 - Related: [Roadmap §3–4](../plan/roadmap.md), [ADR 0005](../adr/0005-internationalization.md), [Accounts](accounts.md), [Leaderboards](leaderboards.md), [Voting](voting.md)
 
 ## 1. Goals
@@ -85,7 +85,18 @@ week are left out when empty.
 
 ### 3.2 Category / list pages
 Grid of `GameTile`s with sort (Popular, New, Top rated) and tag filters; infinite scroll with a real "Load more" fallback; SEO-friendly paginated URLs.
-*Implementation status (slice 3.5):* each category page opens with a hand-written intro of two or three sentences about the games it holds (`categoryIntro.<category>`, en + tr), which is also its meta description. Sort, tag filters and pagination are not built yet.
+*Implementation status (slice 3.5):* each category page opens with a hand-written intro of two or three sentences about the games it holds (`categoryIntro.<category>`, en + tr), which is also its meta description.
+*Implementation status (slice 5.47, [plan](../plan/phase-5.md#547-category-pages-polish--code)):*
+every list page (a category, New, Multiplayer) opens with the home page's category chips as a
+switcher (the current one marked `aria-current="page"`), then a hero: the page's icon in a large
+tile, the title, the game count as a chip and the intro on a soft accent backdrop, clamped to two
+lines on screen with "Read more" (the whole text stays in the HTML). Category pages sort Popular
+(their ranking order, the server's) / New / A–Z and New sorts New / A–Z, with a "Multiplayer only"
+filter on lists that mix both kinds; this runs in the browser over the rendered tiles and is kept
+in `?sort=` and `?mp=1`, so the server HTML never changes. On Popular the top three carry rank
+medals once the ranking job has scored the list. "More categories" cards follow the grid.
+Favorites (and the Most played tabs) show a friendly empty state with a call to action. Top rated,
+tag filters and pagination are not built: the lists render whole.
 
 ### 3.2b Most played
 *Implemented (slice 5.27, [plan](../plan/phase-5.md#527-most-played-a-bigger-spotlight-and-thinkers-quotes--code)),

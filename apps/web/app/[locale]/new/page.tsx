@@ -2,6 +2,7 @@ import type { Locale } from '@ayvago/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListPage } from '@/components/catalog/list-page';
+import { SparkleIcon } from '@/components/icons';
 import { getNewestGames } from '@/lib/catalog';
 import { localizedAlternates } from '@/lib/seo';
 
@@ -25,8 +26,10 @@ export default async function NewGamesPage({ params }: Props) {
     <ListPage
       title={t('newTitle')}
       intro={t('newIntro')}
+      icon={<SparkleIcon size={34} />}
       games={getNewestGames()}
       locale={locale}
+      sorts={['new', 'az']}
     />
   );
 }

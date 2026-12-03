@@ -97,7 +97,17 @@
     "newIntro": "The latest games added to Ayvago.",
     "multiplayerTitle": "Multiplayer games",
     "multiplayerIntro": "Challenge a friend or play online.",
-    "count": "{count, plural, one {# game} other {# games}}"
+    "count": "{count, plural, one {# game} other {# games}}",
+    "sortLabel": "Sort",
+    "sortPopular": "Popular",
+    "sortNew": "New",
+    "sortAz": "A–Z",
+    "multiplayerOnly": "Multiplayer only",
+    "shown": "{count, plural, one {# game shown} other {# games shown}}",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "moreCategories": "More categories",
+    "browseCategories": "Browse by category"
   },
   "tile": {
     "comingSoon": "Coming soon",
@@ -218,7 +228,9 @@
     "favoritesTitle": "Favorites",
     "favoritesEmpty": "Tap the heart on a game to keep it here.",
     "browse": "Browse games",
-    "syncNote": "Synced with your account. Guests: sign in to see them on every device."
+    "syncNote": "Synced with your account. Guests: sign in to see them on every device.",
+    "favoritesIntro": "The games you marked with a heart, ready to play again.",
+    "favoritesEmptyTitle": "No favorites yet"
   },
   "mostPlayed": {
     "title": "Most played",

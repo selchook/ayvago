@@ -2,6 +2,7 @@ import type { Locale } from '@ayvago/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListPage } from '@/components/catalog/list-page';
+import { UsersIcon } from '@/components/icons';
 import { getMultiplayerGames } from '@/lib/catalog';
 import { localizedAlternates } from '@/lib/seo';
 
@@ -25,8 +26,10 @@ export default async function MultiplayerPage({ params }: Props) {
     <ListPage
       title={t('multiplayerTitle')}
       intro={t('multiplayerIntro')}
+      icon={<UsersIcon size={34} />}
       games={getMultiplayerGames()}
       locale={locale}
+      current="multiplayer"
     />
   );
 }
