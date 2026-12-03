@@ -114,3 +114,16 @@ describe('BadgeCard', () => {
     expect(html).not.toContain('data-tier=');
   });
 });
+
+describe('ProgressBody folding (slice 5.45)', () => {
+  it('shows earned badges and the next one per group, the rest behind "Show all"', () => {
+    const html = body();
+    // runs-100 is the next goal after runs-25; runs-500 waits behind the button.
+    expect(html).toMatch(
+      /<li class="[^"]+" data-unlocked="false" data-recent="false" data-achievement="runs-100"/,
+    );
+    expect(html).toMatch(/<li hidden="" [^>]*data-achievement="runs-500"/);
+    expect(html).toContain('Show all 29 badges');
+    expect(html).toContain('aria-controls="badge-groups"');
+  });
+});

@@ -643,3 +643,6 @@ without a filter, which needs no index.
 
 ## 5.44 Game tile polish
 **Nothing to set up.** Merging deploys the web app.
+
+## 5.45 Profile page polish
+**Nothing to set up.** Merging deploys the web app.

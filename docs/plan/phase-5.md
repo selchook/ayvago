@@ -73,6 +73,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.42 | Menu button in the top bar: on tablets and desktops the side menu's toggle sits left of the logo; larger menu items and icons (owner request) | ✅ code |
 | 5.43 | Game toolbar polish and one weekly list: framed buttons with hover, press and focus states, green like / red dislike and favourite, a filled fullscreen button, a divider before the view buttons and the game's name at the left; the home page's "Popular this week" shows the Most played page's "This week" list (owner request) | ✅ code |
 | 5.44 | Game tile polish (Minimal and Cartoon): larger corners, a lift with a deeper shadow and an accent edge on hover, the title in the accent colour, a ringed play button, and the tags in one row right under the title with the primary category highlighted (owner request) | ✅ code |
+| 5.45 | Profile page polish: a hero with the player's character, level ring, XP bar and headline numbers, an in-page section nav (a sticky column on wide screens, five tabs on phones), personal bests with card art and "Show all", badges folded to the earned ones and the next goal, settings as label-and-control rows with switches and a segmented language control, a danger zone for deletion, and a friendlier signed-out page (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3212,3 +3213,57 @@ Checks: screenshots of a category grid with real card art (a local static server
 on a 390 px phone, with a hovered tile. Web tests (341), `pnpm format:check`, `pnpm typecheck` and
 `pnpm --filter @ayvago/web build` pass.
 
+## 5.45 Profile page polish ✅ code
+The owner asked to polish the profile page so it feels like a player's home, not a settings form.
+UI only: no rules, functions or data changes.
+
+- **Hero** (`profile-hero.tsx`): the player's character large in a tinted frame (the avatar when
+  no character is chosen, as on board rows), the level ring on the frame's corner, the name, the
+  email or sign-in methods, the member-since date, the level with its XP bar, and four headline
+  tiles: games finished, different games, badges x/29 and play time. The level shows from the
+  profile's `xp` at once; the tiles wait for the progress summary. Guests get a callout that jumps
+  to the Account section's sign-in buttons.
+- **Sections in order**, each with an anchor: Progress and badges (`#progress`), Personal bests
+  (`#bests`, with Recent players under it), Settings, Account and Data. `profile-nav.tsx` is a
+  sticky column beside them when the page is at least 940 px wide, a sticky chip row under the top
+  bar below that, and five equal tabs (icon over the name) on phones. The section being read is
+  marked with `aria-current="location"` (an `IntersectionObserver`). The page measures its own
+  width with a container query, so the rail's state never matters.
+- **Progress and badges:** the level and the four headline counters moved to the hero; the section
+  keeps categories, records beaten, how XP is earned and the grouped badges. Each group shows its
+  earned badges and the next one to earn; "Show all 29 badges" opens the rest (they stay in the
+  page with `hidden`, so find-in-page and the 5.41 order are unchanged).
+- **Personal bests** (`profile-bests.tsx`, `lib/account/bests.ts`): each game's card art in the
+  page's language (`gameCardArt`, else the cover, else the generated gradient), its name, the score
+  label and the best in the game's format, as a link card to the game. The most recently played
+  come first, then the rest by title; six show, "Show all (n)" opens the rest. The empty state has
+  a "Find a game" button.
+- **Settings and Account** (`setting-row.tsx`): one row per setting, the title and hint on the left
+  and the control on the right from 720 px, stacked on phones. The two on/off settings are switches
+  (a native checkbox with `role="switch"`, focus ring, `data-show-online` kept), the language is a
+  segmented control, the character picker keeps its five-card grid with the check mark (a hard
+  shadow on Arcade). Sign out and the sign-in methods are rows of the Account card.
+- **Data and danger zone:** "Download my data" is a row; deleting the account sits in its own
+  danger-tinted box, and the final confirmation is the one filled red button.
+- **Signed out:** the five characters over a welcome card with what an account brings, the sign-in
+  buttons and a "Browse games" link next to the note that guests can play without an account.
+- **Themes:** semantic tokens only; Arcade keeps square corners and hard black edges and shadows
+  (as the leaderboard's standing card does), Cartoon its thick borders.
+- **Accessibility:** a visually hidden `h1` above the hero, then `h2` per section, `h3` per row; the
+  section nav is a labelled `nav`; every existing `data-testid` stays (`profile-name`,
+  `progress-section`, `character-picker`, `sign-in-methods`) and new ones mark the hero, the nav,
+  the bests, the empty state, the guest callout and the danger zone.
+
+**Deviations.** The best weekly rank is not in the hero: the client has no per-player list of board
+places (it would take one query per game), so it waits for a server-side summary. The page no
+longer counts favorites and recently played games in the identity card.
+
+**Tests.** `lib/account/bests.test.ts` (order, games that left the catalog) and
+`components/account/profile-home.test.tsx` (the hero with and without a character and summary, a
+guest's callout, six bests with formatted scores and "Show all", the empty state); the badge test
+checks the folding. Web tests (348), `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Screenshots of a fixture page (deleted before the commit)
+signed in, as a guest, with no bests and signed out, in Minimal light and dark, Cartoon and Arcade,
+English and Turkish, at 1366 px and on 390 px and 360 px phones, with no horizontal scroll.
+
+**Still open.** The best weekly rank in the hero; public profile pages.

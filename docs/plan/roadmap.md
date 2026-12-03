@@ -591,6 +591,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Menu button in the top bar left of the logo on tablets and desktops; larger menu items and icons (slice 5.42)
 - [x] Game toolbar polish; the home "Popular this week" shelf shows the Most played "This week" list (slice 5.43)
 - [x] Game tile polish: hover lift and accent edge, one tag row under the title (slice 5.44)
+- [x] Profile page polish: a hero with character, level and headline numbers, an in-page section nav, personal bests with card art, settings rows with switches, a danger zone (slice 5.45)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator
