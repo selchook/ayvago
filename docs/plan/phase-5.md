@@ -75,6 +75,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.44 | Game tile polish (Minimal and Cartoon): larger corners, a lift with a deeper shadow and an accent edge on hover, the title in the accent colour, a ringed play button, and the tags in one row right under the title with the primary category highlighted (owner request) | ✅ code |
 | 5.45 | Profile page polish: a hero with the player's character, level ring, XP bar and headline numbers, an in-page section nav (a sticky column on wide screens, five tabs on phones), personal bests with card art and "Show all", badges folded to the earned ones and the next goal, settings as label-and-control rows with switches and a segmented language control, a danger zone for deletion, and a friendlier signed-out page (owner request) | ✅ code |
 | 5.46 | Home page polish: quick category chips at the top, one section header with an icon and a "See all" pill on every shelf, edge fades and framed arrows on the rows, rank numbers on "Popular this week", and a cleaner spotlight (badge with an icon in the text panel, a bigger title, a Play button on every size, prev / stop / next beside the progress bar, larger thumbnails) (owner request) | ✅ code |
+| 5.47 | Category pages polish: a hero with the category icon, a game-count chip and a two-line intro with "Read more", the home page's category chips as a switcher with the current one marked, Popular / New / A–Z sorting and a "Multiplayer only" filter kept in the address, rank medals on the top three, a "More categories" strip under the grid, and friendly empty states (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3331,3 +3332,69 @@ and on 390 px and 360 px phones, with no horizontal scroll; again with no recent
 plays counted.
 
 **Still open.** A preview video in the spotlight (UI spec §3.1); a "Top rated" shelf.
+
+## 5.47 Category pages polish ✅ code
+The owner asked to polish the category pages, in the visual language of slices 5.43–5.46 (the
+framed toolbar buttons, the game tiles, the profile page and the home page). The list layout is
+shared, so `/new`, `/multiplayer` and `/favorites` got the same parts. UI only: no rules,
+functions or data changes; the category, New and Multiplayer pages are still statically
+generated.
+
+- **Hero** (`list-hero.tsx`, hook-free): the page's icon in a 76 px tile (the category's own icon,
+  sparkle for New, users for Multiplayer, heart for Favorites), the `h1` with the game count as a
+  chip, and the intro, on a soft wash of the accent. The long category intros (the SEO text of
+  slice 3.5) stay whole in the server HTML; CSS clamps them to two lines and a small client toggle
+  (`list-intro.tsx`, a button with `aria-expanded` and `aria-controls`) opens them. It hides itself
+  when the text fits anyway; intros under 120 characters are rendered without it.
+- **Category switcher:** the home page's chips (`category-chips.tsx`) above the hero of every list
+  page, with the current category (or Multiplayer) marked `aria-current="page"` and filled with the
+  accent. On phones the row scrolls itself (not the page) so the current pill is in view
+  (`reveal-current-chip.tsx`).
+- **Sort and filter** (`list-browser.tsx` over the pure `lib/catalog/list-view.ts`): a labelled
+  group of toggle buttons (`aria-pressed`) and a "Multiplayer only" toggle, run in the browser over
+  the tiles the server rendered. Category pages offer Popular (their ranking order) / New
+  (`addedAt`) / A–Z (titles compared with `Intl.Collator` in the page's language, so Turkish
+  letters sort correctly); New offers New / A–Z. The filter only shows on a list with both kinds of
+  games and announces the new count in a status region. The state is kept in the address
+  (`?sort=new`, `?mp=1`; the default and an off filter are left out) with `history.replaceState`
+  and read after hydration, so the server HTML and the first render are always the page's own
+  order: what search engines read is unchanged, and the canonical URL stays the plain page.
+  `TileData` gained `addedAt` for the New sort.
+- **Grid:** the home shelves' tile size (five columns at 1440 px, three at 1024 px, two on phones);
+  Arcade keeps the portal's narrower cards but now keeps two columns on a 360 px phone (it fell to
+  one). On the Popular sort the top three get the 5.46 rank chips with gold, silver and bronze
+  medals (visually hidden "Rank 1"), only when the ranking job has scored a game of the list
+  (`hasRankScores()`); without scores the order is catalog order and no chip shows.
+- **More categories** (`category-cards.tsx`): a card per other category (and Multiplayer) with its
+  icon, name and game count under the grid; "Browse by category" on New and Multiplayer.
+- **Empty states** (`empty-state.tsx`): an icon tile, a title, a line of help and a call to action.
+  Favorites with nothing saved shows "No favorites yet" with "Browse games"; the Most played tabs
+  (the "Yours" list replaced the Recently played page, which `/recent` redirects to) use the same
+  card.
+- **Themes:** semantic tokens only (the rank medals keep their fixed colours, as on the home page).
+  Arcade keeps square corners, 3 px ink borders, hard shadows and the pixel font on the chips,
+  segments and buttons; Cartoon gets its ink outline and offset shadow. Reduced motion turns off
+  the new transitions.
+
+**Deviations.** The UI spec's "Top rated" sort, tag filters and paginated URLs are not built: the
+lists are at most a few dozen games and render whole. `/multiplayer` has no sort control: its
+server order is catalog order (not a ranking), and offering "Popular" would mean changing what
+the server renders. The favorites page has no count chip (the list is only known in the browser).
+
+**Tests.** `lib/catalog/list-view.test.ts` (parsing and writing `?sort=` / `?mp=1` with
+fallbacks and round trips, the default sort keeping the server order, New with ties in server
+order, A–Z with Turkish letters and numbers, the filter and when it is offered);
+`lib/catalog/catalog.test.ts` (`hasRankScores`); `components/catalog/list-sections.test.tsx` (the
+hero's h1, count chip, whole intro and toggle wiring, the switcher's single `aria-current`, the
+labelled sort group with the default pressed, the filter only for mixed lists, no toolbar without
+sorts, medals on the top three of a ranked list only, the category cards and the empty state, in
+English and Turkish). Web tests (388), `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Playwright checks of each sort and the filter (order,
+address, status text), a reload with `?sort=new&mp=1`, Turkish A–Z, the server HTML keeping the
+default order with `?sort=az`, and "Read more"; screenshots with the studio's card art and a
+temporary rankings fixture (removed before the commit) in Minimal light and dark, Cartoon and
+Arcade, English and Turkish, at 1440 px, 1024 px and on 390 px and 360 px phones, with no
+horizontal scroll, for a category, New, Multiplayer, Favorites (empty and filled) and Most played.
+
+**Still open.** A "Top rated" sort and tag filters (UI spec §3.2); a game count on the favorites
+hero.

@@ -1,0 +1,632 @@
+/* List pages (slice 5.47): the hero, the sort and filter toolbar, the grid, "More categories"
+   and the empty state. Semantic tokens only; Arcade keeps square corners, ink edges and hard
+   shadows, Cartoon its ink outline and offset shadow. */
+
+/* The hero: the page's icon in a large tile, the title with the game count as a chip, and the
+   intro, on a soft wash of the accent. */
+.hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 22px;
+  margin-bottom: 20px;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 130% at 100% 100%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 70%
+    ),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.heroIcon {
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  box-shadow: var(--shadow-sm);
+}
+
+/* A hero without an intro centres its title on the icon. */
+.heroIcon:nth-last-child(2) {
+  grid-row: 1;
+  align-self: center;
+}
+
+.heroHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.heroTitle {
+  margin: 0;
+  min-width: 0;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  flex: none;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.intro {
+  grid-column: 2;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  max-width: 78ch;
+  min-width: 0;
+}
+
+/* Two lines on screen; the whole text stays in the page for search engines. */
+.introText {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.introText[data-open] {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+  overflow: visible;
+}
+
+.readMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.readMore > svg {
+  transform: rotate(90deg);
+  transition: transform var(--motion-fast) var(--easing);
+}
+
+.readMore[aria-expanded='true'] > svg {
+  transform: rotate(-90deg);
+}
+
+.readMore:hover > span {
+  text-decoration: underline;
+}
+
+.readMore:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The toolbar: a labelled segmented control for the order, the multiplayer filter, and the
+   count while the filter is on. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 18px;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.toolbarLabel {
+  flex: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.segment {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing);
+}
+
+.segment:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.segment[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.segment:focus-visible,
+.filter:focus-visible,
+.card:focus-visible,
+.emptyAction:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* "Multiplayer only": a framed pill like the home page's chips; on, it fills with the accent. */
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 7px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing);
+}
+
+.filterIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.filter:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.filter[aria-pressed='true'] > .filterIcon {
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+.shown {
+  margin: 0 0 0 auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.shown:empty {
+  display: none;
+}
+
+/* The home shelves' tile size: five columns at 1440 px, three at 1024 px. */
+ul.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 20px;
+}
+
+/* "More categories": a card per other category under the grid. */
+.more {
+  display: grid;
+  gap: 14px;
+  margin-top: 48px;
+}
+
+.moreTitle {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  transform: translateY(-2px);
+}
+
+.cardIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+
+.cardText {
+  flex: 1 1 auto;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cardName {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.cardCount {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.cardArrow {
+  flex: none;
+  display: grid;
+  color: var(--accent);
+  transition: transform var(--motion-fast) var(--easing);
+}
+
+.card:hover > .cardArrow {
+  transform: translateX(2px);
+}
+
+/* The empty state: an icon tile, a title, a line of help and one call to action. */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 24px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) dashed color-mix(in srgb, var(--accent) 35%, var(--border));
+  background:
+    radial-gradient(
+      80% 120% at 50% 0%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 70%
+    ),
+    var(--surface);
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 26%, var(--border));
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: var(--display-transform);
+}
+
+.emptyText {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.emptyAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: var(--border-width) solid transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: filter var(--motion-fast) var(--easing);
+}
+
+.emptyAction:hover {
+  filter: brightness(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .readMore > svg,
+  .segment,
+  .filter,
+  .card,
+  .cardArrow {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:hover > .cardArrow {
+    transform: none;
+  }
+}
+
+/* Phones: a smaller hero whose intro runs under the icon, the order across the full width, two
+   category cards a row. */
+@media (max-width: 639px) {
+  .hero {
+    gap: 12px 14px;
+    padding: 16px;
+  }
+
+  .heroIcon,
+  .heroIcon:nth-last-child(2) {
+    grid-row: 1;
+    align-self: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+
+  .heroIcon > svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .heroHead {
+    gap: 6px 10px;
+  }
+
+  .heroTitle {
+    font-size: 1.5rem;
+  }
+
+  .intro {
+    grid-column: 1 / -1;
+  }
+
+  .introText {
+    font-size: 0.95rem;
+  }
+
+  .toolbar {
+    gap: 10px;
+  }
+
+  .sort {
+    flex: 1 1 100%;
+  }
+
+  .segmented {
+    flex: 1 1 auto;
+  }
+
+  .segment {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  ul.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .more {
+    margin-top: 36px;
+  }
+
+  .moreTitle {
+    font-size: 1.12rem;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .cardIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .cardIcon > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cardArrow {
+    display: none;
+  }
+
+  .cardName {
+    font-size: 0.92rem;
+  }
+
+  .empty {
+    padding: 32px 18px;
+  }
+}
+
+/* Cartoon: the theme's ink outline and offset shadow on the framed parts. */
+[data-theme='cartoon'] :is(.hero, .segmented, .filter, .card, .empty) {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='cartoon'] .heroIcon {
+  border-color: var(--border);
+}
+
+[data-theme='cartoon'] .emptyAction {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+/* Arcade: square shapes, ink edges, hard shadows and the pixel font on headings and controls. */
+[data-theme='arcade']
+  :is(
+    .hero,
+    .heroIcon,
+    .count,
+    .segmented,
+    .segment,
+    .filter,
+    .filterIcon,
+    .card,
+    .cardIcon,
+    .empty,
+    .emptyIcon,
+    .emptyAction
+  ) {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] :is(.hero, .segmented, .filter, .card, .empty, .emptyAction) {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] :is(.heroIcon, .cardIcon, .emptyIcon) {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+}
+
+[data-theme='arcade'] .heroTitle {
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  line-height: 1.4;
+}
+
+[data-theme='arcade'] :is(.count, .segment, .filter, .readMore, .emptyAction, .toolbarLabel) {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] .count {
+  border: 2px solid #000;
+}
+
+[data-theme='arcade'] :is(.moreTitle, .emptyTitle) {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+[data-theme='arcade'] .cardName {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] :is(.filter, .card):hover {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+}
+
+@media (max-width: 639px) {
+  [data-theme='arcade'] .heroTitle {
+    font-size: 1rem;
+  }
+
+  /* Two columns on every phone (the catalog's 160 px minimum leaves one on a 360 px screen). */
+  [data-theme='arcade'] ul.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}

@@ -15,6 +15,8 @@ export type TileData = {
   categoryLabels: string[];
   comingSoon: boolean;
   isNew: boolean;
+  /** When the game joined the catalog (ISO date); the list pages' "New" sort reads it. */
+  addedAt: string;
   multiplayer: boolean;
   cover: string | null;
   /** In-game screenshot; the pixel themes show it instead of the cover. */

@@ -2,6 +2,8 @@ import type { Locale } from '@ayvago/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LibraryList } from '@/components/catalog/library-list';
+import { ListHero } from '@/components/catalog/list-hero';
+import { HeartIcon } from '@/components/icons';
 import styles from '@/components/page.module.css';
 import { getAllGames } from '@/lib/catalog';
 import { getTileLabels, toTiles } from '@/lib/catalog/tiles';
@@ -25,12 +27,15 @@ export default async function FavoritesPage({ params }: Props) {
   ]);
   return (
     <>
-      <header className={styles.header}>
-        <h1>{t('favoritesTitle')}</h1>
-      </header>
+      <ListHero
+        title={t('favoritesTitle')}
+        icon={<HeartIcon size={34} />}
+        intro={t('favoritesIntro')}
+      />
       <LibraryList
         tiles={tiles}
         labels={labels}
+        emptyTitle={t('favoritesEmptyTitle')}
         emptyText={t('favoritesEmpty')}
         browseLabel={t('browse')}
       />

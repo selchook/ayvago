@@ -1,8 +1,8 @@
 'use client';
 
-import { Link } from '@/i18n/navigation';
 import { useFavorites } from '@/lib/library';
-import styles from '../page.module.css';
+import { HeartIcon } from '../icons';
+import { EmptyState } from './empty-state';
 import { GameGrid } from './game-grid';
 import type { TileData, TileLabels } from './game-tile';
 
@@ -10,11 +10,13 @@ import type { TileData, TileLabels } from './game-tile';
 export function LibraryList({
   tiles,
   labels,
+  emptyTitle,
   emptyText,
   browseLabel,
 }: {
   tiles: TileData[];
   labels: TileLabels;
+  emptyTitle: string;
   emptyText: string;
   browseLabel: string;
 }) {
@@ -24,12 +26,12 @@ export function LibraryList({
 
   if (selected.length === 0) {
     return (
-      <div className={styles.empty}>
-        <p>{emptyText}</p>
-        <Link href="/" className={styles.button}>
-          {browseLabel}
-        </Link>
-      </div>
+      <EmptyState
+        icon={<HeartIcon size={30} />}
+        title={emptyTitle}
+        text={emptyText}
+        action={{ href: '/', label: browseLabel }}
+      />
     );
   }
   return <GameGrid tiles={selected} labels={labels} />;

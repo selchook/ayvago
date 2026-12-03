@@ -636,6 +636,31 @@ describe('rankings', () => {
     expect(rankGames(games, null, 'qualityScore')).toEqual(games);
   });
 
+  it('knows whether a ranking order means anything (rank chips on the list pages)', async () => {
+    const { getAllGames } = await loadCatalog();
+    const { hasRankScores } = await import('./rankings');
+    const games = getAllGames();
+    const score = (qualityScore: number) => ({
+      likes: 0,
+      dislikes: 0,
+      qualityScore,
+      trendScore: 0,
+      todayScore: 0,
+      plays7d: 0,
+      playsTotal: 0,
+    });
+    const gemMatch = games.find((game) => game.slug === 'gem-match')!;
+    expect(hasRankScores(games, null, 'qualityScore')).toBe(false);
+    expect(hasRankScores(games, { games: {} }, 'qualityScore')).toBe(false);
+    expect(hasRankScores(games, { games: { gemmatch: score(0) } }, 'qualityScore')).toBe(false);
+    expect(hasRankScores(games, { games: { gemmatch: score(0.4) } }, 'qualityScore')).toBe(true);
+    // Only the games of the list count, and only live ones.
+    const others = games.filter((game) => game !== gemMatch);
+    expect(hasRankScores(others, { games: { gemmatch: score(0.4) } }, 'qualityScore')).toBe(false);
+    const soon = { ...gemMatch, status: 'coming_soon' as const };
+    expect(hasRankScores([soon], { games: { gemmatch: score(0.4) } }, 'qualityScore')).toBe(false);
+  });
+
   it('reads todayScore and the play counts, and 0 from documents written before them', async () => {
     const { parseRankings } = await import('./rankings');
     const entry = (fields: Record<string, { integerValue?: string; doubleValue?: number }>) => ({

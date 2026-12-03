@@ -76,3 +76,19 @@ export function gameLikePercent(
   const entry = rankings?.games[game.manifest.id];
   return entry ? likePercent(entry.likes, entry.dislikes) : null;
 }
+
+/**
+ * Whether a ranking order means anything for these games: at least one live game has a score.
+ * Without one (no rankings yet, local builds) rankGames() keeps catalog order, and the list pages
+ * show no rank chips.
+ */
+export function hasRankScores(
+  games: CatalogGame[],
+  rankings: CatalogRankings | null,
+  by: 'qualityScore' | 'trendScore' | 'todayScore',
+): boolean {
+  if (!rankings) return false;
+  return games.some(
+    (game) => game.status === 'live' && (rankings.games[game.manifest.id]?.[by] ?? 0) > 0,
+  );
+}
