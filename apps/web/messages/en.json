@@ -944,7 +944,6 @@
     "openTableTitle": "Open a table",
     "openTableSubmit": "Open the table",
     "cancel": "Cancel",
-    "noTables": "No open tables right now. Open one and invite the players who are online.",
     "tableCode": "Table {code}",
     "seatsSummary": "{players, plural, one {# player} other {# players}}, {bots, plural, one {# bot} other {# bots}}, {free, plural, one {# free seat} other {# free seats}}",
     "freeSeats": "{count, plural, one {# free seat} other {# free seats}}",
@@ -966,7 +965,6 @@
     "onlineCount": "{count, plural, one {# player} other {# players}}",
     "nobody": "Nobody else is here yet. Open a table and fill it with bots, or wait for players to come.",
     "you": "you",
-    "level": "Level {level}",
     "state": {
       "lobby": "In the lobby",
       "table": "At a table",
@@ -996,7 +994,26 @@
     "duel": {
       "quickPlayHint": "One tap: sit at an open table, or open one that starts as soon as an opponent sits down.",
       "nobody": "Nobody else is here yet. Open a table and invite a friend, or wait for an opponent.",
-      "seatsSummary": "{players, plural, one {# player} other {# players}}, {free, plural, one {# free seat} other {# free seats}}"
+      "seatsSummary": "{players, plural, one {# player} other {# players}}, {free, plural, one {# free seat} other {# free seats}}",
+      "waiting": "Waiting for an opponent…",
+      "emptyText": "Open one and the next player looking for a match will join you, or invite a friend who is online."
+    },
+    "glance": "The lobby right now",
+    "liveTables": "{count, plural, =0 {No open tables} one {# open table} other {# open tables}}",
+    "liveOnline": "{count, plural, one {# player online} other {# players online}}",
+    "actionsLabel": "Ways to play",
+    "privateShort": "Private table",
+    "emptyTitle": "No open tables yet",
+    "emptyText": "Open one and players who tap Quick play will join you, or invite the players who are online.",
+    "seatsFilled": "{taken}/{size}",
+    "waiting": "Waiting for players…",
+    "newTable": "{name} opened a table.",
+    "newTables": "{count, plural, one {# new table} other {# new tables}} in the lobby.",
+    "loadingTables": "Loading the tables…",
+    "errorTitle": {
+      "failed": "The lobby did not load",
+      "tableFailed": "The table did not open",
+      "unavailable": "Online play is paused"
     }
   },
   "invites": {

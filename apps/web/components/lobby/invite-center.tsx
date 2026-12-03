@@ -2,14 +2,14 @@
 
 import { invitePending, INVITE_TTL_MS, type TableInvite } from '@ayvago/shared';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from '@/i18n/navigation';
 import { useAccount } from '@/lib/account/store';
 import { playInviteChime } from '@/lib/lobby/chime';
 import { answerInvite, deleteInvite, serverNow, watchInbox } from '@/lib/lobby/lobby';
 import { useSitePresence } from '@/lib/presence/use-site-presence';
-import { BellIcon } from '../icons';
+import { BellIcon, PlayIcon } from '../icons';
 import popover from '../popover.module.css';
 import { PlayerFace } from './player-face';
 import styles from './invite-center.module.css';
@@ -208,7 +208,7 @@ export function InviteCenter({ titles }: { titles: Record<string, string> }) {
           uid={invite.fromUid}
           name={invite.fromName}
           character={invite.fromCharacter}
-          size={isQuiet ? 32 : 44}
+          size={isQuiet ? 32 : 48}
         />
         <div className={styles.text}>
           <p className={styles.title} id={`${id}-title`}>
@@ -223,6 +223,12 @@ export function InviteCenter({ titles }: { titles: Record<string, string> }) {
             {t('table', { code: invite.tableCode })} ·{' '}
             {t('expires', { seconds: secondsLeft(invite) })}
           </p>
+          {/* The time left as a bar (slice 5.51); the line above says it in words. */}
+          <span
+            className={styles.timer}
+            style={{ '--left': secondsLeft(invite) / (INVITE_TTL_MS / 1000) } as CSSProperties}
+            aria-hidden="true"
+          />
         </div>
         <div className={styles.actions}>
           <button
@@ -231,6 +237,7 @@ export function InviteCenter({ titles }: { titles: Record<string, string> }) {
             data-join
             onClick={() => answer(invite, 'accepted')}
           >
+            <PlayIcon size={16} />
             {t('join')}
           </button>
           <button
