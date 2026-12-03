@@ -154,6 +154,7 @@
     "you": "You",
     "continued": "Used a continue",
     "claimAsGuest": "Sign in to keep your place on the leaderboard.",
+    "claimLink": "Save your progress",
     "seeAll": "See the full leaderboard",
     "pageTitle": "{title} leaderboard",
     "pageIntro": "The best validated scores in {title}. Weekly seasons reset every Monday at 09:00 UTC.",
@@ -273,18 +274,34 @@
   "account": {
     "menuLabel": "Account",
     "signIn": "Sign in",
-    "signedOutTitle": "Sign in to Ayvago",
-    "signedOutBody": "Keep your scores and favorites on every device.",
     "guestHint": "No account needed to play. You start as a guest.",
+    "panel": {
+      "title": "Sign in to Ayvago",
+      "pageTitle": "Sign in or create your account",
+      "newHere": "New here? Signing in creates your free account. No forms, no password.",
+      "benefitsLabel": "What an account brings",
+      "benefitScores": "Your best scores and XP saved on every device",
+      "benefitBoards": "A place on the leaderboards with your character",
+      "benefitFavorites": "Your favorites wherever you play",
+      "legal": "By continuing, you agree to the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>."
+    },
     "providers": {
       "google": "Google",
       "facebook": "Facebook"
     },
     "continueWith": "Continue with {provider}",
-    "working": "Signing in…",
+    "opening": "Opening {provider}…",
     "guestBadge": "Guest",
-    "guestBody": "Your progress is tied to this browser. Sign in to keep it on every device.",
     "saveWith": "Save progress with {provider}",
+    "saveWithShort": "Save with {provider}",
+    "save": {
+      "title": "Save your progress",
+      "lead": "Link your {providers} account: everything you earned as a guest moves with you."
+    },
+    "guest": {
+      "risk": "You are playing as a guest. Your progress lives only in this browser: clearing it or switching devices loses it.",
+      "atStake": "At stake: level {level} and {xp} XP"
+    },
     "signedInWith": "Signed in with {providers}",
     "signOut": "Sign out",
     "errors": {
@@ -294,12 +311,23 @@
       "network": "Connection problem. Check your internet connection and try again.",
       "code": "Error code: {code}"
     },
+    "errorTitle": "Sign-in did not finish",
+    "retry": "Try again",
+    "dismiss": "Dismiss",
     "existingAccount": {
-      "body": "This email already has an Ayvago account that signs in with {existing}. Continue with {existing} to connect {attempted} to it.",
+      "title": "You already have an account",
+      "body": "This email already has an Ayvago account that signs in with {existing}.",
+      "then": "Then {attempted} is connected to it, so both sign you in.",
       "cancel": "Cancel"
     },
     "profileLink": "Profile and settings",
-    "adminLink": "Admin panel"
+    "adminLink": "Admin panel",
+    "welcome": {
+      "named": "Welcome, {name}!",
+      "plain": "Welcome to Ayvago!",
+      "body": "You are signed in. Your progress now follows you on every device.",
+      "close": "Close"
+    }
   },
   "profile": {
     "title": "Profile and settings",
@@ -429,15 +457,11 @@
     "languageHint": "The language of the site and of the games.",
     "usernameTitle": "Your name on leaderboards and at tables.",
     "sessionTitle": "Signed in",
-    "guestSaveTitle": "Save your progress",
     "exportTitle": "Download my data",
     "dangerTitle": "Danger zone",
     "signedOut": {
       "title": "Make Ayvago yours",
       "body": "Sign in to keep your scores, level and badges on every device.",
-      "perkProgress": "Earn XP, level up and collect badges",
-      "perkBests": "Keep your personal bests everywhere",
-      "perkCharacter": "Pick the character you play as",
       "keepPlaying": "Browse games"
     }
   },

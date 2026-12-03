@@ -45,15 +45,7 @@ import { type ScoreFormat } from '@/lib/format';
 import { useBestScores, useRecent } from '@/lib/library';
 import { useAchievementStats } from '@/lib/progress/rarity';
 import { useProgressSummary } from '@/lib/progress/summary';
-import {
-  DownloadIcon,
-  ExitIcon,
-  FacebookLogo,
-  GoogleLogo,
-  SparkleIcon,
-  TrophyIcon,
-  UserIcon,
-} from '../icons';
+import { DownloadIcon, ExitIcon, FacebookLogo, GoogleLogo } from '../icons';
 import pageStyles from '../page.module.css';
 import { ThemeControls } from '../theme-controls';
 import { AvatarGlyphIcon } from './avatar-glyph';
@@ -64,7 +56,7 @@ import { ProfileNav } from './profile-nav';
 import { ProgressSection } from './progress-section';
 import { RecentSection, type TableGame } from './recent-section';
 import { SettingRow } from './setting-row';
-import { SignInButtons } from './sign-in-buttons';
+import { GuestSavePanel, SignInBenefits, SignInPanel } from './sign-in-panel';
 import { useProvidersLabel } from './providers-label';
 import menuStyles from './account.module.css';
 import styles from './profile.module.css';
@@ -137,7 +129,10 @@ export function ProfileView({
   );
 }
 
-/** Signed out (slice 5.45): what an account brings, the sign-in buttons and a way back to play. */
+/**
+ * Signed out (slices 5.45, 5.54): the five characters over a welcome card. Beside the welcome
+ * text the shared sign-in panel (signing in creates the account), under them a way back to play.
+ */
 export function SignedOut() {
   const t = useTranslations('profile');
   return (
@@ -147,32 +142,21 @@ export function SignedOut() {
           <img key={id} src={characterPreviewPath(id)} alt="" width={144} height={176} />
         ))}
       </div>
-      <div className={styles.welcomeBody}>
-        <h2 id="welcome-heading">{t('signedOut.title')}</h2>
-        <p className={styles.muted}>{t('signedOut.body')}</p>
-        <ul className={styles.perks}>
-          <li>
-            <SparkleIcon size={18} aria-hidden="true" />
-            {t('signedOut.perkProgress')}
-          </li>
-          <li>
-            <TrophyIcon size={18} aria-hidden="true" />
-            {t('signedOut.perkBests')}
-          </li>
-          <li>
-            <UserIcon size={18} aria-hidden="true" />
-            {t('signedOut.perkCharacter')}
-          </li>
-        </ul>
-        <div className={styles.actions}>
-          <SignInButtons purpose="continue" />
+      <div className={styles.welcomeMain}>
+        <div className={styles.welcomeIntro}>
+          <h2 id="welcome-heading">{t('signedOut.title')}</h2>
+          <p className={styles.muted}>{t('signedOut.body')}</p>
+          <SignInBenefits />
         </div>
-        <div className={styles.welcomeGuest}>
-          <p className={styles.muted}>{t('guestStart')}</p>
-          <Link href="/" className={menuStyles.secondaryButton}>
-            {t('signedOut.keepPlaying')}
-          </Link>
+        <div className={styles.welcomeAuth}>
+          <SignInPanel headingLevel={3} benefits={false} />
         </div>
+      </div>
+      <div className={styles.welcomeGuest}>
+        <p className={styles.muted}>{t('guestStart')}</p>
+        <Link href="/" className={menuStyles.secondaryButton}>
+          {t('signedOut.keepPlaying')}
+        </Link>
       </div>
     </section>
   );
@@ -293,11 +277,12 @@ export function ProfileHome({
             <h2 id="account-heading">{t('accountTitle')}</h2>
             <div className={styles.rows}>
               {account.isGuest ? (
-                <SettingRow title={t('guestSaveTitle')} hint={ta('guestBody')}>
-                  <div className={styles.actions}>
-                    <SignInButtons purpose="save" />
-                  </div>
-                </SettingRow>
+                <GuestSavePanel
+                  level={profile.level}
+                  xp={profile.xp}
+                  headingLevel={3}
+                  headingId="guest-save-heading"
+                />
               ) : (
                 <>
                   <SettingRow

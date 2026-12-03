@@ -79,6 +79,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.48 | Game page polish: the categories and players, likes and plays under the toolbar as chips, the online card and the leaderboard with the home page's section header, the written guide as cards (numbered steps, key caps on the keyboard row, icon lists, the FAQ as disclosures), tags that link to their category, "You may also like" as a shelf with "See all", and a phone order of player, online, leaderboard, guide, related games (owner request) | ✅ code |
 | 5.49 | Favorites page polish: the hero's heart with a game-count chip, Recently added / A–Z / Most played sorting and a filter by the favorites' own categories kept in the address, a remove button (a filled heart) on every card with an "Undo" bar, the player's best score on the cards, "Continue playing" under the list, an empty state with three steps and popular suggestions, and the sync note as an info card with a sign-in link (owner request) | ✅ code |
 | 5.53 | Mouse drag on the horizontal rows: shelves, the home spotlight and the category chip rows can be grabbed with the mouse and dragged sideways, gliding on to a snap point after release; a drag never opens the tile it ends on (owner request) | ✅ code |
+| 5.54 | Sign-in and sign-up polish: one sign-in panel in the account menu, on the signed-out profile and in a guest's "Save your progress" card (signing in creates the account; what an account brings; the terms line), full-width 48 px provider buttons with an "Opening Google…" state, failures as an alert with Retry, the same-email case as two steps, and a welcome note after signing in (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3591,5 +3592,83 @@ clamping). Playwright on the dev server at 1440 px: dragging a shelf moves it an
 snap point, a plain click still opens the game, a drag's release does not navigate, the spotlight
 moves one slide per drag and stays after a short drag, the chip row drags at 800 px, and the cursor
 is `grabbing` mid-drag. `pnpm typecheck`, the web tests and the web build pass.
+
+**Open.** Nothing.
+
+## 5.54 Sign-in and sign-up polish ✅ code
+The owner asked to polish the sign-in and sign-up screens. Ayvago has no email and password form:
+players sign in with Google or Facebook ([ADR 0028](../adr/0028-social-sign-in-providers.md)), and
+a guest saves their progress by linking one. So signing in and signing up are one action, and the
+screens now say so. UI only: the sign-in flow (`lib/account/store.ts`, `sign-in-flow.ts`), the
+Firebase Auth calls, the provider switch, account linking and merging, the data and the rules are
+unchanged.
+
+- **One panel** (`components/account/sign-in-panel.tsx`): `SignInPanel` for a player who is not
+  signed in: a title ("Sign in to Ayvago" in the menu, "Sign in or create your account" on the
+  page), "New here? Signing in creates your free account. No forms, no password.", three benefits
+  with icon tiles (best scores and XP on every device, a place on the leaderboards with your
+  character, favorites wherever you play), the provider buttons and a line linking the Terms of use
+  and the Privacy policy. `GuestSavePanel` for a guest: "Save your progress", why the progress is at
+  risk (it lives only in this browser), "At stake: level 3 and 420 XP" from the profile, the
+  benefits, "Link your Google or Facebook account" (the offered providers, joined with "or"), the
+  save buttons and the terms line. Both are used by the account menu (a compact version) and the
+  profile page.
+- **Provider buttons** (`sign-in-buttons.tsx`, state in `lib/account/sign-in-ui.ts`): full width,
+  48 px, the logo at the start edge and the label centred, a neutral sans-serif in every theme;
+  Google's white button with the #747775 outline and the four-colour G, Facebook's #1877F2 with the
+  white "f" (only the corners follow the theme; Arcade adds its hard shadow). While a popup is
+  open its button reads "Opening Google…" with a spinner (a dotted ring without motion under
+  reduced motion), `aria-busy`, and a status line for screen readers; the other buttons wait,
+  dimmed. A narrow stack (a menu, a phone) centres the logo with the label, and the narrowest
+  ones say "Save with Google".
+- **Failures** are an inline alert: "Sign-in did not finish", the reason (the existing messages:
+  pop-up blocked, network, not available, generic), the Firebase code for support, **Try again**
+  (repeats the same attempt, a new click so the popup is not blocked; left out for "not
+  available") and a dismiss button. A closed popup still counts as cancelled and shows nothing.
+- **Same email, other provider:** a card "You already have an account": "This email already has
+  an Ayvago account that signs in with Google.", then two numbered steps: 1, the "Continue with
+  Google" button; 2, "Then Facebook is connected to it, so both sign you in." A failed second
+  step stays on the card with its alert and Retry; Cancel goes back to the buttons.
+- **Account menu** (`account-menu.tsx`): signed out, the compact panel and the "No account needed
+  to play" note under a rule; a guest, the name with the Guest badge, the level, the compact save
+  card, then Profile and settings. The menu is 360 px wide (never wider than the screen less
+  32 px) and scrolls inside on short screens; Escape and the outside click still close it.
+- **Profile page, signed out:** the five characters over a welcome card; "Make Ayvago yours" with
+  the benefits beside the sign-in panel in its own box on wide screens, one column on phones (the
+  panel flush under a rule there), and "Browse games" at the bottom. **Guest:** the hero's callout
+  is unchanged and jumps to the Account section, which now holds the save card (risk, stake and
+  benefits beside the buttons from 720 px).
+- **Welcome:** when the account becomes a registered one within two minutes of a press on a
+  sign-in button on the page (signed out or a guest before), a note under the top bar says
+  "Welcome, PixelKnight!" (or "Welcome to Ayvago!" until the profile loads) and "Your progress
+  now follows you on every device" for six seconds, with a close button; it is a `role="status"`.
+  A guest who saved from the menu sees the note instead of the open menu (the menu closes, focus
+  returns to its trigger). It is read from the account state, so the sign-in flow is untouched;
+  a page load with an existing session never greets.
+- **Leaderboard:** the guest's note under a board ("Sign in to keep your place on the
+  leaderboard.") links "Save your progress" to the profile's save card (`/profile#account`).
+- **Messages:** new `account.*` keys in English and Turkish (`panel`, `save`, `guest`,
+  `welcome`, `opening`, `errorTitle`, `retry`, `dismiss`, `saveWithShort`,
+  `existingAccount.title` / `then`, `leaderboard.claimLink`); the retired `account.signedOutTitle`,
+  `signedOutBody`, `working`, `guestBody`, `profile.guestSaveTitle` and the three
+  `profile.signedOut.perk*` keys are gone.
+
+**Deviations.** The provider buttons keep one white Google button in every theme and mode (Google
+allows the light button on dark backgrounds); Roboto is named first in the font stack but not
+loaded, so the device's sans-serif draws the labels. A closed popup still shows nothing (the flow
+reports it as cancelled, and the slice does not change the flow).
+
+**Tests.** `lib/account/sign-in-ui.test.ts` (10: the busy provider, a failure kept with its attempt
+for Retry, the same-email step and its retried second step, dismiss and cancel, the welcome rule:
+only after a recent press, never on a page load, a sign out or a new guest) and
+`components/account/sign-in-panel.test.tsx` (14: the panel's title, "creates your account" line,
+benefits and terms links, the compact version, Turkish; the guest card's risk, stake and labels;
+the buttons idle, busy, failed with and without Retry, the two-step card and a failed second
+step; the welcome note). Web tests, `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Screenshots on the dev server with a temporary account
+override (removed before the commit): the menu signed out and as a guest, the profile signed out
+and the guest's save card, a busy button, an error with Retry, the same-email step and the welcome
+note, in Minimal light and dark, Cartoon and Arcade, at 1440 px and 390 px, plus 360 px and 320 px
+phones and Turkish, with no horizontal scroll and the menu inside the screen.
 
 **Open.** Nothing.
