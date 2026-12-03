@@ -597,6 +597,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Game page polish: category chips and facts under the toolbar, the guide as cards with key caps and FAQ disclosures, linked tags, "You may also like" as a shelf with "See all", a phone order with the leaderboard before the guide (slice 5.48)
 - [x] Favorites page polish: a count chip on the hero, Recently added / A–Z / Most played sorting and a filter by the favorites' categories, a remove button with Undo, best scores on the cards, "Continue playing", an empty state with steps and popular suggestions, the sync note as an info card (slice 5.49)
 - [x] Room and table pages polish: a header with the game's art and code chips, Create / Invite / Play steps, the code as key caps with Copy link / Copy code / Share, player cards with VS, table settings as segmented controls and switches, a match bar over the game, friendly error cards, a polished leave dialog (slice 5.52)
+- [x] Mouse drag on the horizontal rows: shelves, the spotlight and the category chips can be dragged sideways with the mouse and settle on a snap point (slice 5.53)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator
