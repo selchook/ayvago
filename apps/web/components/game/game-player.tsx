@@ -526,6 +526,11 @@ export function GamePlayer(props: GamePlayerProps) {
       </div>
 
       <div className={styles.toolbar} role="toolbar" aria-label={t('player.toolbar')}>
+        {/* The game's name at the left of the bar (the page heading is hidden when the art shows
+            the logo); phones leave it out to keep the bar to one line. */}
+        <span className={styles.toolbarTitle} aria-hidden="true">
+          {title}
+        </span>
         <div className={styles.scoreArea} aria-live="polite">
           {/* Phones show the short form (a number, a trophy for a best), so the toolbar keeps to
               one line; the full sentence stays for screen readers. */}
@@ -590,6 +595,7 @@ export function GamePlayer(props: GamePlayerProps) {
         ) : null}
         {comingSoon ? null : (
           <>
+            <span className={styles.toolDivider} aria-hidden="true" />
             <button
               type="button"
               className={styles.toolButton}
@@ -604,6 +610,7 @@ export function GamePlayer(props: GamePlayerProps) {
             <button
               type="button"
               className={styles.toolButton}
+              data-primary
               onClick={toggleFullscreen}
               aria-label={fullscreen ? t('player.exitFullscreen') : t('player.fullscreen')}
               title={fullscreen ? t('player.exitFullscreen') : t('player.fullscreen')}

@@ -67,6 +67,24 @@ export function rankByPlays(
     .map(({ game, plays }, i) => ({ slug: game.slug, plays, rank: i + 1 }));
 }
 
+/**
+ * The home page's "Popular this week" shelf (slice 5.43): the games of the Most played page's
+ * "This week" tab, in the same order, at most `limit` of them, so the two lists never disagree.
+ */
+export function popularThisWeek(
+  games: CatalogGame[],
+  rankings: CatalogRankings | null,
+  limit = 24,
+): CatalogGame[] {
+  const bySlug = new Map(games.map((game) => [game.slug, game]));
+  return rankByPlays(games, rankings, 'plays7d')
+    .slice(0, limit)
+    .flatMap(({ slug }) => {
+      const game = bySlug.get(slug);
+      return game ? [game] : [];
+    });
+}
+
 /** A player's numbers for one game from users/{uid}/stats/{gameId}. */
 export type MyStat = { gameId: string; plays: number; lastPlayedAt: number };
 
