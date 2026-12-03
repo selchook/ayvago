@@ -63,6 +63,7 @@
     "multiplayerShelf": "Play with friends",
     "categoryShelf": "{category} games",
     "seeAll": "See all",
+    "seeAllNamed": "See all: {title}",
     "categoriesLabel": "Categories",
     "continueShelf": "Continue playing",
     "popularShelf": "Popular this week",

@@ -1,8 +1,13 @@
 import { GAME_CATEGORIES, type Locale } from '@ayvago/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { CategoryChips } from '@/components/catalog/category-chips';
 import { ContinueShelf } from '@/components/catalog/continue-shelf';
 import { Shelf } from '@/components/catalog/shelf';
+import { ShelfHeader } from '@/components/catalog/shelf-header';
 import { SpotlightCarousel, type SpotlightSlide } from '@/components/catalog/spotlight-carousel';
+import catalogStyles from '@/components/catalog/catalog.module.css';
+import { CategoryIcon } from '@/components/category-icon';
+import { FlameIcon, SparkleIcon, StarIcon, UsersIcon } from '@/components/icons';
 import styles from '@/components/page.module.css';
 import { Link } from '@/i18n/navigation';
 import {
@@ -61,47 +66,77 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
   // 3-day trend score before, which left out every game not played in the last three days.
   // Hidden until the ranking job has counted plays.
   const popular = popularThisWeek(getAllGames(), rankings);
+  // One shelf (and one quick chip) per category that has games, best rated first.
+  const categoryShelves = GAME_CATEGORIES.map((category) => ({
+    category,
+    name: t(`categories.${category}`),
+    games: rankGames(getGamesByCategory(category), rankings, 'qualityScore'),
+  })).filter(({ games }) => games.length > 0);
+  const multiplayerGames = getMultiplayerGames();
+  const continueTitle = t('home.continueShelf');
 
   return (
     <>
       <h1 className="visually-hidden">{t('home.tagline')}</h1>
+      {/* Quick ways into the catalog (slice 5.46); the rail and the phone menu list them too. */}
+      <CategoryChips
+        label={t('home.categoriesLabel')}
+        categories={categoryShelves.map(({ category, name }) => ({
+          category,
+          name,
+          href: categoryPath(category),
+        }))}
+        multiplayer={
+          multiplayerGames.length > 0
+            ? { href: '/multiplayer', name: t('nav.multiplayer') }
+            : undefined
+        }
+      />
       <ContinueShelf
-        title={t('home.continueShelf')}
+        title={continueTitle}
         seeAllLabel={t('home.seeAll')}
+        seeAllName={t('home.seeAllNamed', { title: continueTitle })}
         tiles={allTiles}
         labels={labels}
       />
       {slides.length > 0 ? (
-        <div>
-          <h2 id="spotlight-heading" className={styles.eyebrow}>
-            {t('home.spotlight')}
-          </h2>
+        <div className={catalogStyles.shelf}>
+          <ShelfHeader
+            headingId="spotlight-heading"
+            title={t('home.spotlight')}
+            icon={<StarIcon />}
+          />
           <SpotlightCarousel slides={slides} labelledBy="spotlight-heading" />
         </div>
       ) : null}
 
+      {/* Left out while the ranking job has counted no plays this week; "New" follows. */}
       <Shelf
         id="popular"
         title={t('home.popularShelf')}
+        icon={<FlameIcon />}
         games={popular}
         locale={locale}
         seeAllHref="/most-played"
+        ranked
       />
 
       <Shelf
         id="new"
         title={t('home.newShelf')}
+        icon={<SparkleIcon />}
         games={getNewestGames()}
         locale={locale}
         seeAllHref="/new"
       />
 
-      {GAME_CATEGORIES.map((category) => (
+      {categoryShelves.map(({ category, name, games }) => (
         <Shelf
           key={category}
           id={category}
-          title={t('home.categoryShelf', { category: t(`categories.${category}`) })}
-          games={rankGames(getGamesByCategory(category), rankings, 'qualityScore')}
+          title={t('home.categoryShelf', { category: name })}
+          icon={<CategoryIcon category={category} />}
+          games={games}
           locale={locale}
           seeAllHref={categoryPath(category)}
         />
@@ -110,7 +145,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
       <Shelf
         id="multiplayer"
         title={t('home.multiplayerShelf')}
-        games={getMultiplayerGames()}
+        icon={<UsersIcon />}
+        games={multiplayerGames}
         locale={locale}
         seeAllHref="/multiplayer"
       />

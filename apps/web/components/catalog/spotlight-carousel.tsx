@@ -4,7 +4,16 @@ import type { GameCategory } from '@ayvago/shared';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '../icons';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FlameIcon,
+  PauseIcon,
+  PlayIcon,
+  SparkleIcon,
+  StarIcon,
+  TrophyIcon,
+} from '../icons';
 import catalog from './catalog.module.css';
 import type { SpotlightReason } from '@/lib/catalog/spotlight';
 import { CoverArt } from './cover-art';
@@ -40,9 +49,17 @@ function prefersReducedMotion(): boolean {
 // The spotlight's art is about 60% of the content width beside the text, full width when stacked.
 const SLIDE_SIZES = '(max-width: 719px) 100vw, 640px';
 
+/** The badge's icon: why the game is in the spotlight. */
+const REASON_ICONS: Record<SpotlightReason, typeof StarIcon> = {
+  today: FlameIcon,
+  week: TrophyIcon,
+  featured: StarIcon,
+  new: SparkleIcon,
+};
+
 // The home spotlight (slices 5.17 and 5.27): a native scroll-snap track, so touch swipes,
 // trackpads and shift+wheel move it without any script; buttons, thumbnails and arrow keys move
-// it too. A slim progress bar shows where the carousel is and fills while a slide waits; when the
+// it too (slice 5.46 moved prev / next beside the progress bar). A slim progress bar shows where the carousel is and fills while a slide waits; when the
 // fill ends it moves on. It stops while the pointer is over it, while it has keyboard focus, for a
 // while after the player touches it, while the tab is hidden, when the player stopped it, and
 // never moves by itself when the system asks for reduced motion. Only the first slide's art loads
@@ -187,73 +204,55 @@ export function SpotlightCarousel({
           onTouchStart={hold}
           onWheel={hold}
         >
-          {slides.map((slide, i) => (
-            <div
-              key={slide.slug}
-              className={styles.slide}
-              role="group"
-              aria-roledescription={t('slideRoleDescription')}
-              aria-label={t('slide', { index: i + 1, total: count })}
-              data-slide={i}
-            >
-              <Link href={slide.href} className={styles.card}>
-                <span className={styles.media}>
-                  <CoverArt
-                    id={slide.id}
-                    title={slide.title}
-                    category={slide.category}
-                    size="hero"
-                    image={slide.cover}
-                    card={slide.card}
-                    card2x={slide.card2x}
-                    sizes={SLIDE_SIZES}
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                  />
-                  <span className={styles.badge} data-reason={slide.reason}>
-                    {slide.badge}
+          {slides.map((slide, i) => {
+            const ReasonIcon = REASON_ICONS[slide.reason];
+            return (
+              <div
+                key={slide.slug}
+                className={styles.slide}
+                role="group"
+                aria-roledescription={t('slideRoleDescription')}
+                aria-label={t('slide', { index: i + 1, total: count })}
+                data-slide={i}
+              >
+                <Link href={slide.href} className={styles.card}>
+                  <span className={styles.media}>
+                    <CoverArt
+                      id={slide.id}
+                      title={slide.title}
+                      category={slide.category}
+                      size="hero"
+                      image={slide.cover}
+                      card={slide.card}
+                      card2x={slide.card2x}
+                      sizes={SLIDE_SIZES}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                    />
                   </span>
-                </span>
-                <span className={styles.body}>
-                  <strong className={styles.title}>{slide.title}</strong>
-                  <span className={styles.description}>{slide.description}</span>
-                  <span className={`${catalog.tags} ${styles.tags}`}>
-                    {slide.categoryLabels.map((label, tone) => (
-                      <span key={label} className={catalog.tag} data-tone={tone}>
-                        {label}
-                      </span>
-                    ))}
+                  <span className={styles.body}>
+                    <span className={styles.badge} data-reason={slide.reason}>
+                      <ReasonIcon size={15} />
+                      {slide.badge}
+                    </span>
+                    <strong className={styles.title}>{slide.title}</strong>
+                    <span className={styles.description}>{slide.description}</span>
+                    <span className={`${catalog.tags} ${styles.tags}`}>
+                      {slide.categoryLabels.map((label, tone) => (
+                        <span key={label} className={catalog.tag} data-tone={tone}>
+                          {label}
+                        </span>
+                      ))}
+                    </span>
+                    <span className={styles.play} aria-hidden="true">
+                      <PlayIcon size={18} />
+                      {t('play')}
+                    </span>
                   </span>
-                  <span className={styles.play} aria-hidden="true">
-                    <PlayIcon size={16} />
-                    {t('play')}
-                  </span>
-                </span>
-              </Link>
-            </div>
-          ))}
+                </Link>
+              </div>
+            );
+          })}
         </div>
-        {count > 1 ? (
-          <>
-            <button
-              type="button"
-              className={styles.arrow}
-              data-side="start"
-              aria-label={t('previous')}
-              onClick={() => goTo(index - 1)}
-            >
-              <ChevronLeftIcon />
-            </button>
-            <button
-              type="button"
-              className={styles.arrow}
-              data-side="end"
-              aria-label={t('next')}
-              onClick={() => goTo(index + 1)}
-            >
-              <ChevronRightIcon />
-            </button>
-          </>
-        ) : null}
       </div>
       {count > 1 ? (
         <div className={styles.controls}>
@@ -285,17 +284,37 @@ export function SpotlightCarousel({
           <span className={styles.counter} aria-hidden="true">
             {t('counter', { index: index + 1, total: count })}
           </span>
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-label={stopped ? t('resume') : t('pause')}
-            // Reduced motion never advances, so there is nothing to stop; the space stays
-            // reserved so the bar does not move when the preference is read after hydration.
-            hidden={!canAdvance}
-            onClick={() => setStopped((value) => !value)}
-          >
-            {stopped ? <PlayIcon size={14} /> : <PauseIcon size={14} />}
-          </button>
+          {/* Prev, stop / start and next as one framed group, like the game toolbar's vote pill
+              (slice 5.46; prev / next sat over the slide's edges before). Phones get them too,
+              beside the swipe. */}
+          <div className={styles.buttons}>
+            <button
+              type="button"
+              className={styles.control}
+              aria-label={t('previous')}
+              onClick={() => goTo(index - 1)}
+            >
+              <ChevronLeftIcon size={18} />
+            </button>
+            <button
+              type="button"
+              className={styles.control}
+              aria-label={stopped ? t('resume') : t('pause')}
+              // Reduced motion never advances, so there is nothing to stop.
+              hidden={!canAdvance}
+              onClick={() => setStopped((value) => !value)}
+            >
+              {stopped ? <PlayIcon size={15} /> : <PauseIcon size={15} />}
+            </button>
+            <button
+              type="button"
+              className={styles.control}
+              aria-label={t('next')}
+              onClick={() => goTo(index + 1)}
+            >
+              <ChevronRightIcon size={18} />
+            </button>
+          </div>
         </div>
       ) : null}
       {count > 1 ? (

@@ -1,6 +1,6 @@
 # Spec — UI Components and Theme System
 
-- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38; one menu look on tablets and phones: slice 5.39; menu button in the top bar: slice 5.42)
+- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38; one menu look on tablets and phones: slice 5.39; menu button in the top bar: slice 5.42; home page polish: slice 5.46)
 - Related: [Roadmap §3–4](../plan/roadmap.md), [ADR 0005](../adr/0005-internationalization.md), [Accounts](accounts.md), [Leaderboards](leaderboards.md), [Voting](voting.md)
 
 ## 1. Goals
@@ -63,12 +63,25 @@ All navigation labels are message keys; layout uses logical CSS properties (`mar
    fills over the slide's 6 s and its end advances the carousel; pausing freezes it), a "3 / 10"
    position and a strip of card-art thumbnails to jump to a slide where the carousel is at least
    600 px wide (phones keep swipe and the bar). Slide labels read "3 of 10".
+   *Since slice 5.46 ([plan](../plan/phase-5.md#546-home-page-polish--code)):* the badge (with an
+   icon for its reason) sits in the text panel above a bigger title, "Play" shows on every size
+   (full width on narrow phones), the art fills its half of a wide card, and prev / stop / next
+   are one framed group beside the progress bar on every screen size.
 2. **Continue playing** — personal (hidden when empty). *Its "See all" opens the Yours tab of
    Most played (slice 5.27; the Recently played page was retired).*
 3. **New** — games younger than 14 days.
 4. **Popular this week** — by `trendScore`.
 5. **One shelf per category** — by `qualityScore`.
 6. **Top rated** and **Multiplayer** shelves.
+
+*Implementation status (slice 5.46, [plan](../plan/phase-5.md#546-home-page-polish--code)):* the page
+opens with quick category chips (one per category with games, then Multiplayer; one row that
+scrolls sideways, its edges faded by CSS), then Continue playing, the Spotlight, Popular this week
+(the Most played page's week list since slice 5.43, numbered 1, 2, 3 … with medals for the top
+three), New on Ayvago, one shelf per category and Multiplayer. Top rated is not built. Every
+section has the same header: an icon tile, the title and a "See all" pill. Rows fade at the side
+where more tiles follow and have framed arrow buttons on desktop. Continue playing and Popular this
+week are left out when empty.
 
 ### 3.2 Category / list pages
 Grid of `GameTile`s with sort (Popular, New, Top rated) and tag filters; infinite scroll with a real "Load more" fallback; SEO-friendly paginated URLs.
