@@ -78,6 +78,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.47 | Category pages polish: a hero with the category icon, a game-count chip and a two-line intro with "Read more", the home page's category chips as a switcher with the current one marked, Popular / New / A–Z sorting and a "Multiplayer only" filter kept in the address, rank medals on the top three, a "More categories" strip under the grid, and friendly empty states (owner request) | ✅ code |
 | 5.48 | Game page polish: the categories and players, likes and plays under the toolbar as chips, the online card and the leaderboard with the home page's section header, the written guide as cards (numbered steps, key caps on the keyboard row, icon lists, the FAQ as disclosures), tags that link to their category, "You may also like" as a shelf with "See all", and a phone order of player, online, leaderboard, guide, related games (owner request) | ✅ code |
 | 5.49 | Favorites page polish: the hero's heart with a game-count chip, Recently added / A–Z / Most played sorting and a filter by the favorites' own categories kept in the address, a remove button (a filled heart) on every card with an "Undo" bar, the player's best score on the cards, "Continue playing" under the list, an empty state with three steps and popular suggestions, and the sync note as an info card with a sign-in link (owner request) | ✅ code |
+| 5.50 | Search page polish: a hero with the query as its title, a result-count chip and a large field with clear and submit buttons (phones search there too), ranked matching that ignores accents and Turkish letters across titles in both languages, tags, categories and descriptions, the query marked in the result titles, "Matching categories", a category filter with counts and Best match / Popular / New / A–Z kept in the address, "Did you mean", popular searches, and "Popular this week" under empty and short results; the top-bar suggestions became an accessible combobox (owner request) | ✅ code |
 | 5.53 | Mouse drag on the horizontal rows: shelves, the home spotlight and the category chip rows can be grabbed with the mouse and dragged sideways, gliding on to a snap point after release; a drag never opens the tile it ends on (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
@@ -3559,6 +3560,99 @@ page in Turkish, with no horizontal scroll.
 
 **Still open.** Undoing several removals; the player's own play counts as an order; a "Clear all"
 action.
+
+## 5.50 Search page polish ✅ code
+The owner asked to polish the search results page (`/search`) in the visual language of slices
+5.44–5.49, reusing their parts: the 5.47 list hero, sort control, grid, category cards and empty
+state, the 5.46 chips, section header and shelves, the 5.49 pressed chips and `RevealCurrentChip`,
+and the 5.44 tiles. UI and search logic only: no rules, functions or data changes and no new
+Firestore reads (the "Popular" order and the shelf come from the hourly `rankings/catalog`
+document every catalog page reads). The page stays `noindex, follow` and is rendered per request
+from its address, so the server HTML is the state the address asks for.
+
+- **Hero** (`SearchHero` in `components/search/search-view.tsx`, on the list pages' hero classes):
+  the search icon in the 76 px tile, the title "Search games" or "Results for “snake”", the result
+  count as a chip ("4 games"; left out with no results, where the empty state speaks) and a large
+  field under the title with a clear button (Escape clears too) and a Search button. It is a plain
+  GET form, so it works without JavaScript; with it the results follow the typing and submitting
+  only closes a phone's keyboard. The empty page takes the focus (the top bar's search icon leads
+  here on phones); a results page does not, so a phone's keyboard does not cover the results. The
+  browser title carries the query ("“snake”: search").
+- **Matching** (`lib/catalog/search.ts`, pure): every query word must be found, and the best place
+  it is found scores: a title word starting with it, inside a title ("ball" in "Pinball"; also
+  across words written together, "titos" for "Tito's", only from a word start), a tag or slug
+  word, a word of one of the game's category names (English and Turkish, and Multiplayer / Çok
+  oyunculu), then a description word of three letters or more (the page's language; the top bar
+  leaves descriptions out to keep its data small). An exact title adds 1000, a title starting
+  with the whole query 400. Ties keep the "Popular" order. Folding removes accents and case and
+  maps ı İ ş ğ ç ö ü to i i s g c o u, so "yilan", "YILAN" and "yılan" are the same; "game",
+  "games", "oyun", "oyunu", "oyunlar(ı)" are dropped while other words remain ("yılan oyunu").
+  Titles of both languages match on either page.
+- **Highlight**: the query is marked in the result titles with the CSS Custom Highlight API, so the
+  shared tile is unchanged; browsers without it show plain titles. CSS Modules rename a highlight
+  like a class, so it is named after the module's `.match` class.
+- **Matching categories**: when the query names a category or Multiplayer (three letters or more,
+  every word: "puzzle", "bulm", "card games", "çok oyunculu") the list pages' category cards with
+  their game counts sit above the games.
+- **Filter and order** (`lib/catalog/search-view.ts`, pure): the results' categories as the home
+  page's chips with their result counts, "All" first, toggled with `aria-pressed` (shown only when
+  a category would narrow the results), and the list pages' segmented control with Best match /
+  Popular (the category pages' rating order) / New / A–Z (`Intl.Collator` in the page's language).
+  Query, category and order are kept in the address (`?q=snake&cat=arcade&sort=new`; the defaults
+  are left out) with `history.replaceState`; a navigation to the page (a popular search, "Did you
+  mean", "Clear search", the top bar) brings the new state from the server. A status line reads
+  the count out once the typing pauses (not on every key) and when a category narrows the list.
+- **Empty query**: an intro line, "Popular searches" (eight suggested queries per language from
+  the message catalog, each tested to find games), the home page's "Popular this week" shelf (or
+  "New on Ayvago" while the ranking job has counted no plays), and "Browse by category" cards.
+- **No results**: the 5.47 empty state with the query ("No games for “zzqx”"), spelling help, a
+  "Did you mean Snake?" link when a title word, tag or category name is one edit away (two from
+  six letters on, swaps of neighbours count as one) and the corrected query finds games, every
+  category as chips, and "Clear search"; then the "Popular this week" shelf. The shelf also
+  follows a short list (fewer than ten results), so the page is never a dead end.
+- **Top bar** (`top-search.tsx`): the suggestions are now an ARIA combobox (`role="combobox"`,
+  `aria-expanded`, `aria-controls`, `aria-activedescendant`) over a labelled listbox: the arrow
+  keys move through the games and "See all results" (wrapping) while the focus stays in the field,
+  Enter opens the chosen game or the search page, Escape closes the list and then clears the
+  field, Tab closes it. It ranks with the same search, marks the query in the titles with `<mark>`
+  and announces the number of suggestions. Still hidden on phones and on the search page.
+- **Themes and phones:** semantic tokens only. Arcade keeps square corners, 3 px ink edges, hard
+  shadows and the pixel font on the button and controls; Cartoon its ink outline and offset
+  shadow. On phones (16 px gutters) the field spans the hero under the title, the four orders
+  share the width (the "Sort" label stays only as the group's accessible name) and the chips scroll
+  in their own row; no horizontal scroll at 390 px. Reduced motion turns off the new transitions.
+
+**Deviations.** The UI spec asked for instant results on titles and tags; descriptions and
+category names match too, ranked below titles. The result tiles are the shared 5.44 tiles; the
+match is marked through the Custom Highlight API instead of changing them. The "Popular searches"
+are suggested by hand in the message catalog (there are no search statistics). Old search text
+on `TileData.search` (`gameSearchText`) is left in place for the other pages' tiles but no longer
+read by the search.
+
+**Tests.** `lib/catalog/search.test.ts` (folding of accents and Turkish letters, filler words, the
+ranking order and its scores, both languages, words inside titles and written together, tags,
+category names, descriptions and their three-letter minimum, every word needed, ties in the given
+order, matching categories, edit distance and "Did you mean", highlight ranges mapped back through
+folded letters and merged; on the live catalog: every popular search in both languages finds
+games, "snake" / "yılan" / "yilan" put Retro Snake first, "tavla" Backgammon, "2048" Merge 2048,
+"bulmaca" every puzzle game); `lib/catalog/search-view.test.ts` (reading and writing `?q=` /
+`?cat=` / `?sort=` with fallbacks and a round trip, the results' categories, when the filter
+shows, each order with ties, Turkish A–Z); `components/search/search.test.tsx` (the hero's title,
+count and field, focus only on the empty page, the matches in order, the orders and the filter
+with counts, the filter left out when it would not narrow, the address's category and order, the
+matching categories above the games, the empty state with "Did you mean", the categories and the
+shelf, the empty query's popular searches and categories, the Turkish labels, and the top bar's
+combobox and listbox wiring). Web tests (487), `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Playwright: the combobox's arrow keys, wrap, Escape and
+Enter (on a game and without one), the sort and filter written to the address and restored after
+a reload, typing, "Clear search", "Did you mean" and a popular search resetting the page, the
+form without JavaScript, the `noindex` robots tag and the title, the highlight's name in the
+production CSS; screenshots before and after with the studio's card art of "ball", "space",
+"snake", "bulmaca" and "yılan" (Turkish), a query without results and the empty page in Minimal
+light and dark, Cartoon and Arcade at 1440 px and on a 390 px phone, with no horizontal scroll.
+
+**Still open.** Search statistics to pick the popular searches; typo tolerance beyond "Did you
+mean" (results while misspelled); matching the guide text; a recent-searches list.
 
 ## 5.53 Mouse drag on the horizontal rows ✅ code
 The owner asked that players can click and drag the platform's carousels sideways with the mouse.
