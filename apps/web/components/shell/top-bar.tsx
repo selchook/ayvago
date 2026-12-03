@@ -15,6 +15,8 @@ import { ThemeSwitcher } from '../theme-switcher';
 import { BrandLogo } from './brand-logo';
 import { MobileMenu } from './mobile-menu';
 import { NavMenu } from './nav-menu';
+import { RailToggle } from './rail-toggle';
+import { SIDE_NAV_ID } from './side-nav';
 import { SloganTicker } from './slogan-ticker';
 import styles from './shell.module.css';
 
@@ -55,6 +57,8 @@ export async function TopBar() {
           <NavMenu />
         </nav>
       </MobileMenu>
+      {/* Tablets and desktops: the side menu's toggle, left of the logo. */}
+      <RailToggle controls={SIDE_NAV_ID} />
       <Link href="/" className={styles.logo}>
         <BrandLogo />
         <span className="visually-hidden">{t('title')}</span>

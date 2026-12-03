@@ -74,7 +74,8 @@ function subscribe(onChange: () => void) {
 
 type Tip = { label: string; top: number; left: number };
 
-// The rail toggle (slices 5.26, 5.38, 5.39), at the top of the side menu on tablets and desktops.
+// The rail toggle (slices 5.26, 5.38, 5.39, 5.42), in the top bar left of the logo on tablets and
+// desktops.
 // - Desktops: it pins the full menu open, pushing the page, and unpins it (also with Esc while
 //   focus is in the menu). The choice is remembered (lib/shell/rail.ts). Unpinned, the rail opens
 //   over the page on hover, so desktops need no tips.
@@ -107,7 +108,8 @@ export function RailToggle({ controls }: { controls: string }) {
   useEffect(() => {
     const nav = document.getElementById(controls);
     if (!nav) return;
-    const button = nav.querySelector<HTMLElement>('[data-rail-toggle]');
+    // The toggle sits in the top bar, left of the logo (slice 5.42), outside the menu itself.
+    const button = document.querySelector<HTMLElement>('[data-rail-toggle]');
 
     const show = (target: EventTarget | null) => {
       if (!isRail() || readOpen() || !(target instanceof Element)) return setTip(null);
@@ -137,7 +139,13 @@ export function RailToggle({ controls }: { controls: string }) {
     };
     // A tablet's open menu closes on a tap or click anywhere outside it.
     const onOutside = (event: PointerEvent) => {
-      if (readOpen() && event.target instanceof Node && !nav.contains(event.target)) {
+      const target = event.target;
+      if (
+        readOpen() &&
+        target instanceof Node &&
+        !nav.contains(target) &&
+        !button?.contains(target)
+      ) {
         applyOpen(false);
       }
     };
@@ -153,6 +161,7 @@ export function RailToggle({ controls }: { controls: string }) {
     nav.addEventListener('focusout', hide);
     nav.addEventListener('scroll', hide, { passive: true });
     nav.addEventListener('keydown', onKeyDown);
+    button?.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onOutside);
     rail.addEventListener('change', onShape);
     return () => {
@@ -162,6 +171,7 @@ export function RailToggle({ controls }: { controls: string }) {
       nav.removeEventListener('focusout', hide);
       nav.removeEventListener('scroll', hide);
       nav.removeEventListener('keydown', onKeyDown);
+      button?.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onOutside);
       rail.removeEventListener('change', onShape);
     };

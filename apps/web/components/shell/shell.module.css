@@ -505,15 +505,31 @@ button.navItem {
 .sideNav .navItem,
 .drawerNav .navItem {
   position: relative;
-  gap: 14px;
-  padding: 10px 16px;
-  min-height: 44px;
+  gap: 16px;
+  padding: 12px 20px;
+  min-height: 50px;
+  font-size: 1.02rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
+/* Icons a little larger than the app's default 20 px, so the resting rail reads at a glance. */
 .sideNav .navItem svg,
 .drawerNav .navItem svg {
   flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  transition: transform var(--motion-fast) var(--easing);
+}
+
+.sideNav .navItem:hover svg,
+.drawerNav .navItem:hover svg {
+  transform: scale(1.08);
+}
+
+.sideNav .navItem[aria-current='page'],
+.drawerNav .navItem[aria-current='page'] {
+  font-weight: 700;
 }
 
 .sideNav .navItem[aria-current='page']::before,
@@ -539,8 +555,9 @@ button.navItem {
    lib/shell/rail.ts). Slices 5.26, 5.38, 5.39. */
 @media (min-width: 640px) {
   .shell {
-    --rail-w: 76px;
-    --rail-open-w: 248px;
+    /* The rail's icons centre under the top bar's menu button (20 px gutter + 22 px). */
+    --rail-w: 84px;
+    --rail-open-w: 268px;
   }
 
   /* The rail keeps its column; when it opens it grows past it, over the page. */
@@ -574,6 +591,7 @@ button.navItem {
     box-shadow: none;
   }
 
+  /* The menu button, in the top bar left of the logo (slice 5.42). */
   .railToggle {
     flex-shrink: 0;
     display: flex;
@@ -581,21 +599,26 @@ button.navItem {
     justify-content: center;
     width: 44px;
     height: 44px;
-    margin: 0 0 8px 6px;
+    margin-inline-end: -4px;
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
-    color: var(--text-muted);
+    color: var(--text);
     cursor: pointer;
     transition:
       background var(--motion-fast) var(--easing),
       color var(--motion-fast) var(--easing);
   }
 
-  .railToggle:hover {
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    color: var(--text);
+  .railToggle svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .railToggle:hover,
+  .railToggle[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
 
   .sideNav .navLabel {

@@ -70,6 +70,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.39 | The menu's look on tablets and phones: the tablet rail opens over the page (no longer pushing it) and closes on a tap outside, a chosen page or Esc; the tablet rail, the desktop rail and the phone drawer share one look (76 px rail, 44 px items, the accent bar at the current page) (owner request, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-one-menu-look-slice-539)) | ✅ code |
 | 5.40 | Leaderboard polish: the level and character portrait on every row, gold, silver and bronze for the top three with a podium on the full page, and a "Your standing" card with the gap to the next rank (owner request, [ADR 0013, amendment](../adr/0013-player-characters.md#amendment-2026-12-03-level-and-character-on-board-rows-slice-540)) | ✅ code · functions deploy on merge |
 | 5.41 | Badges: rarity, more badges, a better badge page: each badge's share of players and a Common / Rare / Epic / Legendary tier from a daily `computeAchievementStats` job (public `stats/achievements`), 17 new achievements (29 in all: runs 1,000, category mastery, records, levels, play time) with a daily backfill, the profile's badges grouped with the newest first, and a new-badge card after a run (owner request, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md)) | ✅ code · ⏳ merge deploys the function and rules |
+| 5.42 | Menu button in the top bar: on tablets and desktops the side menu's toggle sits left of the logo; larger menu items and icons (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3141,3 +3142,25 @@ Still open:
 - rarity on public profiles and leaderboard rows, a badge showcase;
 - game-defined achievements (`GHA.unlockAchievement`);
 - `count()` aggregations instead of the scan past about 50,000 players.
+
+## 5.42 Menu button in the top bar, larger menu items ✅ code
+The owner asked for the desktop menu button to sit left of the Ayvago logo, as on large game
+portals, and for the menu's buttons and category icons to be a little larger.
+
+- **The toggle moves to the top bar** (`components/shell/top-bar.tsx`), left of the logo, on
+  tablets and desktops; it is no longer the first row of the side menu, so the menu starts with
+  Home. Phones keep their drawer button in the same spot. It behaves as before: on desktops it pins
+  the menu open (remembered), on tablets it opens the menu over the page. Its icon is 24 px, and it
+  keeps a tint while the menu is pinned or open.
+  - `rail-toggle.tsx` finds the button in the document instead of inside the menu, ignores a tap on
+    it when closing a tablet's open menu on an outside tap, and listens for Esc on the button too.
+- **Larger items** (one shared style for the rail and the phone drawer): 50 px rows (were 44), 24 px
+  icons (were 20) that grow slightly on hover, 1.02 rem labels at weight 600 (700 for the current
+  page). The rail is 84 px wide (was 76) and opens to 268 px (was 248), so each icon centres under
+  the top bar's menu button (20 px gutter + 22 px).
+
+Checks (Playwright): desktop at rest, on hover and pinned; tablet opened by the button, closed by
+the button and by a tap outside; phone (the rail button stays hidden, the drawer button shows);
+Minimal, Cartoon and Arcade. The button's and the icons' centres line up at 42 px. `pnpm
+format:check`, `pnpm typecheck`, the web tests and `pnpm --filter @ayvago/web build` pass.
+
