@@ -9,19 +9,27 @@ import {
   type ThemeId,
 } from '@ayvago/themes';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   applyTheme,
   readThemeState,
   THEME_CHANGE_EVENT,
   type ThemeState,
 } from '@/lib/theme-client';
+import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from './icons';
 import styles from './popover.module.css';
 
 const MODES: ModePreference[] = ['system', 'light', 'dark'];
 
-// Theme and mode pickers, used by the top bar switcher and the settings page. `name` keeps the
-// radio groups of two instances on one page apart.
+const MODE_ICONS: Record<ModePreference, ReactNode> = {
+  system: <MonitorIcon size={16} />,
+  light: <SunIcon size={16} />,
+  dark: <MoonIcon size={16} />,
+};
+
+// Theme and mode pickers, used by the top bar's Settings popover and the profile's settings. Each
+// theme is a card with a small preview of its colours; the chosen one is outlined with a check
+// (slice 5.56). `name` keeps the radio groups of two instances on one page apart.
 export function ThemeControls({ name }: { name: string }) {
   const t = useTranslations('theme');
   // Matches the server render; the real value is read from <html> after mount.
@@ -61,15 +69,24 @@ export function ThemeControls({ name }: { name: string }) {
                   checked={state.theme === id}
                   onChange={() => choose(id, state.preference)}
                 />
+                {/* A tiny page in the theme's colours: its background, a card, a button. */}
                 <span
                   className={styles.swatch}
-                  style={{ background: swatch.bg, borderColor: swatch.accent }}
+                  style={{ background: swatch.bg, borderColor: swatch.border }}
                   aria-hidden="true"
                 >
-                  <span style={{ background: swatch.accent }} />
-                  <span style={{ background: swatch.accent2 }} />
+                  <span
+                    className={styles.swatchCard}
+                    style={{ background: swatch.surface, borderColor: swatch.border }}
+                  >
+                    <span style={{ background: swatch.accent }} />
+                    <span style={{ background: swatch.accent2 }} />
+                  </span>
                 </span>
-                <span>{t(id)}</span>
+                <span className={styles.themeName}>{t(id)}</span>
+                <span className={styles.themeCheck} aria-hidden="true">
+                  <CheckIcon size={12} strokeWidth={3.5} />
+                </span>
               </label>
             );
           })}
@@ -79,7 +96,7 @@ export function ThemeControls({ name }: { name: string }) {
         <legend>{t('mode')}</legend>
         <div className={styles.segmented}>
           {MODES.map((mode) => (
-            <label key={mode}>
+            <label key={mode} className={styles.segment}>
               <input
                 type="radio"
                 name={`${name}-mode`}
@@ -87,7 +104,10 @@ export function ThemeControls({ name }: { name: string }) {
                 checked={state.preference === mode}
                 onChange={() => choose(state.theme, mode)}
               />
-              <span>{t(mode)}</span>
+              <span className={styles.segmentIcon} aria-hidden="true">
+                {MODE_ICONS[mode]}
+              </span>
+              <span className={styles.optionName}>{t(mode)}</span>
             </label>
           ))}
         </div>

@@ -624,15 +624,16 @@ without a filter, which needs no index.
   - the Cloud Functions: the new scheduled `computeAchievementStats` (every day 04:30
     Europe/Istanbul) and the updated `finishSession` (17 new achievements);
   - the Firestore rules (`stats/achievements`, public read, no client writes).
-- ⏳ After the first functions deploy, run the job once instead of waiting for 04:30, so the
-  rarity shows and the players who already qualify get the new badges: Google Cloud console →
+- ✅ Done by the owner: after the first functions deploy the job was run once instead of waiting
+  for 04:30, so the rarity shows and the players who already qualify got the new badges. For
+  reference, how to run it again: Google Cloud console →
   **Cloud Scheduler** (region europe-west1) → `firebase-schedule-computeAchievementStats-europe-west1`
   → **Force run**. Its log ("Achievement stats computed") lists the players counted and the badges
   granted. The scheduler job is created by the deploy; the Cloud Scheduler API is already on for
   the other scheduled functions.
 - Until the first run the profile and the run rewards show the badges without rarity.
 - Optional check: Firestore → `stats/achievements` has `players`, `counts` and `updatedAt`; on
-  ayvago.com **Profile and settings** → **Badges** shows the groups, the rarity chips and the
+  ayvago.com the account menu's **Badges** (the profile's Progress section) shows the groups, the rarity chips and the
   shares.
 
 ## 5.42 Menu button in the top bar
@@ -676,4 +677,7 @@ without a filter, which needs no index.
 (`NEXT_PUBLIC_FACEBOOK_SIGN_IN`, setup §5.33) and Firebase are unchanged.
 
 ## 5.55 Admin panel polish
+**Nothing to set up.** Merging deploys the web app; no rules, functions or indexes change.
+
+## 5.56 Account menu and settings polish
 **Nothing to set up.** Merging deploys the web app; no rules, functions or indexes change.

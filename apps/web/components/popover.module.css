@@ -1,4 +1,5 @@
-/* Lightweight popovers built on <details>/<summary>: keyboard accessible with no JS. */
+/* Lightweight popovers built on <details>/<summary>: keyboard accessible with no JS. The top
+   bar's Settings popover and the account menu add `.dropdown` to their panel (slice 5.56). */
 
 .popover {
   position: relative;
@@ -18,6 +19,10 @@
   color: var(--text);
   cursor: pointer;
   list-style: none;
+  transition:
+    border-color var(--motion-fast) ease,
+    background var(--motion-fast) ease,
+    color var(--motion-fast) ease;
 }
 
 .trigger::-webkit-details-marker {
@@ -26,11 +31,18 @@
 
 .trigger:hover {
   border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface-raised));
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .popover[open] .trigger {
   border-color: var(--accent);
   color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-raised));
 }
 
 .triggerText {
@@ -54,20 +66,162 @@
   box-shadow: var(--shadow-lg);
 }
 
+/* ---------- Dropdown panels (Settings, account; slice 5.56) ---------- */
+
+/* 320 px under its trigger's end edge, scrolling inside on short screens, opening with a short
+   drop. On phones it is pinned under the top bar at the screen's right edge, so a trigger that is
+   not the last one never pushes it off the screen. */
+.dropdown {
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - var(--topbar-h, 60px) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform-origin: top right;
+  animation: dropdown-in var(--motion-base) var(--easing);
+}
+
+.dropdown:dir(rtl) {
+  transform-origin: top left;
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@media (max-width: 639px) {
+  .dropdown {
+    position: fixed;
+    top: calc(var(--topbar-h, 60px) + 4px);
+    width: min(360px, calc(100vw - 16px));
+    inset-inline-start: auto;
+    inset-inline-end: max(8px, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown {
+    animation: none;
+  }
+
+  .trigger,
+  .themeOption,
+  .segment,
+  .footerLink {
+    transition: none;
+  }
+}
+
+.panelTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+[data-theme='arcade'] .panelTitle {
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.section {
+  display: grid;
+  gap: 12px;
+}
+
+.section + .section {
+  padding-top: 14px;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sectionTitle svg {
+  color: var(--accent);
+}
+
+/* The Settings trigger: the sliders and, from 640 px, the current language's code. */
+.settingsTrigger {
+  gap: 7px;
+}
+
+.localeTag {
+  display: none;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+}
+
+@media (min-width: 640px) {
+  .localeTag {
+    display: inline-block;
+  }
+}
+
+/* "All settings" at the foot of the Settings popover. */
+.footerLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-raised));
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--motion-fast) ease;
+}
+
+.footerLink svg {
+  color: var(--accent);
+}
+
+.footerLink:hover {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface-raised));
+}
+
+.footerLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- Theme controls ---------- */
+
 .group {
   margin: 0;
   padding: 0;
   border: 0;
+  min-inline-size: 0;
   display: grid;
   gap: 8px;
 }
 
 .group legend {
   margin-bottom: 8px;
-  font-size: 0.75rem;
+  padding: 0;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -77,86 +231,200 @@
 
 .themeOptions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
+/* A theme card: a tiny page in its colours and the name; the chosen one outlined with a check. */
 .themeOption {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 6px;
-  padding: 8px 4px;
+  padding: 8px 6px 7px;
   border-radius: var(--radius-sm);
-  border: var(--border-width) solid transparent;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
   font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    border-color var(--motion-fast) ease,
+    background var(--motion-fast) ease;
+}
+
+.themeOption:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 
 .themeOption:has(input:checked) {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--accent);
   font-weight: 700;
 }
 
+.themeName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.themeCheck {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  display: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.themeOption:has(input:checked) .themeCheck {
+  display: grid;
+}
+
 .themeOption:has(input:focus-visible),
-.segmented label:has(input:focus-visible) {
+.segment:has(input:focus-visible),
+a.segment:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .themeOption input,
-.segmented input {
+.segment input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
 .swatch {
-  width: 44px;
-  height: 30px;
+  display: grid;
+  align-items: end;
+  width: 100%;
+  max-width: 64px;
+  height: 38px;
+  padding: 5px 6px;
+  border-radius: 7px;
+  border: 1px solid;
+}
+
+.swatchCard {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 4px;
-  padding: 5px;
-  border-radius: 6px;
-  border: 2px solid;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid;
 }
 
-.swatch span {
-  flex: 1;
-  height: 8px;
-  border-radius: 2px;
+.swatchCard span:first-child {
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
 }
 
-.themeOption[data-option='retro'] .swatch,
-.themeOption[data-option='retro'] .swatch span {
+.swatchCard span:last-child {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.themeOption[data-option='arcade'] :is(.swatch, .swatchCard, .swatchCard span) {
   border-radius: 0;
 }
 
+/* ---------- Segmented rows (colour mode, language) ---------- */
+
+/* A track with the options as pills; the chosen one filled in the accent. Used as a <div> of
+   radios, a <fieldset> of radios and a <ul> of links. */
 .segmented {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-sm);
-  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
 }
 
-.segmented label {
+.segmented li {
+  display: grid;
+}
+
+.segment {
   position: relative;
-  padding: 7px 4px;
-  text-align: center;
-  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: calc(var(--radius-sm) - 2px);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background var(--motion-fast) ease,
+    color var(--motion-fast) ease;
 }
 
-.segmented label + label {
-  border-inline-start: var(--border-width) solid var(--border);
+.segment:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-.segmented label:has(input:checked) {
+.segment:has(input:checked),
+.segment[aria-current='true'] {
   background: var(--accent);
   color: var(--accent-contrast);
   font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.segmentIcon {
+  display: inline-grid;
+  flex: none;
+}
+
+.optionName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The language's code beside its name, and a check on the current one. */
+.optionCode {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
+
+.optionCheck {
+  display: none;
+  flex: none;
+}
+
+.segment:has(input:checked) .optionCheck,
+.segment[aria-current='true'] .optionCheck {
+  display: inline-grid;
 }
 
 .hint {
@@ -165,38 +433,54 @@
   color: var(--text-muted);
 }
 
-.menu {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
+/* ---------- Themes ---------- */
+
+[data-theme='cartoon'] :is(.themeOption, .segmented) {
+  border-color: var(--border);
 }
 
-.menu a {
-  display: block;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  text-decoration: none;
+/* The theme's ink is for outlines; rules inside a panel stay light. */
+[data-theme='cartoon'] .section + .section {
+  border-top: 2px solid color-mix(in srgb, var(--border) 22%, transparent);
 }
 
-.menu a:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+[data-theme='cartoon'] .themeOption:has(input:checked) {
+  box-shadow: 0 3px 0 var(--border);
 }
 
-.menu a[aria-current='true'] {
-  font-weight: 700;
-  color: var(--accent);
+[data-theme='arcade']
+  :is(.localeTag, .optionCode, .segment, .themeCheck, .footerLink, .themeOption, .segmented) {
+  border-radius: 0;
 }
 
-/* Phones: icons that only decorate a labelled trigger are dropped to save width. */
+[data-theme='arcade'] .segment:is(:has(input:checked), [aria-current='true']) {
+  box-shadow: inset 0 0 0 2px #000;
+}
+
+[data-theme='arcade'] .themeOption:has(input:checked) {
+  box-shadow: 0 3px 0 #000;
+}
+
+/* The pixel font is wide: smaller labels keep three options in a row. */
+[data-theme='arcade'] :is(.segment, .themeOption) {
+  font-size: 0.74rem;
+}
+
+[data-theme='arcade'] :is(.sectionTitle, .group legend) {
+  font-size: 0.66rem;
+}
+
+/* ---------- Phones ---------- */
+
+/* Phones: 44 px touch targets in the top bar. */
 @media (max-width: 639px) {
   .wideOnly {
     display: none;
   }
 
   .trigger {
+    min-height: 44px;
+    min-width: 44px;
     padding: 0 8px;
   }
 }

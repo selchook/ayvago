@@ -6,12 +6,11 @@ import { searchGroupNames, searchSources } from '@/lib/catalog/search-sources';
 import { getTickerContent } from './ticker-items';
 import { AccountMenu } from '../account/account-menu';
 import { InviteCenter } from '../lobby/invite-center';
-import { LocaleSwitcher } from '../locale-switcher';
 import { PopoverCloser } from '../popover-closer';
 import { TopSearch, type SearchEntry } from '../search/top-search';
 import { SearchIcon } from '../icons';
 import popover from '../popover.module.css';
-import { ThemeSwitcher } from '../theme-switcher';
+import { SettingsMenu } from '../settings-menu';
 import { BrandLogo } from './brand-logo';
 import { MobileMenu } from './mobile-menu';
 import { NavMenu } from './nav-menu';
@@ -76,8 +75,8 @@ export async function TopBar() {
           <SearchIcon />
         </Link>
         <InviteCenter titles={tableTitles} />
-        <ThemeSwitcher />
-        <LocaleSwitcher />
+        {/* Theme and language in one popover (slice 5.56). */}
+        <SettingsMenu />
         <AccountMenu />
       </div>
       <PopoverCloser />
