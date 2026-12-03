@@ -65,6 +65,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.35 | Portrait cover art for adaptive games: optional `assets.cardPortrait` (360×640) / `cardPortrait2x` (720×1280) WebP in `ayvago.json`; on a phone the player cover of an `orientation: 'any'` game (Relic Ruins) shows that portrait card, in the player's language, filling the portrait stage; desktops and tablets keep the 16:9 card (owner request, [ADR 0029](../adr/0029-adaptive-orientation.md#amendment-portrait-card-art-slice-535)) | ✅ code · ⏳ studio art and catalog sync |
 | 5.36 | Catalog sync from a private studio: the "Sync arcade catalog" workflow reads `selchook/ayvago-games` with the `STUDIO_READ_TOKEN` secret, falling back to the workflow's own token while the studio is public | ✅ code · ⏳ secret only while the studio is private |
 | 5.37 | Sitemap dates: every game page carries `lastmod` (the day the game joined the catalog), every list page (home, new, most played, multiplayer, a category) the day its newest live game joined; the info pages carry none (owner request after Search Console showed most pages "Discovered – currently not indexed") | ✅ code |
+| 5.38 | Desktop menu as an icon rail: the side menu rests as a 76 px column of icons and opens over the page on hover or keyboard focus; the toggle pins it open; the page and a game's stage get the width, and the player is never wider than a 16:9 stage of the screen's height (owner request, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-desktop-icon-rail-slice-538)) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -2897,4 +2898,42 @@ sitemap has 248 URLs, 240 of them dated.
 
 Still open: an update date from the studio (for example the date of a game's last release) would
 let game pages move their `lastmod` when they change.
+
+## 5.38 Desktop menu as an icon rail ✅ code
+The owner asked for the category menu on the left to collapse: icons by default, the full menu when
+the pointer is on it, as on large game portals, and for the page and the game's canvas to use the
+width this frees. Decision: [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-desktop-icon-rail-slice-538).
+
+- **Desktop (1024 px and wider).** The side menu rests as a 76 px rail of icons (it was a 232 px
+  column).
+  - **Opening.** Pointing at it (after a 120 ms pause, so a pointer passing by does not open it) or
+    tabbing into it opens the full 248 px menu over the page, with a shadow, without moving the page.
+    Leaving it closes it again. The hover only applies with a fine pointer (`(hover: hover) and
+    (pointer: fine)`); a large touch screen opens it with the toggle.
+  - **Resting look.** Every icon keeps its place open or not. The labels fade in and out. The
+    current page has an accent bar at the rail's edge, so it reads with the labels hidden. The
+    "Categories" heading becomes a thin rule.
+  - **Pinning.** The toggle at the top (☰ / ‹) pins the menu open, pushing the page as the tablet
+    rail does; the choice is the same remembered `ayvago-rail` setting, applied before the first
+    paint. Esc unpins while focus is in the menu.
+  - **Themes.** All three themes use their own tokens; Arcade's open menu gets a hard black edge.
+- **Tablets and phones** are unchanged: the 72 px rail with tips and its toggle, and the drawer.
+- **The game page.** The column is 156 px wider, so the 16:9 stage grows with it (at 1440×900 from
+  782 to 938 px wide; at 1920×1080 it fills the column). The player is now never wider than a
+  16:9 stage of the height the screen leaves, `min(80dvh, 100dvh − top bar − 36px) × 16/9`, and is
+  centred, so on a very wide screen the game is not letterboxed inside a stretched box. Theater
+  mode and fullscreen are unchanged.
+- Files: `components/shell/shell.module.css` (the desktop section), `rail-toggle.tsx` (Esc unpins
+  on desktops too; tips stay tablet-only), `side-nav.tsx`, `nav-link.tsx`, `lib/shell/rail.ts`
+  (comments), `components/game/game.module.css` (`.player`).
+
+Checks: Playwright screenshots on desktop (1440×900, 1920×1080, 1280×800), at rest, on hover, with
+keyboard focus in the rail and pinned, in Minimal light and dark, Cartoon and Arcade, plus a tablet
+(900×1200) and a phone (390×844), which are unchanged. Found and fixed while checking: the open
+menu's "Categories" heading was squeezed to nothing by flexbox once the menu was taller than the
+screen. `pnpm format:check`, `pnpm typecheck` and the web tests (321) pass, and so does
+`pnpm --filter @ayvago/web build`.
+
+Still open: the rail's hover delay and widths are fixed numbers; the owner may tune them after
+playing with it.
 

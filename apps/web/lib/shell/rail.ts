@@ -1,9 +1,9 @@
-// The tablet menu rail (slice 5.26): collapsed to icons by default, expanded to icons and text
-// when the player asks. The choice is remembered in localStorage and mirrored on <html> as
-// data-rail="expanded", which the shell CSS reads at tablet widths only (desktop always shows
-// the full menu, phones use the drawer).
+// The menu rail (slices 5.26, 5.38): collapsed to icons by default, expanded to icons and text
+// when the player pins it open. The choice is remembered in localStorage and mirrored on <html>
+// as data-rail="expanded", which the shell CSS reads on tablets and desktops (a resting desktop
+// rail also opens over the page on hover; phones use the drawer).
 
-/** Widths with the icon rail; keep in step with components/shell/shell.module.css. */
+/** Widths with the tablet icon rail and its label tips; keep in step with components/shell/shell.module.css. */
 export const RAIL_WIDTHS = '(min-width: 640px) and (max-width: 1023px)';
 /** Widths with the phone drawer (below the rail). */
 export const DRAWER_WIDTHS = '(max-width: 639px)';

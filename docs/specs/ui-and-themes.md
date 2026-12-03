@@ -1,6 +1,6 @@
 # Spec — UI Components and Theme System
 
-- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32)
+- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38)
 - Related: [Roadmap §3–4](../plan/roadmap.md), [ADR 0005](../adr/0005-internationalization.md), [Accounts](accounts.md), [Leaderboards](leaderboards.md), [Voting](voting.md)
 
 ## 1. Goals
@@ -24,7 +24,7 @@ CrazyGames uses a persistent **left navigation** (home, recently played, new, tr
 **Footer** (slice 5.23). A `<footer>` landmark at the end of the content column on every page, game pages included; never fixed. Left: "© 2026 Ayvago Games. All rights reserved.", a range from the launch year in later years ("© 2026–2027"). Right, in a labelled `<nav>`: Privacy (`/privacy`), Cookie preferences (`/privacy#ads`) and Contact (`mailto:` the privacy contact), separated by middots. Small `--text-muted` text with a `--border` divider; 44 px link targets; stacked and centred below 640 px. It is the only privacy link: the side menu ends with "Install the app".
 
 **Navigation by width** (slice 5.26, [ADR 0025](../adr/0025-phone-menu-drawer.md)). *Implementation status:* the phone bottom bar (BottomNav) is retired. One `NavMenu` component renders the menu (Home, New, Most played, Favorites, the categories, Multiplayer, Install the app) for all three shapes, so they cannot drift apart:
-- **Desktop (≥ 1024 px):** the full 232 px side menu, unchanged.
+- **Desktop (≥ 1024 px):** a 76 px icon rail (slice 5.38). Pointing at it (after 120 ms, fine pointers only) or tabbing into it opens the full 248 px menu over the page without moving it; leaving closes it. The current page has an accent bar at the rail's edge and the "Categories" heading becomes a rule while it rests. The toggle pins the full menu open, pushing the content, with the same remembered `ayvago-rail` choice as the tablet rail; Esc unpins while focus is in the menu.
 - **Tablet (640–1023 px):** a 72 px icon rail. Each icon has its label as `aria-label` and as a tip on hover and keyboard focus. A toggle at the top expands it to the full menu, pushing the content over; Esc collapses it while focus is in the menu. The choice is stored in `localStorage` (`ayvago-rail`) and applied before the first paint by an inline head script.
 - **Phone (< 640 px):**
   - **Button.** A 44 px ☰ at the left of the top bar ("Open menu", `aria-expanded`, `aria-controls`).
