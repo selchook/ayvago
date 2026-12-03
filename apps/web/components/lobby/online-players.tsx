@@ -4,6 +4,8 @@ import type { LobbyPresence } from '@ayvago/shared';
 import { useTranslations } from 'next-intl';
 import { canInviteAgain } from '@/lib/lobby/lobby-data';
 import type { Outgoing } from '@/lib/lobby/outgoing';
+import { UserPlusIcon } from '../icons';
+import { LevelTag } from '../leaderboard/medal';
 import { PlayerFace } from './player-face';
 import styles from './lobby.module.css';
 
@@ -23,7 +25,10 @@ export type OnlinePlayersProps = {
   hideMe?: boolean;
 };
 
-/** Who is in the lobby or at a table of this game, with an Invite button for each. */
+/**
+ * Who is in the lobby or at a table of this game, with an Invite button for each. Since slice
+ * 5.51 each row has the leaderboard's level tag and a presence dot on the face.
+ */
 export function OnlinePlayers(props: OnlinePlayersProps) {
   const { players, me, seated, canInvite, outgoing, busy, onInvite, hideMe } = props;
   const t = useTranslations('lobby');
@@ -44,14 +49,17 @@ export function OnlinePlayers(props: OnlinePlayersProps) {
             data-me={isMe || undefined}
             data-state={player.state}
           >
-            <PlayerFace uid={player.uid} name={player.name} character={player.character} />
+            <span className={styles.faceWrap}>
+              <PlayerFace uid={player.uid} name={player.name} character={player.character} />
+              <span className={styles.presenceDot} data-state={player.state} aria-hidden="true" />
+            </span>
             <span className={styles.playerText}>
-              <strong className={styles.playerName}>
-                {player.name}
-                {isMe ? <small> ({t('you')})</small> : null}
-              </strong>
+              <span className={styles.nameRow}>
+                <strong className={styles.playerName}>{player.name}</strong>
+                {isMe ? <span className={styles.youTag}>{t('you')}</span> : null}
+                <LevelTag level={player.level} />
+              </span>
               <span className={styles.playerMeta}>
-                {player.level ? <span>{t('level', { level: player.level })}</span> : null}
                 <span className={styles.stateTag} data-state={player.state}>
                   {t(`state.${player.state}`)}
                 </span>
@@ -81,6 +89,7 @@ export function OnlinePlayers(props: OnlinePlayersProps) {
                   }
                   onClick={() => onInvite(player)}
                 >
+                  {waiting && status ? null : <UserPlusIcon size={18} />}
                   {waiting && status ? t(`inviteStatus.${status}`) : t('invite')}
                 </button>
               </span>

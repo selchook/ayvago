@@ -13,13 +13,17 @@ import {
   freeSeatCount,
   lobbyPlayers,
   lobbyTables,
+  mineFirst,
   minutesSince,
+  newTables,
   outgoingStatus,
   playerCount,
   QUICK_PLAY_FRESH_MS,
   QUICK_PLAY_MAX_AGE_MS,
   quickPlayOrder,
   readQuickPlayPointer,
+  tableStatus,
+  takenSeats,
 } from './lobby-data';
 
 const NOW = 10_000_000;
@@ -209,5 +213,42 @@ describe('quick play (slice 5.19)', () => {
     expect(readQuickPlayPointer({ code: 'abc234', at: 5 })).toBeNull();
     expect(readQuickPlayPointer({ code: 'ABC234' })).toBeNull();
     expect(readQuickPlayPointer(null)).toBeNull();
+  });
+});
+
+describe('table cards (slice 5.51)', () => {
+  it('reads a table as open, full or playing', () => {
+    expect(tableStatus(table('AAAAAA', {}, 2))).toBe('open');
+    expect(tableStatus(table('AAAAAA', {}, 0))).toBe('full');
+    expect(tableStatus(table('AAAAAA', { status: 'playing' }, 2))).toBe('playing');
+  });
+
+  it('counts the seats taken by players and bots', () => {
+    expect(takenSeats(table('AAAAAA', {}, 1))).toBe(3);
+    expect(takenSeats(table('AAAAAA', {}, 2))).toBe(2);
+    expect(takenSeats(table('AAAAAA', {}, 0))).toBe(4);
+  });
+
+  it("puts the player's own table first and keeps the rest in order", () => {
+    const list = [table('AAAAAA'), table('BBBBBB'), table('CCCCCC')];
+    expect(mineFirst(list, 'BBBBBB').map((t) => t.code)).toEqual(['BBBBBB', 'AAAAAA', 'CCCCCC']);
+    expect(mineFirst(list, null)).toBe(list);
+    expect(mineFirst(list, 'ZZZZZZ')).toBe(list);
+  });
+
+  it('announces only tables that appeared and someone can sit at', () => {
+    const before = ['AAAAAA'];
+    const next = [
+      table('AAAAAA'),
+      table('BBBBBB'),
+      table('CCCCCC', {}, 0),
+      table('DDDDDD', { status: 'playing' }),
+      table('EEEEEE'),
+    ];
+    expect(newTables(before, next, 'EEEEEE').map((t) => t.code)).toEqual(['BBBBBB']);
+  });
+
+  it('announces nothing for the first list', () => {
+    expect(newTables(null, [table('AAAAAA')], null)).toEqual([]);
   });
 });

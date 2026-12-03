@@ -1001,7 +1001,6 @@
     "openTableTitle": "Masa aç",
     "openTableSubmit": "Masayı aç",
     "cancel": "Vazgeç",
-    "noTables": "Şu an açık masa yok. Bir masa aç ve çevrimiçi oyuncuları davet et.",
     "tableCode": "Masa {code}",
     "seatsSummary": "{players} oyuncu, {bots} bot, {free} boş koltuk",
     "freeSeats": "{count} boş koltuk",
@@ -1023,7 +1022,6 @@
     "onlineCount": "{count} oyuncu",
     "nobody": "Henüz burada başka kimse yok. Bir masa açıp botlarla doldurabilir ya da oyuncuların gelmesini bekleyebilirsin.",
     "you": "sen",
-    "level": "Seviye {level}",
     "state": {
       "lobby": "Lobide",
       "table": "Masada",
@@ -1053,7 +1051,26 @@
     "duel": {
       "quickPlayHint": "Tek dokunuşla açık bir masaya otur ya da bir rakip oturur oturmaz başlayan yeni bir masa aç.",
       "nobody": "Henüz burada başka kimse yok. Bir masa açıp bir arkadaşını davet edebilir ya da bir rakibin gelmesini bekleyebilirsin.",
-      "seatsSummary": "{players} oyuncu, {free} boş koltuk"
+      "seatsSummary": "{players} oyuncu, {free} boş koltuk",
+      "waiting": "Rakip bekleniyor…",
+      "emptyText": "Bir masa aç; maç arayan ilk oyuncu sana katılsın ya da çevrimiçi bir arkadaşını davet et."
+    },
+    "glance": "Lobide şu an",
+    "liveTables": "{count, plural, =0 {Açık masa yok} other {# açık masa}}",
+    "liveOnline": "{count} oyuncu çevrimiçi",
+    "actionsLabel": "Oynama yolları",
+    "privateShort": "Özel masa",
+    "emptyTitle": "Henüz açık masa yok",
+    "emptyText": "Bir masa aç; Hızlı oyna'ya dokunan oyuncular sana katılsın ya da çevrimiçi oyuncuları davet et.",
+    "seatsFilled": "{taken}/{size}",
+    "waiting": "Oyuncular bekleniyor…",
+    "newTable": "{name} bir masa açtı.",
+    "newTables": "Lobide {count} yeni masa var.",
+    "loadingTables": "Masalar yükleniyor…",
+    "errorTitle": {
+      "failed": "Lobi yüklenemedi",
+      "tableFailed": "Masa açılamadı",
+      "unavailable": "Çevrimiçi oyun şu an kapalı"
     }
   },
   "invites": {

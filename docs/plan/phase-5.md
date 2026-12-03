@@ -79,6 +79,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.48 | Game page polish: the categories and players, likes and plays under the toolbar as chips, the online card and the leaderboard with the home page's section header, the written guide as cards (numbered steps, key caps on the keyboard row, icon lists, the FAQ as disclosures), tags that link to their category, "You may also like" as a shelf with "See all", and a phone order of player, online, leaderboard, guide, related games (owner request) | ✅ code |
 | 5.49 | Favorites page polish: the hero's heart with a game-count chip, Recently added / A–Z / Most played sorting and a filter by the favorites' own categories kept in the address, a remove button (a filled heart) on every card with an "Undo" bar, the player's best score on the cards, "Continue playing" under the list, an empty state with three steps and popular suggestions, and the sync note as an info card with a sign-in link (owner request) | ✅ code |
 | 5.50 | Search page polish: a hero with the query as its title, a result-count chip and a large field with clear and submit buttons (phones search there too), ranked matching that ignores accents and Turkish letters across titles in both languages, tags, categories and descriptions, the query marked in the result titles, "Matching categories", a category filter with counts and Best match / Popular / New / A–Z kept in the address, "Did you mean", popular searches, and "Popular this week" under empty and short results; the top-bar suggestions became an accessible combobox (owner request) | ✅ code |
+| 5.51 | Lobby page polish: a hero with the game's card art, live chips (open tables, players online) and Quick play / Open a table / Private table in one row, the tables as cards (host face, seat faces with a 3/4 count, settings chips, a 44 px Sit down, the player's own table first with a pulsing "Waiting for players" line), players online and recent players with level tags and presence dots on their faces and an icon Invite button, skeletons while loading, a friendly empty state that opens a table, errors as an info card, a polite live region for new tables, and invite toasts with a countdown bar (owner request) | ✅ code |
 | 5.52 | Room and table pages polish: a header with the game's card art, an eyebrow, the code and visibility as chips and framed links; the waiting card with Create / Invite / Play steps, the code as key caps, Copy link / Copy code / Share with "Copied" feedback, player cards (character, level, You / Host tags, presence) facing off with "VS" or in a seat grid, a calm waiting line; table settings as segmented controls and switch rows; a match bar over the game; friendly error cards; a polished leave dialog (owner request) | ✅ code |
 | 5.53 | Mouse drag on the horizontal rows: shelves, the home spotlight and the category chip rows can be grabbed with the mouse and dragged sideways, gliding on to a snap point after release; a drag never opens the tile it ends on (owner request) | ✅ code |
 
@@ -3654,6 +3655,91 @@ light and dark, Cartoon and Arcade at 1440 px and on a 390 px phone, with no hor
 
 **Still open.** Search statistics to pick the popular searches; typo tolerance beyond "Did you
 mean" (results while misspelled); matching the guide text; a recent-searches list.
+
+## 5.51 Lobby page polish ✅ code
+The owner asked to polish the table lobby (`/games/{slug}/lobby`, Okey and Backgammon today) in the
+visual language of slices 5.40 and 5.43–5.49, reusing their parts. UI only: the listeners
+(`watchLobbyTables`, `watchLobbyPlayers`, the remembered table, presence, recent players, the
+invite inbox), `createTable`, `invitePlayer`, quick play, the rules and the multiplayer protocol
+are unchanged, and the page stays `noindex`.
+
+- **Split of data and drawing.** `LobbyView` keeps every hook, listener and action as before and
+  hands the result to the new `LobbyScreen` (same file), which only draws (the 5.40
+  `LeaderboardPanel` / `LeaderboardView` pattern). Quick play and recent players keep their own
+  hooks and come in as slots. Static-markup tests and screenshot fixtures render `LobbyScreen`.
+- **Hero** (`ListHero` from 5.47, which gained an `art` tile and a `children` row): a "Back to
+  Okey" pill above it; the game's card art in the page's language (else its cover; Arcade keeps
+  the cover, as on tiles) in a 16:9 tile; "Okey lobby" as the `h1` with the intro; live chips with
+  the number of tables someone can sit at and the players online (a green pulse dot), from the lists
+  already loaded; then the three ways to start as one labelled group with the 5.48 online-card
+  buttons at 48 px: Quick play (`QuickPlayButton`), Open a table and Private table (both open the
+  settings form, with the visibility preselected; `aria-expanded` / `aria-controls`), and the
+  quick play hint under them. On phones Quick play takes the full width and the two table buttons
+  share the next row.
+- **Tables as cards** (main column, the home page's `ShelfHeader`): the host's face (character or
+  avatar, 48 px), name, "Host · Table CODE · opened N min ago", a status pill (free seats in the
+  success colour, "Full, about to start" in the warning colour, "Playing" muted); every seat as a
+  face (the seated player's character, a bot icon, or a dashed ring) with a "3/4" count, the spoken
+  seat summary kept for screen readers; the settings chips (`TableSettingsSummary`) and a 44 px
+  "Sit down" (labelled with the code and host) on open tables with a free seat only. The player's
+  own table comes first (`mineFirst`), with an accent edge and wash, a "Your table" tag, "Back to
+  your table" and a pulsing "Waiting for players…" ("Waiting for an opponent…" at a two-seat
+  table). A table of the player's the list cannot show (private, or not synced yet) keeps the
+  "You have a table" notice with its way back. Table order is the existing `lobbyTables` (joinable
+  first).
+- **People** (side column on wide screens, under the tables on phones): players online and recent
+  players with the 5.40 level tag ("Lv 12", spoken "Level 12"), a presence dot on the face (green
+  in the lobby or online, accent at a table, warning while playing, muted offline), a "you" tag,
+  the state pill, and Invite as an icon-and-label button with hover, press and focus states. The
+  same rows show on the table page's online list (`OnlinePlayers`) and the profile's recent players
+  (`RecentPlayers`, whose header there is unchanged; the lobby passes an icon for the section
+  header). The players count sits as a chip beside the heading.
+- **States:** while the lists load, chip and card skeletons (a soft shimmer only when motion is
+  welcome) with "Entering the lobby…" in a status line and the actions disabled; no open tables
+  shows the 5.47 `EmptyState` ("No open tables yet", a line on what happens next, and an "Open a
+  table" button: `EmptyState` gained a button action); the error states (Firebase unavailable,
+  the lobby or a table failing) are the same card as an alert with a title and the way back to the
+  game. Signed-out visitors get a guest account on the spot, as before, so they see the loading
+  state first.
+- **Accessibility:** a polite live region announces a new table someone can sit at ("Deniz opened
+  a table.", or "2 new tables in the lobby."; `newTables`, never the player's own or the first
+  list); invites keep the invite center's alert dialog or polite announcement; headings run `h1`
+  → `h2` per section → `h3` in the form; all buttons have names.
+- **Invites** (`invite-center.tsx`, site-wide): the toast and bell cards got a 48 px face, an accent
+  wash, a countdown bar under the "Expires in N seconds" line (decorative; the line says it),
+  44 px Join (with a play icon) and Decline with hover and press states. The logic is unchanged.
+- **Layout and themes:** two columns from 960 px (tables 3fr, people 2fr), one column below with
+  the order hero, tables, players online, recent players; 16 px gutters and card padding on phones;
+  no horizontal scroll at 390, 360 and 320 px (under 400 px a row's Invite moves under the name).
+  Semantic tokens only; Cartoon gets its ink outline and offset shadow, Arcade square corners, ink
+  edges, hard shadows and the pixel font on chips and buttons. Reduced motion turns off the pulses,
+  shimmer and transitions.
+
+**Deviations.** No "Cancel" on the player's own table card: closing a table is the table page's
+"Leave table" (slice 5.20), and adding it here would be a new call path in a UI-only slice; the
+card links there instead. Invites stay in the site-wide toasts and bell rather than a lobby
+section, because a second inbox listener would change the data flow. The `/multiplayer` page does
+not use the lobby components and is unchanged. `lobby.noTables` and `lobby.level` are replaced by
+the empty state's keys and the leaderboard's level tag.
+
+**Tests.** `lib/lobby/lobby-data.test.ts` (`tableStatus`, `takenSeats`, `mineFirst`, `newTables`:
+only new joinable tables, never the player's own, nothing for the first list);
+`components/lobby/lobby-screen.test.tsx` (the back link, `h1`, art, live chips, labelled action
+group; the own table first with its tag, waiting line and way back; Sit down only where a seat is
+free, with its label; seat counts and the spoken summary; the live region; the private-table
+notice; the empty state's button; skeletons, `aria-busy`, the status line and disabled actions
+while loading; the error card with no actions; the duel wording; the form's visibility and
+`aria-expanded`; Turkish; `OnlinePlayers` with level tags, presence dots, labelled and waiting
+Invite buttons and "Not taking invites"). Web tests (460), `pnpm format:check`, `pnpm typecheck`
+and `pnpm --filter @ayvago/web build` pass. Screenshots before and after with the studio's card
+art and a temporary fixture (lobby lists, a remembered table, recent players and an incoming invite
+injected into the page's state; removed before the commit): Okey with five tables including the
+player's own, Backgammon, the empty lobby, loading, Firebase unavailable, the invite toast and bell,
+and Turkish, in Minimal light and dark, Cartoon and Arcade, at 1440 px and on 390, 360 and 320 px
+phones, with no horizontal scroll.
+
+**Still open.** Cancel on the player's own card; filters by table settings; a short history of who
+sat down at the player's table.
 
 ## 5.52 Room and table pages polish ✅ code
 The owner asked to polish the room pages ("oda sayfalarını da polish et"): the private room with a
