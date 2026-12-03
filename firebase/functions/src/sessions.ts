@@ -7,7 +7,7 @@ import { db } from './admin';
 import { requirePlayer } from './appcheck';
 import { fail } from './errors';
 import { leaderboardGame, type LeaderboardGame } from './games';
-import { applyScore, boardRef, playerCard, rankOf } from './leaderboards';
+import { applyScore, boardRef, playerCard, rankOf, refreshPlayerRows } from './leaderboards';
 import { awardPracticeProgress, awardProgress, type ProgressResult } from './progress';
 import { countAbandon, countedSeconds, countFinish, countStart, MAX_COUNTED_RUN_MS } from './stats';
 
@@ -342,6 +342,7 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
     const progress = await awardPracticeProgress({ uid: caller.uid, game, seconds, now });
     await close({ status: 'finished', improved: false });
     logUnlocked(caller.uid, game.gameId, progress);
+    await refreshOnLevelUp(caller.uid, progress);
     return { status: 'practice', progress };
   }
 
@@ -367,6 +368,7 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
   await close({ status: 'finished', improved: outcomes.some((o) => o.improved) });
   const progress = earned.progress!;
   logUnlocked(caller.uid, game.gameId, progress);
+  await refreshOnLevelUp(caller.uid, progress);
   return {
     status: 'recorded',
     boards: await describeBoards(game, outcomes, score, now),
@@ -377,6 +379,20 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
 function logUnlocked(uid: string, gameId: string, progress: ProgressResult) {
   if (progress.unlocked.length > 0) {
     logger.info('Achievements unlocked', { uid, gameId, unlocked: progress.unlocked });
+  }
+}
+
+/**
+ * Board rows show the player's level (slice 5.40). The rows written above carry the level from
+ * before the run, and rows on the player's other games keep the old one, so a level-up refreshes
+ * every row the player holds. A failure only leaves a row's level behind; the run stands.
+ */
+async function refreshOnLevelUp(uid: string, progress: ProgressResult) {
+  if (!progress.levelUp) return;
+  try {
+    await refreshPlayerRows(uid);
+  } catch (error) {
+    logger.warn('Board rows not refreshed after a level-up', { uid, error });
   }
 }
 

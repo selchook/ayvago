@@ -14,7 +14,7 @@ import {
 } from './appcheck';
 import { fail } from './errors';
 import { deleteInactiveGuests, deletePlayerData, mergeGuestAccount as mergeGuest } from './guests';
-import { closeSeasons, playerCard, syncPlayerRows } from './leaderboards';
+import { closeSeasons, refreshPlayerRows } from './leaderboards';
 import { reviewScoreFlag as review, setPlayerBan as ban } from './moderation';
 import { recomputeGameScores } from './rankings';
 import { getPlayReport as playReportCall } from './reports';
@@ -63,12 +63,13 @@ export const setAppCheckMode = onCall(appCheckModeCall);
 /** "Players and plays" report (slice 5.16): reads every play stat, so it gets more time and memory. */
 export const getPlayReport = onCall({ timeoutSeconds: 300, memory: '512MiB' }, playReportCall);
 
-/** syncLeaderboardProfile(): copies the caller's current name and avatar into their board rows. */
+/**
+ * syncLeaderboardProfile(): copies the caller's current name, avatar, level and character into
+ * their board rows (the web app calls it after an avatar or character change).
+ */
 export const syncLeaderboardProfile = onCall(async (request) => {
   if (!request.auth) throw fail('unauthenticated', 'signed-out');
-  const uid = request.auth.uid;
-  const card = playerCard((await db().doc(`users/${uid}`).get()).data());
-  return { boards: await syncPlayerRows(uid, card) };
+  return { boards: await refreshPlayerRows(request.auth.uid) };
 });
 
 /**

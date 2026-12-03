@@ -68,6 +68,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.37 | Sitemap dates: every game page carries `lastmod` (the day the game joined the catalog), every list page (home, new, most played, multiplayer, a category) the day its newest live game joined; the info pages carry none (owner request after Search Console showed most pages "Discovered – currently not indexed") | ✅ code |
 | 5.38 | Desktop menu as an icon rail: the side menu rests as a 76 px column of icons and opens over the page on hover or keyboard focus; the toggle pins it open; the page and a game's stage get the width, and the player is never wider than a 16:9 stage of the screen's height (owner request, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-desktop-icon-rail-slice-538)) | ✅ code |
 | 5.39 | The menu's look on tablets and phones: the tablet rail opens over the page (no longer pushing it) and closes on a tap outside, a chosen page or Esc; the tablet rail, the desktop rail and the phone drawer share one look (76 px rail, 44 px items, the accent bar at the current page) (owner request, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-one-menu-look-slice-539)) | ✅ code |
+| 5.40 | Leaderboard polish: the level and character portrait on every row, gold, silver and bronze for the top three with a podium on the full page, and a "Your standing" card with the gap to the next rank (owner request, [ADR 0013, amendment](../adr/0013-player-characters.md#amendment-2026-12-03-level-and-character-on-board-rows-slice-540)) | ✅ code · functions deploy on merge |
 | 5.41 | Badges: rarity, more badges, a better badge page: each badge's share of players and a Common / Rare / Epic / Legendary tier from a daily `computeAchievementStats` job (public `stats/achievements`), 17 new achievements (29 in all: runs 1,000, category mastery, records, levels, play time) with a daily backfill, the profile's badges grouped with the newest first, and a new-badge card after a run (owner request, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md)) | ✅ code · ⏳ merge deploys the function and rules |
 
 ## 5.1 Player characters ✅
@@ -2964,6 +2965,88 @@ Checks (Playwright): tablet at rest (76 px), opened (248 px, over the page), clo
 and by choosing a page; the phone drawer; desktop hover, a click followed by leaving (closes),
 pinned, and keyboard focus; Minimal, Cartoon and Arcade. `pnpm format:check`, `pnpm typecheck`, the
 web tests and `pnpm --filter @ayvago/web build` pass.
+
+## 5.40 Leaderboard polish ✅ code
+The owner asked to polish the leaderboards on the game page's side box and the full leaderboard
+page: the player's level and character on every row, a podium for the top three, and a clear
+"your standing" card. Decision: [ADR 0013, amendment](../adr/0013-player-characters.md#amendment-2026-12-03-level-and-character-on-board-rows-slice-540).
+
+- **Level and character on every row.**
+  - `BoardRow` (`packages/shared/src/leaderboard.ts`) gains optional `level` and `characterId`;
+    `rowLevel()` and `rowCharacter()` read them, giving null for old rows and bad values.
+  - The functions' `PlayerCard` carries both (`playerCard()` in
+    `firebase/functions/src/leaderboards.ts`: the level from the profile's `xp` via `levelForXp`,
+    the character via `readCharacterId`), so `applyScore`, `moveScores` and `syncPlayerRows` copy
+    them with the name and avatar.
+  - **Freshness:** a level-up in `finishSession` (ranked or practice) calls the new
+    `refreshPlayerRows(uid)`, which rewrites the player's rows on every game; the guest merge does
+    the same after moving progress; `syncLeaderboardProfile` now uses it too, and the web app calls
+    it after a character change as well as an avatar change (`lib/account/store.ts`). Bounded: at
+    most 98 level-ups per player; XP without a level-up rewrites nothing.
+  - **Old rows are not backfilled:** they show no level tag and the avatar until the player's
+    next improved score, level-up or profile change. Weekly boards renew every Monday.
+  - **Privacy:** level and character become public only through board rows; `users/{uid}` stays
+    owner-only. No rule change.
+  - **UI:** each row shows the character portrait (the lobby's `PlayerFace`, which now also takes
+    the avatar preset as its fallback) at 28 px and a "Lv 12" / "Sv 12" tag
+    (`components/leaderboard/medal.tsx`).
+- **Podium.** Ranks 1–3 get a gold, silver or bronze rank disc and a faint metal tint on their row,
+  in the game page panel, the full page and last week's list. The full page opens with a podium
+  (`components/leaderboard/podium.tsx`): second, first, third on steps of three heights, the
+  faces larger (56 / 72 px) with a metal ring, the name, level and score; the markup stays in rank
+  order for screen readers. The metals are fixed colours like the Most played rank chips, with
+  dark text on each; Cartoon adds its ink outlines, Arcade square corners and hard black edges.
+- **"Your standing" card** (`components/leaderboard/standing-card.tsx`), under the list,
+  replacing the extra "⋯" row:
+  - the player's rank on a rank tile (metal for 1–3), their face, name and level, their best score,
+    and the gap to the next rank up: "3,211 points to #11" (desc number), "… more to reach" (desc
+    time), "… faster to reach" (asc time), "… lower to reach" (asc number); "You hold first place!"
+    at #1;
+  - a nudge when the player (or a signed-out visitor) has no score on that board ("No score from
+    you this week yet. Play a run to get on the board!"); none on an empty board, which has its
+    own line;
+  - logic in `apps/web/lib/leaderboard/standing.ts`: `resolveStanding()` prefers the player's
+    row in the cached top list (exact, live, no queries) over the counted standing;
+    `nextRank()` takes the row above from the top list, a tie above (`tiedAbove`, now returned
+    by `usePlayerStanding`) as the same score, or else the nearest better score from
+    `useScoreAbove()` — one `limit(1)` query, only for a player beyond the cached top 100. Passing
+    a player takes their score plus one, since ties rank the earlier score first.
+  - `usePlayerStanding` now returns `undefined` while loading, so the nudge never flashes for a
+    ranked player.
+- The panel is split into `LeaderboardPanel` (hooks) and `LeaderboardView` (drawing from data),
+  which is how the screenshots below were taken with fixture rows.
+- New index: `entries` on `periodKey` ASC + `score` DESC, for the nearest-better query of
+  lower-is-better games (deployed with the rules).
+- Messages: `leaderboard.level`, `levelLabel`, `podium` and `leaderboard.standing.*` in English
+  and Turkish.
+
+Deviations: the full page keeps ranks 1–3 in the list below the podium as well, so the list
+still reads top to bottom. The standing card shows for a ranked player even when their row is in
+view, since the gap to the next rank is new information there too.
+
+Tests:
+- `packages/shared/src/leaderboard.test.ts` (+2): `rowLevel` / `rowCharacter` on new, old and
+  malformed rows, and a retired id.
+- `apps/web/lib/leaderboard/standing.test.ts` (new, 9): the standing from the top list, ties
+  above, the counted fallback (loading / none); the gap for desc and asc boards, ties, a player in
+  the cached hundred, beyond it (unknown, then the fetched score), and a stale list.
+- `firebase/tests/leaderboards.test.ts` (+3, and the first `finishSession` test checks the new
+  fields): a level-up rewrites the player's rows on another game's board and leaves other
+  players' rows alone; no level-up rewrites nothing elsewhere; `syncLeaderboardProfile` copies a
+  new character, and a retired id as `null`.
+- `firebase/tests/firestore.test.ts` (+1): a visitor reads the level and character on a board row
+  but not the profile; another player cannot read the profile; the owner can still set a character
+  but not a level, and cannot write a row.
+- Full runs: shared 142, web 330, firebase 254 passed (3 skipped, the live-trigger variants).
+  `pnpm format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build` pass.
+
+Checks: Playwright screenshots of the game page side box and the full page with fixture rows
+(a temporary dev-only page, removed), desktop 1280 px, a 390 px and a 360 px phone, in Minimal
+light and dark, Cartoon and Arcade, in English and Turkish.
+
+Still open: rows written before this slice fill in only as players play; a one-time backfill
+script could do it at once if the owner wants. The neighbours ±2 view (spec §5) is still not
+built.
 
 ## 5.41 Badges: rarity, more badges, a better badge page ✅ code
 The owner asked for badge rarity, more badges and a better badge page. Asked how, the owner chose a

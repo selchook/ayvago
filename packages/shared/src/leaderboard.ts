@@ -1,4 +1,6 @@
+import { readCharacterId, type CharacterId } from './characters';
 import type { ScoreOrder } from './library';
+import { MAX_LEVEL } from './progress';
 
 // Leaderboard rules shared by the Cloud Functions (which write the boards) and the web app
 // (which reads them). Spec: docs/specs/leaderboards.md.
@@ -23,7 +25,27 @@ export type BoardRow = {
   /** Milliseconds since the epoch; ties rank the earlier score higher. */
   achievedAt: number;
   continued: boolean;
+  /**
+   * The player's level and chosen character when the row was written (slice 5.40,
+   * docs/adr/0013-player-characters.md, amendment). Rows written before that slice have neither;
+   * read them with rowLevel() and rowCharacter().
+   */
+  level?: number;
+  characterId?: CharacterId | null;
 };
+
+/** A row's level, or null for a row written before rows carried one (or a malformed value). */
+export function rowLevel(row: Pick<BoardRow, 'level'>): number | null {
+  const { level } = row;
+  return typeof level === 'number' && Number.isInteger(level) && level >= 1 && level <= MAX_LEVEL
+    ? level
+    : null;
+}
+
+/** A row's character, or null when it has none (an old row, no choice, or a retired id). */
+export function rowCharacter(row: Pick<BoardRow, 'characterId'>): CharacterId | null {
+  return readCharacterId(row.characterId);
+}
 
 /** The board document: one read shows a whole board. */
 export type BoardDoc = {

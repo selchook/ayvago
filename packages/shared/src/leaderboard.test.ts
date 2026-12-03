@@ -3,6 +3,8 @@ import {
   calibrationEndsAt,
   previousSeasonKey,
   rankInTop,
+  rowCharacter,
+  rowLevel,
   seasonEnd,
   seasonKey,
   seasonStart,
@@ -61,5 +63,24 @@ describe('calibration', () => {
   it('starts at the later of the game launch and the leaderboards launch', () => {
     expect(calibrationEndsAt('2026-10-20')).toBe(at('2026-11-09T00:00:00Z'));
     expect(calibrationEndsAt('2026-12-01')).toBe(at('2026-12-15T00:00:00Z'));
+  });
+});
+
+describe('row level and character (slice 5.40)', () => {
+  it('read the copied values', () => {
+    expect(rowLevel({ level: 12 })).toBe(12);
+    expect(rowCharacter({ characterId: 'zombie' })).toBe('zombie');
+  });
+
+  it('are null on rows written before rows carried them, or with bad values', () => {
+    const old = row('old', 10);
+    expect(rowLevel(old)).toBeNull();
+    expect(rowCharacter(old)).toBeNull();
+    for (const level of [0, 1.5, 100, Number.NaN, '7']) {
+      expect(rowLevel({ level } as { level: number }), String(level)).toBeNull();
+    }
+    expect(rowCharacter({ characterId: null })).toBeNull();
+    // A retired id reads as no choice, like everywhere else.
+    expect(rowCharacter({ characterId: 'alien-green' } as never)).toBeNull();
   });
 });

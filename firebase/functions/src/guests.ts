@@ -8,7 +8,7 @@ import {
   sanitizeLibrary,
 } from '../../../packages/shared/src/library';
 import { auth, db } from './admin';
-import { moveScores, syncPlayerRows } from './leaderboards';
+import { moveScores, refreshPlayerRows, syncPlayerRows } from './leaderboards';
 import { moveProgress } from './progress';
 import { moveRecentPlayers, removeFromRecentPlayers } from './recent';
 import { removeVotes } from './votes';
@@ -81,6 +81,8 @@ export async function mergeGuestAccount(request: CallableRequest<unknown>) {
   });
   await moveScores(guestUid, caller.uid);
   await moveProgress(guestUid, caller.uid);
+  // The merged XP may raise the account's level: its rows show the new one (slice 5.40).
+  await refreshPlayerRows(caller.uid);
   await moveRecentPlayers(guestUid, caller.uid);
   await removeVotes(guestUid, caller.uid);
   await deletePlayerData(guestUid);

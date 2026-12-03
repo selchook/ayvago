@@ -601,6 +601,39 @@ describe('leaderboards', () => {
     await assertFails(setDoc(doc(db, 'leaderboards/orbsurge/seasons/x'), { top: [] }));
   });
 
+  it("shows a player's level and character only through their board rows (slice 5.40)", async () => {
+    await seed('u1', { xp: 1200, level: 5, characterId: 'zombie' });
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'leaderboards/orbsurge/boards/all'), {
+        periodKey: 'all',
+        top: [{ uid: 'u1', username: 'PixelFox4821', score: 10, level: 5, characterId: 'zombie' }],
+      });
+    });
+    const visitor = env.unauthenticatedContext().firestore();
+    const board = await assertSucceeds(getDoc(doc(visitor, 'leaderboards/orbsurge/boards/all')));
+    expect(board.get('top')[0]).toMatchObject({ level: 5, characterId: 'zombie' });
+    // The profile they come from stays the owner's.
+    await assertFails(getDoc(doc(visitor, 'users/u1')));
+    await assertFails(getDoc(doc(google('u2'), 'users/u1')));
+    await assertSucceeds(getDoc(doc(guest('u1'), 'users/u1')));
+    // Only the functions write the level, on the profile and on the rows; the same player may
+    // still change their character on their own profile.
+    await assertFails(
+      updateDoc(doc(guest('u1'), 'users/u1'), { level: 99, updatedAt: serverTimestamp() }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(guest('u1'), 'users/u1'), {
+        characterId: 'soldier',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(guest('u1'), 'leaderboards/orbsurge/boards/all'), {
+        top: [{ uid: 'u1', username: 'PixelFox4821', score: 10, level: 99 }],
+      }),
+    );
+  });
+
   it('keeps score sessions and flags private', async () => {
     const db = google('u1');
     await assertFails(getDoc(doc(db, 'sessions/abc')));

@@ -73,6 +73,34 @@
   font-size: 0.92rem;
 }
 
+/* Gold, silver and bronze (slice 5.40): fixed colours like the Most played rank chips, since a
+   medal is the same metal in every theme; the text on them is dark enough on each. */
+:is(.row, .place, .standing)[data-medal='gold'] {
+  --medal-bg: linear-gradient(145deg, #ffe58a, #e0a91b);
+  --medal-solid: #e0a91b;
+  --medal-fg: #3d2a00;
+}
+
+:is(.row, .place, .standing)[data-medal='silver'] {
+  --medal-bg: linear-gradient(145deg, #f3f6f9, #a9b4c0);
+  --medal-solid: #a9b4c0;
+  --medal-fg: #262c33;
+}
+
+:is(.row, .place, .standing)[data-medal='bronze'] {
+  --medal-bg: linear-gradient(145deg, #f2b98a, #b46a35);
+  --medal-solid: #b46a35;
+  --medal-fg: #2e1503;
+}
+
+.row[data-medal] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--medal-solid) 20%, transparent),
+    transparent 75%
+  );
+}
+
 .row[data-own] {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   border-radius: var(--radius-sm);
@@ -85,8 +113,29 @@
   color: var(--text-muted);
 }
 
-.row[data-rank] .rank {
-  color: var(--accent);
+.row[data-medal] .rank {
+  display: inline-grid;
+  place-items: center;
+  justify-self: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--medal-bg);
+  color: var(--medal-fg);
+  font-size: 0.85rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+[data-theme='cartoon'] .row[data-medal] .rank {
+  border: 2px solid var(--border);
+  box-shadow: none;
+}
+
+[data-theme='arcade'] .row[data-medal] .rank {
+  border-radius: 0;
+  border: 2px solid #000;
+  box-shadow: 0 2px 0 #000;
+  font-size: 0.65rem;
 }
 
 .name {
@@ -116,6 +165,28 @@
   border-radius: 0;
 }
 
+/* "Lv 12" beside a name (slice 5.40). */
+.level {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-theme='arcade'] .level {
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: 0.5rem;
+  font-weight: 400;
+  line-height: 2;
+}
+
 .continued {
   flex: none;
   color: var(--text-muted);
@@ -142,4 +213,213 @@
   justify-self: start;
   font-weight: 700;
   font-size: 0.9rem;
+}
+
+/* "Your standing" (slice 5.40): rank, best score and the gap to the next rank up. */
+.standing {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  box-shadow: var(--shadow-sm);
+}
+
+.standing[data-nudge] {
+  display: block;
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.standingRank {
+  display: grid;
+  justify-items: center;
+  min-width: 4.2rem;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.standing[data-medal] .standingRank {
+  background: var(--medal-bg);
+  color: var(--medal-fg);
+}
+
+.standingRank strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.standingCaption {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.standingBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.standingBest {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.standingNext {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+[data-theme='cartoon'] .standingRank {
+  border: var(--border-width) solid var(--border);
+}
+
+[data-theme='arcade'] .standing {
+  border-color: #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] .standingRank {
+  border: 3px solid #000;
+}
+
+[data-theme='arcade'] .standingRank strong {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+[data-theme='arcade'] .standingCaption {
+  font-family: var(--font-display);
+  font-size: 0.45rem;
+  font-weight: 400;
+}
+
+[data-theme='arcade'] .standingBest {
+  font-size: 0.75rem;
+}
+
+/* The full page's podium (slice 5.40): second, first, third, the winner on the tallest step. */
+.podium {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+}
+
+.place {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.place[data-medal='gold'] {
+  grid-column: 2;
+}
+
+.place[data-medal='silver'] {
+  grid-column: 1;
+}
+
+.place[data-medal='bronze'] {
+  grid-column: 3;
+}
+
+/* The face's medal ring. */
+.place > :first-child {
+  box-shadow: 0 0 0 3px var(--medal-solid);
+}
+
+.placeName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.place[data-own] .placeName {
+  color: var(--accent);
+}
+
+.placeScore {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.step {
+  align-self: stretch;
+  display: grid;
+  place-items: start center;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--medal-bg);
+  color: var(--medal-fg);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.place[data-medal='gold'] .step {
+  height: 72px;
+}
+
+.place[data-medal='silver'] .step {
+  height: 52px;
+}
+
+.place[data-medal='bronze'] .step {
+  height: 38px;
+}
+
+[data-theme='cartoon'] .step {
+  border: var(--border-width) solid var(--border);
+  border-bottom: 0;
+}
+
+[data-theme='arcade'] .step {
+  border-radius: 0;
+  border: 3px solid #000;
+  border-bottom: 0;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+[data-theme='arcade'] .place > :first-child {
+  box-shadow:
+    0 0 0 3px var(--medal-solid),
+    0 0 0 5px #000;
+}
+
+[data-theme='arcade'] .placeName,
+[data-theme='arcade'] .placeScore {
+  font-size: 0.8rem;
+}
+
+[data-theme='arcade'] .placeScore {
+  font-weight: 400;
 }
