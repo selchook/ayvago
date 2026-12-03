@@ -127,6 +127,8 @@
     "tags": "Tags",
     "players": "{count, plural, one {Single player} other {# players}}",
     "related": "You may also like",
+    "facts": "Game facts",
+    "liked": "{percent}% liked",
     "leaderboard": "Leaderboard",
     "leaderboardSoon": "Leaderboards open when this game launches on Ayvago.",
     "lastScore": "Score: {score}",

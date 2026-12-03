@@ -127,6 +127,8 @@
     "tags": "Etiketler",
     "players": "{count, plural, one {Tek oyunculu} other {# oyunculu}}",
     "related": "Bunları da sevebilirsin",
+    "facts": "Oyun bilgileri",
+    "liked": "%{percent} beğeni",
     "leaderboard": "Skor tablosu",
     "leaderboardSoon": "Liderlik tabloları bu oyun Ayvago'da yayına girince açılır.",
     "lastScore": "Skor: {score}",

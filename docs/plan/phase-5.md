@@ -76,6 +76,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.45 | Profile page polish: a hero with the player's character, level ring, XP bar and headline numbers, an in-page section nav (a sticky column on wide screens, five tabs on phones), personal bests with card art and "Show all", badges folded to the earned ones and the next goal, settings as label-and-control rows with switches and a segmented language control, a danger zone for deletion, and a friendlier signed-out page (owner request) | ✅ code |
 | 5.46 | Home page polish: quick category chips at the top, one section header with an icon and a "See all" pill on every shelf, edge fades and framed arrows on the rows, rank numbers on "Popular this week", and a cleaner spotlight (badge with an icon in the text panel, a bigger title, a Play button on every size, prev / stop / next beside the progress bar, larger thumbnails) (owner request) | ✅ code |
 | 5.47 | Category pages polish: a hero with the category icon, a game-count chip and a two-line intro with "Read more", the home page's category chips as a switcher with the current one marked, Popular / New / A–Z sorting and a "Multiplayer only" filter kept in the address, rank medals on the top three, a "More categories" strip under the grid, and friendly empty states (owner request) | ✅ code |
+| 5.48 | Game page polish: the categories and players, likes and plays under the toolbar as chips, the online card and the leaderboard with the home page's section header, the written guide as cards (numbered steps, key caps on the keyboard row, icon lists, the FAQ as disclosures), tags that link to their category, "You may also like" as a shelf with "See all", and a phone order of player, online, leaderboard, guide, related games (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3398,3 +3399,74 @@ horizontal scroll, for a category, New, Multiplayer, Favorites (empty and filled
 
 **Still open.** A "Top rated" sort and tag filters (UI spec §3.2); a game count on the favorites
 hero.
+
+## 5.48 Game page polish ✅ code
+The owner asked to polish the game page in the visual language of slices 5.43–5.47 (the framed
+toolbar buttons, the game tiles, the home page's section headers and chips, the category pages).
+The 5.43 toolbar under the player stays as it is. UI only: no rules, functions or data changes;
+the page is still statically generated and makes no new Firestore reads (the facts come from the
+catalog and the hourly `rankings/catalog` document the page already read for related games).
+
+- **Details header** (`components/game/game-header.tsx`, hook-free): the game's categories, primary
+  first, and Multiplayer for online games as the home page's chips (`CategoryChips`, linking to
+  `/c/<category>` and `/multiplayer`, none marked current), then a row of facts as small chips:
+  players (`game.players`), the share of likes from 20 votes (`game.liked`, "93% liked" / "%93
+  beğeni") and the plays of all time in compact notation (`mostPlayed.plays`, "12.8K plays"). A
+  fact the rankings do not know yet is left out. The `h1` stays visually hidden when the card art
+  above carries the logo (the slice 5.24 owner request); games without art show it.
+- **Online card**: the list pages' accent wash, the section header with the users icon, and the
+  Quick play / lobby / Create a room buttons at 48 px with the toolbar's corners, hover tint and
+  lift, press and focus ring (Arcade: square, ink edge, pixel font; Cartoon: offset shadow). The
+  shared `friendButton` / `secondaryButton` gained the hover, press and focus states everywhere
+  (room and table pages too); the overlay's "Reload game" keeps its light outline on the scrim.
+- **Written guide** (`game-guide.tsx`): each part is a card with the home page's section header
+  (`ShelfHeader`: icon tile and `h2`): About (info), How to play (numbered accent discs), Controls,
+  Tips and Features (side by side when the column is at least 760 px wide, a container query),
+  the FAQ and Tags. Controls: one row per input with its icon (keyboard, touch, mouse, gamepad,
+  tilt); the keyboard row draws its keys as `<kbd>` key caps (`splitKeyCaps` in
+  `lib/catalog/game-page.ts`: the four arrows, single letters and digits, named keys such as Space
+  / Boşluk, Enter, Esc, Shift, Tab, Backspace and WASD; Turkish suffixes such as "Enter'a" stay
+  text, "A" and "I" opening a sentence stay words, a number after a name in capitals such as "DROP
+  5" stays text). Inputs the guide does not describe are chips with their icon. Tips and
+  features are icon lists (a bulb on the warning colour, a check on the success colour). Each FAQ
+  question is a native `<details>` disclosure with the `h3` inside its `summary` and a chevron; the
+  answers stay in the HTML and the `FAQPage` JSON-LD is unchanged. Games without a guide get the
+  same cards for About and the input chips.
+- **Tags** as chips: a tag that names a category links to its page, `multiplayer` to
+  `/multiplayer` (`tagHref`); the others are plain chips.
+- **Side column**: the leaderboard card with the section header and the trophy icon (the 5.40
+  panel inside is unchanged), the ad banner under it, then **"You may also like"** with the home
+  page's header and a "See all" pill to the game's primary category ("See all: Strategy games"),
+  and the 5.44 tiles: two columns under the side column on wide screens, the home page's scrolling
+  shelf (`ShelfScroller`, edge fades, arrows) on one column.
+- **Layout**: on wide screens the main column sits beside the side column, with the related games
+  under the leaderboard (grid areas). Below 1100 px the page is one column in the order player and
+  toolbar, header, online card, leaderboard, guide and tags, related games (the main column's
+  wrapper becomes `display: contents`; the side column keeps its `aside` landmark). Phones use
+  16 px gaps and card padding; no horizontal scroll at 390, 360 and 320 px. Theater mode hides the
+  side column and the related games.
+- **Themes:** semantic tokens only. Arcade keeps square corners, 3 px ink borders and hard
+  shadows on the cards and key caps; Cartoon its ink outline and offset shadow. Reduced motion
+  turns off the new transitions.
+
+**Deviations.** The title stays visually hidden for games with card art (all live games today),
+as the owner asked in slice 5.24; the header's chips and facts carry the page instead. There is
+no rating other than the share of likes, so "rating" is that share. The related list keeps its
+six games and no rank chips.
+
+**Tests.** `lib/catalog/game-page.test.ts` (key caps: arrows, letters, named and Turkish keys,
+suffixes, capital names and numbers, sentence-opening "A" / "I", every synced keyboard row kept
+intact; `tagHref`; `gameFacts` with and without rankings and under 20 votes);
+`components/game/game-header.test.tsx` (hidden and visible `h1`, the chips' links and labelled
+nav, facts present and left out, the Turkish labels); `components/game/game-guide.test.tsx`
+updated (section headers, key caps only on the keyboard row, FAQ disclosures with the answer in
+the HTML, tips and features side by side, input chips with icons). Web tests, `pnpm
+format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Playwright: the FAQ
+opens with Enter in every theme, the tag and "See all" links, theater mode, no horizontal scroll at
+1024, 390, 360 and 320 px; screenshots before and after with the studio's card art and a temporary
+rankings fixture (removed before the commit) of Backgammon (a table game), Air Hockey (a room
+game) and Asteroid Storm in Minimal light and dark, Cartoon and Arcade, at 1440 px and on a 390 px
+phone, and Backgammon in Turkish.
+
+**Still open.** A visible title for games with art if the owner wants one; a developer line and
+an "Added on" date in the header; screenshots or a preview video in the guide.

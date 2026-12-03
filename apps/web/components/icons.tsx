@@ -313,6 +313,89 @@ export const BotIcon = (p: IconProps) => (
   </Icon>
 );
 
+// Game page icons (slice 5.48): the guide's sections and the input rows.
+export const InfoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
+  </Icon>
+);
+
+export const StepsIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M10 6h10M10 12h10M10 18h10" />
+    <path d="M4 5l1.5-1v4M3.8 14.2a1.2 1.2 0 1 1 2 1L4 17h2.2M4 19.8h1.2a.9.9 0 0 0 0-1.8" />
+  </Icon>
+);
+
+export const KeyboardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+    <path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M6.5 14h.01M17 14h.01M9.5 14h5" />
+  </Icon>
+);
+
+export const TouchIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10" />
+    <path d="M12 9.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.8a5 5 0 0 1-4-2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16v-5" />
+  </Icon>
+);
+
+export const MouseIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="6" y="3" width="12" height="18" rx="6" />
+    <path d="M12 7v3" />
+  </Icon>
+);
+
+export const GamepadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.5 2.5 0 0 1-4.3 1.2L15 15H9l-2 2.2A2.5 2.5 0 0 1 2.7 16l-.6-3A5 5 0 0 1 7 7Z" />
+    <path d="M7.5 10v3M6 11.5h3M15.5 11h.01M17.5 12.5h.01" />
+  </Icon>
+);
+
+export const TiltIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(-18 12 12)" />
+    <path d="M3 8a9 9 0 0 1 2-3.5M21 16a9 9 0 0 1-2 3.5" />
+  </Icon>
+);
+
+export const LightbulbIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 18h6M10 21h4" />
+    <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" />
+  </Icon>
+);
+
+export const CheckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Icon>
+);
+
+export const HelpIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01" />
+  </Icon>
+);
+
+export const TagIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9-9-9Z" />
+    <path d="M7.5 7.5h.01" />
+  </Icon>
+);
+
+export const ChevronDownIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m5 9 7 7 7-7" />
+  </Icon>
+);
+
 // Google's multicolor "G", as required next to "Continue with Google" by Google's branding rules.
 export const ExitIcon = (p: IconProps) => (
   <Icon {...p}>
