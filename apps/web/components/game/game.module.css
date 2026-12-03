@@ -191,14 +191,35 @@
   accent-color: var(--accent);
 }
 
+/* The toolbar under the stage (slice 5.43): the score on the left, then the vote pill, the
+   favourite, share and sound buttons, a divider, and the view buttons with fullscreen as the
+   one filled button. */
 .toolbar {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 8px;
+  padding: 10px 14px;
   border-top: var(--border-width) solid var(--border);
+  background: color-mix(in srgb, var(--accent) 3%, var(--surface));
+}
+
+.toolbarTitle {
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 1.02rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toolDivider {
+  width: 1px;
+  height: 28px;
+  margin-inline: 4px;
+  background: var(--border);
 }
 
 .scoreArea {
@@ -237,20 +258,83 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid transparent;
-  background: transparent;
+  border-radius: 12px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
 }
 
-.toolButton:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+.toolButton svg {
+  width: 22px;
+  height: 22px;
+}
+
+.toolButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  transform: translateY(-1px);
+}
+
+.toolButton:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
+}
+
+.toolButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.toolButton:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .toolButton[aria-pressed='true'],
 .toolButton[data-active='true'] {
   color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+/* A liked game in green, a disliked one in red, a favourite heart in red. */
+.toolButton[data-vote='up'][aria-pressed='true'] {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 50%, var(--border));
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+}
+
+.toolButton[data-vote='down'][aria-pressed='true'],
+.toolButton[data-favorite][data-active='true'] {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+/* Fullscreen: the one filled button, the most used way to play bigger. */
+.toolButton[data-primary] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.toolButton[data-primary]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+  border-color: color-mix(in srgb, var(--accent) 85%, #000);
+}
+
+[data-theme='arcade'] .toolButton {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] .toolButton[data-primary] {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
 }
 
 .details {
@@ -477,10 +561,26 @@
 }
 
 /* Votes under the game. */
+/* Like, the share of likes, dislike: one pill. */
 .votes {
   display: inline-flex;
   align-items: center;
-  border-radius: var(--radius-sm);
+  gap: 2px;
+  padding: 2px;
+  border-radius: 14px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+}
+
+.votes .toolButton {
+  width: 40px;
+  height: 40px;
+  border-color: transparent;
+  background: transparent;
+}
+
+[data-theme='arcade'] .votes {
+  border-radius: 0;
 }
 
 .votes[data-highlight] {
@@ -502,9 +602,11 @@
 }
 
 .likePercent {
-  font-size: 0.85rem;
+  padding-inline: 4px;
+  font-size: 0.9rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 
 .feedback {
@@ -744,6 +846,28 @@
     flex: none;
     width: 38px;
     height: 40px;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .toolButton svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .votes {
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .votes .toolButton {
+    width: 38px;
+  }
+
+  .toolDivider,
+  .toolbarTitle {
+    display: none;
   }
 
   .likePercent {

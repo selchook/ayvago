@@ -71,6 +71,7 @@ export function VoteButtons({
         <button
           type="button"
           className={styles.toolButton}
+          data-vote="up"
           aria-pressed={vote === 1}
           aria-label={t('like')}
           title={t('like')}
@@ -90,6 +91,7 @@ export function VoteButtons({
         <button
           type="button"
           className={styles.toolButton}
+          data-vote="down"
           aria-pressed={vote === -1}
           aria-label={t('dislike')}
           title={t('dislike')}

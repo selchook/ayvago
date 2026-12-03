@@ -14,6 +14,7 @@ export function FavoriteButton({ slug }: { slug: string }) {
       type="button"
       className={styles.toolButton}
       data-active={favorite}
+      data-favorite
       onClick={() => toggleFavorite(slug)}
       aria-pressed={favorite}
       aria-label={label}

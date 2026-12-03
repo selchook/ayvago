@@ -71,6 +71,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.40 | Leaderboard polish: the level and character portrait on every row, gold, silver and bronze for the top three with a podium on the full page, and a "Your standing" card with the gap to the next rank (owner request, [ADR 0013, amendment](../adr/0013-player-characters.md#amendment-2026-12-03-level-and-character-on-board-rows-slice-540)) | ✅ code · functions deploy on merge |
 | 5.41 | Badges: rarity, more badges, a better badge page: each badge's share of players and a Common / Rare / Epic / Legendary tier from a daily `computeAchievementStats` job (public `stats/achievements`), 17 new achievements (29 in all: runs 1,000, category mastery, records, levels, play time) with a daily backfill, the profile's badges grouped with the newest first, and a new-badge card after a run (owner request, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md)) | ✅ code · ⏳ merge deploys the function and rules |
 | 5.42 | Menu button in the top bar: on tablets and desktops the side menu's toggle sits left of the logo; larger menu items and icons (owner request) | ✅ code |
+| 5.43 | Game toolbar polish and one weekly list: framed buttons with hover, press and focus states, green like / red dislike and favourite, a filled fullscreen button, a divider before the view buttons and the game's name at the left; the home page's "Popular this week" shows the Most played page's "This week" list (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3163,4 +3164,30 @@ Checks (Playwright): desktop at rest, on hover and pinned; tablet opened by the 
 the button and by a tap outside; phone (the rail button stays hidden, the drawer button shows);
 Minimal, Cartoon and Arcade. The button's and the icons' centres line up at 42 px. `pnpm
 format:check`, `pnpm typecheck`, the web tests and `pnpm --filter @ayvago/web build` pass.
+
+## 5.43 Game toolbar polish and one weekly list ✅ code
+Two owner requests: polish the buttons on the game page, and fix the home page's "Popular this
+week" shelf, which differed from the Most played page's "This week" tab and showed only three games.
+
+- **Why the lists differed.** The shelf ranked by the trend score (quality × growth), and growth is
+  zero for any game with no finished run in the last three days, so the shelf kept only the few
+  games played since then. The Most played tab counts finished runs in the last 7 days (`plays7d`).
+- **Fix.** The shelf now uses `popularThisWeek()` (`lib/catalog/most-played.ts`): the "This week"
+  tab's games in the same order, at most 24, with a "See all" link to `/most-played`. The trend
+  score still drives the spotlight.
+- **Toolbar under the stage** (`components/game/game.module.css`, `game-player.tsx`,
+  `vote-buttons.tsx`, `favorite-button.tsx`):
+  - the game's name at the left (the page heading is hidden when the art carries the logo);
+    hidden on phones, where the bar keeps to one line;
+  - framed 44 px buttons with 22 px icons, a hover tint and lift, a press scale and a focus ring;
+  - pressed states in colour: like green, dislike and the favourite heart red, others the accent;
+  - the like, share-of-likes and dislike buttons as one pill;
+  - a divider before the view buttons; fullscreen as the one filled (accent) button;
+  - Arcade: square buttons, a hard black edge on fullscreen; phones: frameless buttons as before.
+
+Tests: `lib/catalog/most-played.test.ts` (+3): the shelf lists the week tab's games in its order,
+keeps games with no trend score, stops at the limit and is empty without rankings. Web 341 passed;
+`pnpm format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Screenshots of
+the toolbar in Minimal light and dark, Cartoon, Arcade and on a 390 px phone (the vote pill needs
+Firebase, so it was checked in code only).
 

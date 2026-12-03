@@ -18,6 +18,7 @@ import {
   getMultiplayerGames,
   getNewestGames,
 } from '@/lib/catalog';
+import { popularThisWeek } from '@/lib/catalog/most-played';
 import { getRankings, rankGames } from '@/lib/catalog/rankings';
 import { pickSpotlight } from '@/lib/catalog/spotlight';
 import { getTileLabels, toTiles } from '@/lib/catalog/tiles';
@@ -55,10 +56,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
     badge: badges[reason](rank),
     reason,
   }));
-  // "Popular this week" needs play data; it stays hidden until the ranking job has scores.
-  const popular = rankGames(getAllGames(), rankings, 'trendScore').filter(
-    (game) => (rankings?.games[game.manifest.id]?.trendScore ?? 0) > 0,
-  );
+  // "Popular this week": the same list as the Most played page's "This week" tab (finished runs
+  // in the last 7 days, most first), so the two never disagree (slice 5.43). It used the
+  // 3-day trend score before, which left out every game not played in the last three days.
+  // Hidden until the ranking job has counted plays.
+  const popular = popularThisWeek(getAllGames(), rankings);
 
   return (
     <>
@@ -78,7 +80,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         </div>
       ) : null}
 
-      <Shelf id="popular" title={t('home.popularShelf')} games={popular} locale={locale} />
+      <Shelf
+        id="popular"
+        title={t('home.popularShelf')}
+        games={popular}
+        locale={locale}
+        seeAllHref="/most-played"
+      />
 
       <Shelf
         id="new"

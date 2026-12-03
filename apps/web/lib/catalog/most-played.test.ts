@@ -1,7 +1,15 @@
 import type { CatalogRankings } from '@ayvago/shared';
 import { describe, expect, it } from 'vitest';
 import type { CatalogGame } from './index';
-import { medal, parseTab, rankByPlays, rankMine, activeTab, visibleTabs } from './most-played';
+import {
+  medal,
+  parseTab,
+  popularThisWeek,
+  rankByPlays,
+  rankMine,
+  activeTab,
+  visibleTabs,
+} from './most-played';
 
 const game = (slug: string, overrides: Partial<CatalogGame> = {}): CatalogGame =>
   ({ slug, status: 'live', manifest: { id: slug.replace(/-/g, '') }, ...overrides }) as CatalogGame;
@@ -134,5 +142,25 @@ describe('activeTab', () => {
     expect(activeTab('all', ['week', 'all'])).toBe('all');
     expect(activeTab('week', ['mine'])).toBe('mine');
     expect(activeTab('mine', [])).toBe('mine');
+  });
+});
+
+describe('popularThisWeek', () => {
+  const data = rankings({ a: [3, 40], b: [12, 12], cc: [3, 900], d: [0, 5] });
+
+  it("lists the week tab's games in the week tab's order", () => {
+    const week = rankByPlays(games, data, 'plays7d').map((entry) => entry.slug);
+    expect(popularThisWeek(games, data).map((g) => g.slug)).toEqual(week);
+    expect(week).toEqual(['b', 'a', 'c-c']);
+  });
+
+  it('keeps every game played this week, not only the trending ones', () => {
+    // trendScore is 0 for all of them: the old shelf showed none.
+    expect(popularThisWeek(games, data)).toHaveLength(3);
+  });
+
+  it('stops at the limit and is empty without rankings', () => {
+    expect(popularThisWeek(games, data, 2).map((g) => g.slug)).toEqual(['b', 'a']);
+    expect(popularThisWeek(games, null)).toEqual([]);
   });
 });
