@@ -1,4 +1,5 @@
 import type { GameCategory } from '@ayvago/shared';
+import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { PlayIcon, ThumbUpIcon } from '../icons';
 import { CoverArt } from './cover-art';
@@ -11,6 +12,8 @@ export type TileData = {
   id: string;
   title: string;
   category: GameCategory;
+  /** Every category of the game, primary first (the favorites page filters by them). */
+  categories: GameCategory[];
   /** Localized category names, primary first (at most three). */
   categoryLabels: string[];
   comingSoon: boolean;
@@ -39,7 +42,16 @@ export type TileLabels = { comingSoon: string; new: string; multiplayer: string;
  * button on hover and focus. The Arcade theme shows the game's screenshot in its own orientation
  * instead, like the Ayvago Arcade games portal.
  */
-export function GameTile({ tile, labels }: { tile: TileData; labels: TileLabels }) {
+export function GameTile({
+  tile,
+  labels,
+  overlay,
+}: {
+  tile: TileData;
+  labels: TileLabels;
+  /** Extra content inside the tile, positioned by the caller (the favorites page's best score). */
+  overlay?: ReactNode;
+}) {
   const shot = tile.screenshot;
   return (
     <Link
@@ -107,6 +119,7 @@ export function GameTile({ tile, labels }: { tile: TileData; labels: TileLabels 
           ) : null}
         </span>
       </span>
+      {overlay}
     </Link>
   );
 }

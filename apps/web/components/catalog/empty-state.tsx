@@ -13,12 +13,15 @@ export function EmptyState({
   title,
   text,
   action,
+  children,
 }: {
   icon: ReactNode;
   /** Left out where the line of help says it all. */
   title?: string;
   text: string;
   action: { href: Href; label: string };
+  /** Extra help between the text and the action (the favorites page's three steps). */
+  children?: ReactNode;
 }) {
   return (
     <div className={styles.empty}>
@@ -27,6 +30,7 @@ export function EmptyState({
       </span>
       {title ? <p className={styles.emptyTitle}>{title}</p> : null}
       <p className={styles.emptyText}>{text}</p>
+      {children}
       <Link href={action.href} className={styles.emptyAction}>
         {action.label}
       </Link>

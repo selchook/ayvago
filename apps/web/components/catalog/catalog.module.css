@@ -896,14 +896,16 @@
   transform: scale(0.97);
 }
 
-/* The list pages' switcher marks their own pill (slice 5.47). */
-.chip[aria-current='page'] {
+/* The list pages' switcher marks their own pill (slice 5.47); the favorites page's category
+   filter, the chosen one (slice 5.49). */
+.chip[aria-current='page'],
+.chip[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-contrast);
 }
 
-.chip[aria-current='page'] > .chipIcon {
+.chip:is([aria-current='page'], [aria-pressed='true']) > .chipIcon {
   color: var(--accent-contrast);
   background: color-mix(in srgb, var(--accent-contrast) 22%, transparent);
 }
@@ -911,6 +913,12 @@
 .chip:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* The same pill as a toggle button (the favorites page's category filter). */
+button.chip {
+  font-family: inherit;
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -958,7 +966,7 @@
   padding-inline-end: 12px;
 }
 
-[data-theme='arcade'] .chip[aria-current='page'] {
+[data-theme='arcade'] .chip:is([aria-current='page'], [aria-pressed='true']) {
   border-color: #000;
 }
 

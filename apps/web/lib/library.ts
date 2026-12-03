@@ -162,6 +162,37 @@ export function toggleFavorite(slug: string): boolean {
   return !isFavorite;
 }
 
+/**
+ * `slug` put back at `index` of the favorites (clamped to the list), or the list as it is when
+ * it already holds the slug. The favorites page's "Undo" uses it, so a game returns to its place
+ * in the "Recently added" order.
+ */
+export function insertFavorite(
+  favorites: readonly string[],
+  slug: string,
+  index: number,
+): string[] {
+  if (favorites.includes(slug)) return [...favorites];
+  const at = Math.min(Math.max(0, Math.trunc(index) || 0), favorites.length);
+  return [...favorites.slice(0, at), slug, ...favorites.slice(at)];
+}
+
+/**
+ * Takes a game off the favorites (slice 5.49). Returns where it was, for `restoreFavorite`, or -1
+ * when it was not a favorite.
+ */
+export function removeFavorite(slug: string): number {
+  const index = readLibrary().favorites.indexOf(slug);
+  if (index < 0) return -1;
+  apply((state) => ({ ...state, favorites: state.favorites.filter((s) => s !== slug) }));
+  return index;
+}
+
+/** Undoes `removeFavorite`: the game goes back to the place it had. */
+export function restoreFavorite(slug: string, index: number): void {
+  apply((state) => ({ ...state, favorites: insertFavorite(state.favorites, slug, index) }));
+}
+
 // Stores the score if it beats the previous best (higher or lower is better per game).
 export function recordBestScore(slug: string, score: number, order: ScoreOrder): boolean {
   const previous = readLibrary().best[slug];
@@ -208,6 +239,21 @@ function parse<T>(raw: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+const noSubscription = () => () => {};
+
+/**
+ * False on the server and while the page hydrates, true once the browser's library can be read.
+ * The library hooks return empty lists until then, so a page tells "nothing saved" from "not read
+ * yet" with it.
+ */
+export function useLibraryReady(): boolean {
+  return useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
 }
 
 export function useRecent(): RecentEntry[] {
