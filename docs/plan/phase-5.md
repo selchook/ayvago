@@ -14,7 +14,8 @@
   [ADR 0024](../adr/0024-game-card-art.md), [ADR 0025](../adr/0025-phone-menu-drawer.md),
   [ADR 0026](../adr/0026-two-seat-tables.md),
   [ADR 0028](../adr/0028-social-sign-in-providers.md),
-  [ADR 0029](../adr/0029-adaptive-orientation.md)
+  [ADR 0029](../adr/0029-adaptive-orientation.md),
+  [ADR 0030](../adr/0030-badge-rarity-and-backfill.md)
 
 **Done when:** a returning player finds their progress, rewards and choices (character, cosmetics)
 on every device and in every game that supports them.
@@ -67,6 +68,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.37 | Sitemap dates: every game page carries `lastmod` (the day the game joined the catalog), every list page (home, new, most played, multiplayer, a category) the day its newest live game joined; the info pages carry none (owner request after Search Console showed most pages "Discovered – currently not indexed") | ✅ code |
 | 5.38 | Desktop menu as an icon rail: the side menu rests as a 76 px column of icons and opens over the page on hover or keyboard focus; the toggle pins it open; the page and a game's stage get the width, and the player is never wider than a 16:9 stage of the screen's height (owner request, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-desktop-icon-rail-slice-538)) | ✅ code |
 | 5.39 | The menu's look on tablets and phones: the tablet rail opens over the page (no longer pushing it) and closes on a tap outside, a chosen page or Esc; the tablet rail, the desktop rail and the phone drawer share one look (76 px rail, 44 px items, the accent bar at the current page) (owner request, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-one-menu-look-slice-539)) | ✅ code |
+| 5.41 | Badges: rarity, more badges, a better badge page: each badge's share of players and a Common / Rare / Epic / Legendary tier from a daily `computeAchievementStats` job (public `stats/achievements`), 17 new achievements (29 in all: runs 1,000, category mastery, records, levels, play time) with a daily backfill, the profile's badges grouped with the newest first, and a new-badge card after a run (owner request, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md)) | ✅ code · ⏳ merge deploys the function and rules |
 
 ## 5.1 Player characters ✅
 
@@ -2963,3 +2965,96 @@ and by choosing a page; the phone drawer; desktop hover, a click followed by lea
 pinned, and keyboard focus; Minimal, Cartoon and Arcade. `pnpm format:check`, `pnpm typecheck`, the
 web tests and `pnpm --filter @ayvago/web build` pass.
 
+## 5.41 Badges: rarity, more badges, a better badge page ✅ code
+The owner asked for badge rarity, more badges and a better badge page. Asked how, the owner chose a
+daily scheduled count over the progress summaries, mastery per category, level, play-time, record
+and run badges, and a badge card in the run rewards. Reasons: [ADR 0030](../adr/0030-badge-rarity-and-backfill.md).
+
+What shipped:
+- **Rarity** (`packages/shared/src/achievement-stats.ts`, pure and unit-tested):
+  - `rarityTier(share)`: Legendary below 2%, Epic below 8%, Rare below 25%, Common from 25%
+    (`RARITY_LIMITS`); the share is holders ÷ players with at least one run;
+  - `countAchievementHolders`, `readAchievementStats`, `achievementRarity` (the share, the tier
+    and how to write it: a whole percentage rounded down, "Under 1%" or "No player yet");
+  - theme tokens `--rarity-common`, `--rarity-rare`, `--rarity-epic`, `--rarity-legendary` (grey,
+    blue, purple, gold) in every theme and mode, contrast-tested on surfaces and on the chip's own
+    tint.
+- **More badges** (`packages/shared/src/achievements.ts`), 17 new, 29 in all:
+
+  | Group | New achievements |
+  |---|---|
+  | Games finished | `runs-1000` Thousand Club / Binler Kulübü |
+  | Category mastery (new group) | `master-arcade` Arcade Ace, `master-action` Action Hero, `master-casual` Casual Connoisseur, `master-puzzle` Puzzle Master, `master-retro` Retro Fan, `master-sports` Sports Star, `master-strategy` Mastermind, `master-card` Card Shark, `master-word` Wordsmith: 5 different live games of the category, or all of them when it has fewer (card 3, word 4) |
+  | Records and boards | `best-25` Record Hunter, `best-50` Unbeatable |
+  | Levels (new group) | `level-10` Rising Star, `level-25` Veteran, `level-50` Elite |
+  | Play time | `hours-5` Long Haul, `hours-24` Round the Clock |
+
+  - `AchievementContext` gains `gameCategories` (live game id → categories); `achievementContext()`
+    builds it on both sides (functions `games.ts`, which drops the unused `liveCategories()`; the
+    profile page from the catalog).
+  - `unlockAchievements` (shared `progress.ts`) unlocks until nothing more does, so the unlock XP
+    that crosses a level also unlocks the level badge; `applyRun` counts the run's XP first, so the
+    run that reaches level 10 unlocks `level-10`.
+  - New icons in the app's set: flame, star, hourglass and medal; mastery badges use their
+    category's menu icon.
+- **Daily job** (`firebase/functions/src/achievement-stats.ts`, scheduled `computeAchievementStats`,
+  every day 04:30 Europe/Istanbul, europe-west1, 540 s, 512 MiB):
+  - scans `collectionGroup('progress')` (only `users/{uid}/progress/summary` documents);
+  - grants each summary the achievements it meets and does not hold (`backfillAchievements`: a
+    transaction per player that reads the summary again, +30 XP each, the profile's `xp`/`level`
+    copy updated);
+  - counts the holders and writes `stats/achievements` `{ players, counts, updatedAt }`.
+  - No index: an unfiltered collection-group scan needs none. One read per player per day.
+- **Rules:** `stats/achievements` is readable by anyone, writable by nobody from a client; the rest
+  of `stats/` stays closed.
+- **Web:**
+  - **Profile badges** (`progress-section.tsx`, `lib/progress/badges.ts`): a heading with
+    "9 of 29 unlocked", then one section per group with its own count; earned badges first, the
+    most recent on top, and those from the last 7 days ringed with a "New" tag; locked ones keep
+    their progress bars; every badge shows its rarity chip and share once the stats exist.
+  - **New-badge card** (`badge-card.tsx` in `run-rewards.tsx`): after the XP and level notes, each
+    new badge gets a card at the top of the stage for 3.2 s: the icon, "New badge!", the name and
+    the rarity chip, outlined in the tier's colour. It still takes no clicks. The stats are read
+    only when a run unlocked something (`lib/progress/rarity.ts`, one read per page load).
+  - Messages: `achievements.<17 new ids>`, `progress.groups.*`, `progress.rarity.*`,
+    `progress.rarityShare` / `rarityUnder` / `rarityNone` / `rarityLabel`, `progress.badgesCount`,
+    `progress.recent`, `progress.newBadge`; `progress.toastAchievement` is gone. The Turkish share
+    ("Oyuncuların %4'ü", "%6'sı", "%40'ı", "%100'ü") picks its suffix from the number's last two
+    digits inside `tr.json`.
+
+Deviations from the brief:
+- **The backfill runs every day**, not once: it only writes when a summary meets a badge it lacks
+  (a new badge, a catalog change, a guest merge), so after the first run it writes almost nothing.
+  ADR 0016's "a merge unlocks nothing by itself" now ends at the next daily run.
+- **Long play is shown in hours** ("3/5"); `marathon` keeps minutes.
+- **Mastery descriptions** say how many games the category needs (`{target}`), since card and word
+  have fewer than five.
+
+Tests:
+- shared `achievement-stats.test.ts` (9): tier limits, counting (players with a run only, unknown
+  ids ignored), reading the document, the share's display and rounding down, no rarity before the
+  first run;
+- shared `progress.test.ts` (+7): 29 achievements in their groups, mastery per category and its
+  target, levels, long play and bests, a pre-5.41 summary gets the new badges on its next run,
+  unlocks that reach a level badge, the level badge in the run that reaches it, the lifetime cap
+  on achievement XP;
+- themes (+5 and 8 pairs): rarity colours readable on surfaces and on their tint;
+- web `lib/progress/badges.test.ts` (2) and `components/account/progress-section.test.tsx` (6):
+  grouping, order and "New", rarity chips and shares in English and Turkish, nothing before the
+  first stats, the badge card with and without stats;
+- Firestore rules (3 new): anyone reads `stats/achievements`; nobody writes it (players, admins,
+  visitors); the rest of `stats/` stays closed;
+- functions in the emulator (`achievement-stats.test.ts`, 4): counts over players with a run
+  (other "progress" documents and run-less summaries skipped), the backfill with its XP on the
+  summary and the profile and nothing left the next day, zero counts with no players, and a new
+  badge on the next accepted run through `finishSession`.
+- Screenshots (Playwright, a dev-only fixture page removed before the commit): the profile badges
+  and the badge card at 1280 px, 390 px and 360 px, in minimal light and dark, cartoon light and
+  dark and arcade, in English and Turkish, with and without stats.
+
+Owner steps: merging deploys the function and the rules ([setup](../setup/phase-5.md#541-badges-rarity-more-badges-a-better-badge-page)).
+
+Still open:
+- rarity on public profiles and leaderboard rows, a badge showcase;
+- game-defined achievements (`GHA.unlockAchievement`);
+- `count()` aggregations instead of the scan past about 50,000 players.

@@ -1,6 +1,11 @@
 'use client';
 
-import { LOCALE_NATIVE_NAMES, USERNAME_COOLDOWN_DAYS, usernameProblem } from '@ayvago/shared';
+import {
+  LOCALE_NATIVE_NAMES,
+  USERNAME_COOLDOWN_DAYS,
+  usernameProblem,
+  type AchievementContext,
+} from '@ayvago/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -56,11 +61,11 @@ export type ProfileGame = {
 
 export function ProfileView({
   games,
-  categories,
+  achievements,
 }: {
   games: ProfileGame[];
-  /** Categories the catalog uses (the all-rounder achievement). */
-  categories: string[];
+  /** The live catalog the achievements are measured against. */
+  achievements: AchievementContext;
 }) {
   const t = useTranslations('profile');
   const account = useAccount();
@@ -91,7 +96,7 @@ export function ProfileView({
           account={account}
           profile={account.profile!}
           games={games}
-          categories={categories}
+          achievements={achievements}
           onDeleted={() => setDeleted(true)}
         />
       )}
@@ -120,13 +125,13 @@ function SignedIn({
   account,
   profile,
   games,
-  categories,
+  achievements,
   onDeleted,
 }: {
   account: SignedInAccount;
   profile: NonNullable<SignedInAccount['profile']>;
   games: ProfileGame[];
-  categories: string[];
+  achievements: AchievementContext;
   onDeleted: () => void;
 }) {
   const t = useTranslations('profile');
@@ -191,7 +196,7 @@ function SignedIn({
         </dl>
       </section>
 
-      <ProgressSection uid={account.uid} categories={categories} />
+      <ProgressSection uid={account.uid} context={achievements} />
 
       <section className={styles.card} aria-labelledby="bests-heading">
         <h2 id="bests-heading">{t('bestsTitle')}</h2>

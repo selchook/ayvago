@@ -33,7 +33,27 @@ const PAIRS: [keyof ColorTokens, keyof ColorTokens, number][] = [
   ['warning', 'surface', 3],
   ['danger', 'surface', 3],
   ['focusRing', 'bg', 3],
+  ['rarityCommon', 'surface', 4.5],
+  ['rarityRare', 'surface', 4.5],
+  ['rarityEpic', 'surface', 4.5],
+  ['rarityLegendary', 'surface', 4.5],
+  ['rarityCommon', 'surfaceRaised', 4.5],
+  ['rarityRare', 'surfaceRaised', 4.5],
+  ['rarityEpic', 'surfaceRaised', 4.5],
+  ['rarityLegendary', 'surfaceRaised', 4.5],
 ];
+
+const RARITY = ['rarityCommon', 'rarityRare', 'rarityEpic', 'rarityLegendary'] as const;
+
+/** `color-mix(in srgb, fg share%, bg)` for #rrggbb colours. */
+function mix(fg: string, bg: string, share: number): string {
+  const parts = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [a, b] = [parts(fg), parts(bg)];
+  return `#${a
+    .map((v, i) => Math.round(v * share + b[i]! * (1 - share)))
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
 
 describe('theme contrast (WCAG AA)', () => {
   it('covers five theme/mode combinations', () => {
@@ -46,6 +66,19 @@ describe('theme contrast (WCAG AA)', () => {
       ([fg, bg, min]) => `${fg} on ${bg}: ${contrastRatio(c[fg], c[bg]).toFixed(2)} < ${min}`,
     );
     expect(failures).toEqual([]);
+  });
+});
+
+describe('rarity chips', () => {
+  // The chip (apps/web/components/account/progress.module.css .rarity) writes the tier colour on a
+  // 14% tint of itself over the raised surface.
+  it.each(combos)('%s / %s keeps the tier text readable on its own tint', (theme, mode) => {
+    const c = colorsFor(theme, mode as ColorMode);
+    for (const key of RARITY) {
+      expect(contrastRatio(c[key], mix(c[key], c.surfaceRaised, 0.14)), key).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
   });
 });
 

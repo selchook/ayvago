@@ -1,5 +1,5 @@
 import type { Locale } from '@ayvago/shared';
-import { catalogCategories, pickLocalized } from '@ayvago/shared';
+import { achievementContext, gameCategories, pickLocalized } from '@ayvago/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ProfileView, type ProfileGame } from '@/components/account/profile-view';
@@ -29,11 +29,12 @@ export default async function ProfilePage({ params }: Props) {
     tableSize:
       game.multiplayer && isTableGame(game) && game.status === 'live' ? tableSize(game) : null,
   }));
-  // All-rounder asks for one game in every category the catalog uses.
-  const categories = catalogCategories(
+  // Achievements are measured against the live catalog (all-rounder, category mastery), the
+  // same games the functions award them from.
+  const achievements = achievementContext(
     getAllGames()
       .filter((game) => game.status === 'live')
-      .map((game) => game.manifest),
+      .map((game) => ({ id: game.manifest.id, categories: gameCategories(game.manifest) })),
   );
-  return <ProfileView games={games} categories={categories} />;
+  return <ProfileView games={games} achievements={achievements} />;
 }

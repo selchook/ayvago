@@ -32,6 +32,11 @@ export type ColorTokens = {
   success: string;
   warning: string;
   danger: string;
+  // Badge rarity tiers (slice 5.41): text and outline of the rarity chip, readable on surfaces.
+  rarityCommon: string;
+  rarityRare: string;
+  rarityEpic: string;
+  rarityLegendary: string;
   border: string;
   focusRing: string;
 };
@@ -98,6 +103,10 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
         success: '#13703a',
         warning: '#835400',
         danger: '#b42318',
+        rarityCommon: '#5a6072',
+        rarityRare: '#1d63c8',
+        rarityEpic: '#7a35d8',
+        rarityLegendary: '#8f5600',
         border: '#dce0eb',
         focusRing: '#3a4ddc',
       },
@@ -113,6 +122,10 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
         success: '#4ade80',
         warning: '#fbbf24',
         danger: '#ff8a80',
+        rarityCommon: '#b4bacb',
+        rarityRare: '#6eb0ff',
+        rarityEpic: '#c39cff',
+        rarityLegendary: '#f5c04a',
         border: '#2a2f45',
         focusRing: '#8e9cff',
       },
@@ -157,6 +170,10 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
         success: '#0f7a55',
         warning: '#8a5300',
         danger: '#c4122f',
+        rarityCommon: '#5a5670',
+        rarityRare: '#1859c2',
+        rarityEpic: '#7d2fd0',
+        rarityLegendary: '#8a5300',
         border: '#1f1a3d',
         focusRing: '#2f7bff',
       },
@@ -172,6 +189,10 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
         success: '#5ee6a8',
         warning: '#ffd23f',
         danger: '#ff8fa3',
+        rarityCommon: '#d3cce9',
+        rarityRare: '#86c5ff',
+        rarityEpic: '#d9b3ff',
+        rarityLegendary: '#ffd23f',
         border: '#0b0820',
         focusRing: '#7fb0ff',
       },
@@ -221,6 +242,10 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
         success: '#5dff7a',
         warning: '#ffd23f',
         danger: '#ff7a66',
+        rarityCommon: '#cbc6c4',
+        rarityRare: '#62c7ff',
+        rarityEpic: '#d494ff',
+        rarityLegendary: '#ffd23f',
         border: '#4a4543',
         focusRing: '#3ee6ff',
       },

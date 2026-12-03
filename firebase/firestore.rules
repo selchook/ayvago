@@ -163,6 +163,14 @@ service cloud.firestore {
       allow read: if true;
     }
 
+    // Badge rarity (slice 5.41, docs/adr/0030-badge-rarity-and-backfill.md): holders per
+    // achievement and the number of players, written once a day by computeAchievementStats. It
+    // holds counts only, so anyone may read it; nobody writes it from a client. Other stats/
+    // documents stay closed.
+    match /stats/achievements {
+      allow read: if true;
+    }
+
     // Review queues for the admin panel; written by Cloud Functions only.
     match /scoreFlags/{sessionId} {
       allow read: if isAdmin();

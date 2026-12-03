@@ -149,12 +149,66 @@
   line-height: 1.8;
 }
 
+/* Badges (slice 5.41): a heading with the count, then one section per achievement group. */
+.badgesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.badgesHead h3 {
+  margin: 0;
+}
+
+.badgesCount,
+.groupCount {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeGroups {
+  display: grid;
+  gap: 18px;
+}
+
+.badgeGroup {
+  display: grid;
+  gap: 8px;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: var(--border-width) solid var(--border);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-transform: var(--display-transform);
+}
+
+[data-theme='arcade'] .groupTitle {
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+[data-theme='arcade'] .groupCount,
+[data-theme='arcade'] .badgesCount {
+  font-size: 0.8rem;
+}
+
 .badges {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: 10px;
 }
 
@@ -171,6 +225,30 @@
 .badge[data-unlocked='true'] {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-raised));
+}
+
+/* Earned in the last week: a ring and a "New" tag. */
+.badge[data-recent='true'] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.newTag {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.68rem;
+  font-weight: 800;
+  vertical-align: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+[data-theme='arcade'] .newTag {
+  border-radius: 0;
+  font-size: 0.6rem;
 }
 
 .badgeIcon {
@@ -232,6 +310,52 @@
   color: var(--text-muted);
 }
 
+/* Rarity (slice 5.41): the tier as a chip in its colour, then the share of players. */
+.rarityRow {
+  --tier: var(--rarity-common);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+  font-size: 0.75rem;
+}
+
+.rarityRow[data-tier='rare'] {
+  --tier: var(--rarity-rare);
+}
+
+.rarityRow[data-tier='epic'] {
+  --tier: var(--rarity-epic);
+}
+
+.rarityRow[data-tier='legendary'] {
+  --tier: var(--rarity-legendary);
+}
+
+.rarity {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--tier);
+  background: color-mix(in srgb, var(--tier) 14%, var(--surface-raised));
+  color: var(--tier);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+[data-theme='arcade'] .rarity {
+  border-radius: 0;
+  font-size: 0.62rem;
+}
+
+.rarityShare {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* After a run: short notes, one at a time, at the top edge of the game stage. They never take
    clicks, so the game's own result screen stays usable. */
 .toasts {
@@ -283,8 +407,98 @@
   flex: none;
 }
 
-.toasts[data-leaving='true'] .toast {
+.toasts[data-leaving='true'] .toast,
+.toasts[data-leaving='true'] .badgeCard {
   animation: toast-out var(--motion-base) var(--easing) both;
+}
+
+/* The new-badge moment (slice 5.41): a card, wider and taller than a note, outlined in the
+   badge's rarity colour (the accent before the first stats). */
+.badgeCard {
+  --tier: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 340px);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: max(var(--border-width), 2px) solid var(--tier);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 4px color-mix(in srgb, var(--tier) 22%, transparent);
+  animation: badge-in var(--motion-slow) var(--easing) both;
+}
+
+.badgeCard[data-tier='common'] {
+  --tier: var(--rarity-common);
+}
+
+.badgeCard[data-tier='rare'] {
+  --tier: var(--rarity-rare);
+}
+
+.badgeCard[data-tier='epic'] {
+  --tier: var(--rarity-epic);
+}
+
+.badgeCard[data-tier='legendary'] {
+  --tier: var(--rarity-legendary);
+}
+
+.badgeCardIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tier) 60%, transparent);
+}
+
+[data-theme='arcade'] .badgeCard,
+[data-theme='arcade'] .badgeCardIcon {
+  border-radius: 0;
+}
+
+.badgeCardText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.badgeCardKicker {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badgeCardName {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+[data-theme='arcade'] .badgeCardKicker {
+  font-size: 0.65rem;
+}
+
+[data-theme='arcade'] .badgeCardName {
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+  }
 }
 
 @keyframes toast-in {
@@ -309,7 +523,9 @@
   }
 
   .toast,
-  .toasts[data-leaving='true'] .toast {
+  .badgeCard,
+  .toasts[data-leaving='true'] .toast,
+  .toasts[data-leaving='true'] .badgeCard {
     animation: none;
   }
 

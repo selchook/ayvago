@@ -210,6 +210,7 @@ RTDB rules: only the two players of a room can use its signals and relay; anyone
 | `syncLeaderboardProfile` ✅ | Callable | Copies name/avatar into the player's board rows |
 | `castVote` ✅ | Callable | Votes with eligibility, rate limit and feedback; updates the counters (replaces the planned `onVoteWritten` trigger) |
 | `recomputeRankings` ✅ | Scheduled (hourly) | Wilson rating, engagement, `qualityScore`, `trendScore` and the trending-today `todayScore` (finished runs in about the last 24 hours, lightly weighted by votes; slice 5.17), the Most played counts `plays7d` and `playsTotal` (all time: the 10-day window plus `games/{gameId}.playsArchive`, the finished runs of older days added once each; slice 5.27), `rankings/catalog` |
+| `computeAchievementStats` ✅ | Scheduled (daily 04:30 Europe/Istanbul) | Badge rarity and backfill: scans `users/{uid}/progress/summary`, grants achievements a summary already meets (+30 XP each, in a transaction per player), counts the holders of every achievement over players with a run and writes the public `stats/achievements` (slice 5.41, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md)) |
 | `deleteMyData` ✅ | Callable | Account deletion, server part: username, board rows, votes, the player's entries in other players' recent players (slice 5.21), then `users/{uid}` recursively (profile, library, progress, stats, recent players, every subcollection) |
 | `reserveUsername` ✅ | Callable | Unique usernames, profanity filter |
 | `getIceServers` → `GET /api/ice-servers` ✅ | Next.js route (ID token + rate limit) | Short-lived TURN credentials from Cloudflare (§10); a web route instead of a function ([ADR 0010](../adr/0010-online-matches.md)) |
@@ -585,6 +586,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Sitemap dates: `lastmod` on game pages (the day the game joined) and list pages (their newest game) (slice 5.37)
 - [x] Desktop menu as an icon rail that opens over the page on hover or focus and can be pinned open; wider page and game stage (slice 5.38, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-desktop-icon-rail-slice-538))
 - [x] One menu look on tablets and phones: the tablet rail opens over the page, the drawer and both rails share one item style (slice 5.39)
+- [x] Badges: rarity (share of players and a Common / Rare / Epic / Legendary tier from the daily `computeAchievementStats`), 17 more achievements with a daily backfill, a grouped badge page and a new-badge card after a run (slice 5.41, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md))
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator

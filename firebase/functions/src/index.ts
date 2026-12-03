@@ -5,6 +5,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import { onValueCreated, onValueWritten } from 'firebase-functions/v2/database';
 import { onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { computeAchievementStats as achievementStats } from './achievement-stats';
 import { db } from './admin';
 import { grantAdReward as adReward } from './ads';
 import {
@@ -120,6 +121,24 @@ export const cleanupSessions = onSchedule(
       deleted += page.size;
     }
     logger.info('Old score sessions deleted', { deleted });
+  },
+);
+
+/**
+ * Daily badge rarity (slice 5.41, docs/adr/0030-badge-rarity-and-backfill.md): grants badges a
+ * summary already meets, counts the holders of every achievement and writes stats/achievements.
+ * One read per player, so it gets the play report's time and memory.
+ */
+export const computeAchievementStats = onSchedule(
+  {
+    schedule: 'every day 04:30',
+    timeZone: 'Europe/Istanbul',
+    timeoutSeconds: 540,
+    memory: '512MiB',
+  },
+  async () => {
+    const result = await achievementStats();
+    logger.info('Achievement stats computed', result);
   },
 );
 

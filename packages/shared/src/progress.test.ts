@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACHIEVEMENT_GROUPS,
   ACHIEVEMENT_IDS,
   ACHIEVEMENTS,
+  MASTERY_GAMES,
+  achievementContext,
   achievementProgress,
   catalogCategories,
+  findAchievement,
   meetsAchievement,
   newlyUnlocked,
 } from './achievements';
@@ -17,15 +21,25 @@ import {
   mergeProgress,
   readProgress,
   sessionXp,
+  unlockAchievements,
   xpForLevel,
   XP_RULES,
   type ProgressSummary,
   type RunFacts,
 } from './progress';
 import { SEED_GAMES } from './seed-catalog';
+import { GAME_CATEGORIES } from './categories';
 
 const NOW = Date.parse('2026-11-07T12:00:00Z');
-const CONTEXT = { categories: ['arcade', 'casual', 'puzzle'] };
+const CONTEXT = achievementContext([
+  { id: 'orbsurge', categories: ['arcade'] },
+  { id: 'chromashift', categories: ['casual', 'arcade'] },
+  { id: 'sudoku', categories: ['puzzle'] },
+  // Enough other games that category mastery needs MASTERY_GAMES of each category.
+  ...['arcade', 'casual', 'puzzle'].flatMap((category) =>
+    Array.from({ length: 5 }, (_, i) => ({ id: `${category}-${i}`, categories: [category] })),
+  ),
+]);
 
 const run = (overrides: Partial<RunFacts> = {}): RunFacts => ({
   gameId: 'orbsurge',
@@ -279,10 +293,117 @@ describe('applyRun', () => {
   });
 });
 
+describe('unlockAchievements', () => {
+  it("grants players who already meet a new badge's condition on their next run", () => {
+    // A summary from before slice 5.41: 1,200 runs and level 12, none of the new badges.
+    const before = summary({
+      xp: xpForLevel(12) + 40,
+      level: 12,
+      runs: 1200,
+      games: ['orbsurge'],
+      categories: ['arcade'],
+      achievements: { 'first-run': 1, 'runs-25': 1, 'runs-100': 1, 'runs-500': 1 },
+    });
+    const award = applyRun(before, run(), CONTEXT);
+    expect(award.unlocked).toEqual(['runs-1000', 'level-10']);
+    expect(award.xpGained).toBe(10 + 2 * XP_RULES.achievement);
+  });
+
+  it('checks again when the unlock XP reaches a level badge', () => {
+    // 20 XP short of level 10: one badge's 30 XP reaches it, and level-10 follows.
+    const close = summary({
+      xp: xpForLevel(10) - 20,
+      level: 9,
+      runs: 1000,
+      achievements: { 'first-run': 1, 'runs-25': 1, 'runs-100': 1, 'runs-500': 1 },
+    });
+    const award = unlockAchievements(close, CONTEXT, NOW);
+    expect(award.unlocked).toEqual(['runs-1000', 'level-10']);
+    expect(award.xpGained).toBe(60);
+    expect(award.summary).toMatchObject({ xp: xpForLevel(10) + 40, level: 10 });
+    expect(award.summary.achievements).toMatchObject({ 'runs-1000': NOW, 'level-10': NOW });
+    // Nothing is left to grant, so a second pass changes nothing.
+    expect(unlockAchievements(award.summary, CONTEXT, NOW + 1)).toEqual({
+      summary: award.summary,
+      xpGained: 0,
+      unlocked: [],
+    });
+  });
+
+  it('unlocks the level badge in the run that reaches the level', () => {
+    const close = summary({
+      xp: xpForLevel(10) - 5,
+      level: 9,
+      runs: 30,
+      games: ['orbsurge'],
+      achievements: { 'first-run': 1, 'runs-25': 1 },
+    });
+    const award = applyRun(close, run(), CONTEXT);
+    expect(award.unlocked).toEqual(['level-10']);
+    expect(award.levelUp).toBe(true);
+  });
+
+  it('caps the XP every achievement together can ever add', () => {
+    // Achievement XP sits outside the daily caps; the whole catalog is worth 870 XP, about a
+    // day and a half of capped session XP.
+    expect(ACHIEVEMENTS.length * XP_RULES.achievement).toBeLessThanOrEqual(2 * XP_RULES.dailyCap);
+  });
+});
+
 describe('achievements', () => {
-  it('has the 12 launch achievements, each with an icon and a group', () => {
+  it('has the 12 launch achievements and the 17 of slice 5.41, each with an icon and a group', () => {
     expect(ACHIEVEMENTS.map((a) => a.id)).toEqual([...ACHIEVEMENT_IDS]);
-    expect(ACHIEVEMENTS).toHaveLength(12);
+    expect(ACHIEVEMENTS).toHaveLength(29);
+    expect(new Set(ACHIEVEMENT_IDS).size).toBe(29);
+    for (const achievement of ACHIEVEMENTS) {
+      expect(ACHIEVEMENT_GROUPS).toContain(achievement.group);
+      expect(achievement.icon).toBeTruthy();
+    }
+  });
+
+  it('has a mastery badge for every category', () => {
+    expect(ACHIEVEMENTS.filter((a) => a.group === 'mastery').map((a) => a.id)).toEqual(
+      GAME_CATEGORIES.map((category) => `master-${category}`),
+    );
+  });
+
+  it('counts category mastery over the live games of the category', () => {
+    const context = achievementContext([
+      ...Array.from({ length: 7 }, (_, i) => ({ id: `p${i}`, categories: ['puzzle'] })),
+      { id: 'c0', categories: ['card', 'casual'] },
+      { id: 'c1', categories: ['card'] },
+    ]);
+    const puzzle = findAchievement('master-puzzle')!;
+    const card = findAchievement('master-card')!;
+    const word = findAchievement('master-word')!;
+    expect(puzzle.target(context)).toBe(MASTERY_GAMES);
+    // A category with fewer games asks for all of them; an empty one can never unlock.
+    expect(card.target(context)).toBe(2);
+    expect(word.target(context)).toBe(1);
+    const played = summary({ games: ['p0', 'p1', 'p2', 'p3', 'c0', 'retired'] });
+    expect(puzzle.value(played, context)).toBe(4);
+    expect(card.value(played, context)).toBe(1);
+    expect(word.value(played, context)).toBe(0);
+    const more = summary({ games: [...played.games, 'p4', 'c1'], runs: 8 });
+    expect(newlyUnlocked(more, context)).toEqual(
+      expect.arrayContaining(['master-puzzle', 'master-card']),
+    );
+    expect(newlyUnlocked(more, context)).not.toContain('master-word');
+  });
+
+  it('measures levels, long play and bests from the summary', () => {
+    const veteran = summary({ xp: xpForLevel(26), level: 26, playSeconds: 6 * 3600, bests: 30 });
+    const ids = newlyUnlocked(veteran, CONTEXT);
+    expect(ids).toEqual(
+      expect.arrayContaining(['level-10', 'level-25', 'hours-5', 'best-10', 'best-25', 'marathon']),
+    );
+    for (const id of ['level-50', 'hours-24', 'best-50', 'runs-1000'] as const) {
+      expect(ids).not.toContain(id);
+    }
+    expect(achievementProgress(findAchievement('hours-24')!, veteran, CONTEXT)).toMatchObject({
+      value: 6,
+      target: 24,
+    });
   });
 
   it('measures progress against the targets', () => {
@@ -307,7 +428,7 @@ describe('achievements', () => {
 
   it('unlocks nothing from an empty summary, and all-rounder never from an empty catalog', () => {
     expect(newlyUnlocked(EMPTY_PROGRESS, CONTEXT)).toEqual([]);
-    expect(newlyUnlocked(summary({ categories: [] }), { categories: [] })).toEqual([]);
+    expect(newlyUnlocked(summary({ categories: [] }), achievementContext([]))).toEqual([]);
   });
 
   it('takes the all-rounder categories from the catalog', () => {

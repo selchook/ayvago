@@ -602,3 +602,24 @@ public; when it can't read the studio, the run fails with an error that points h
 
 ## 5.39 One menu look on tablets and phones
 **Nothing to set up.** No secrets, env vars, functions or rules; merging deploys the web app.
+
+## 5.41 Badges: rarity, more badges, a better badge page
+**No new secrets, env vars or Firestore indexes.** The daily job scans the progress summaries
+without a filter, which needs no index.
+
+- 🤖 Merging deploys everything automatically:
+  - the web app (grouped badges with rarity on the profile, the new-badge card after a run);
+  - the Cloud Functions: the new scheduled `computeAchievementStats` (every day 04:30
+    Europe/Istanbul) and the updated `finishSession` (17 new achievements);
+  - the Firestore rules (`stats/achievements`, public read, no client writes).
+- ⏳ After the first functions deploy, run the job once instead of waiting for 04:30, so the
+  rarity shows and the players who already qualify get the new badges: Google Cloud console →
+  **Cloud Scheduler** (region europe-west1) → `firebase-schedule-computeAchievementStats-europe-west1`
+  → **Force run**. Its log ("Achievement stats computed") lists the players counted and the badges
+  granted. The scheduler job is created by the deploy; the Cloud Scheduler API is already on for
+  the other scheduled functions.
+- Until the first run the profile and the run rewards show the badges without rarity.
+- Optional check: Firestore → `stats/achievements` has `players`, `counts` and `updatedAt`; on
+  ayvago.com **Profile and settings** → **Badges** shows the groups, the rarity chips and the
+  shares.
+
