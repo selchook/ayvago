@@ -78,6 +78,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.47 | Category pages polish: a hero with the category icon, a game-count chip and a two-line intro with "Read more", the home page's category chips as a switcher with the current one marked, Popular / New / A–Z sorting and a "Multiplayer only" filter kept in the address, rank medals on the top three, a "More categories" strip under the grid, and friendly empty states (owner request) | ✅ code |
 | 5.48 | Game page polish: the categories and players, likes and plays under the toolbar as chips, the online card and the leaderboard with the home page's section header, the written guide as cards (numbered steps, key caps on the keyboard row, icon lists, the FAQ as disclosures), tags that link to their category, "You may also like" as a shelf with "See all", and a phone order of player, online, leaderboard, guide, related games (owner request) | ✅ code |
 | 5.49 | Favorites page polish: the hero's heart with a game-count chip, Recently added / A–Z / Most played sorting and a filter by the favorites' own categories kept in the address, a remove button (a filled heart) on every card with an "Undo" bar, the player's best score on the cards, "Continue playing" under the list, an empty state with three steps and popular suggestions, and the sync note as an info card with a sign-in link (owner request) | ✅ code |
+| 5.53 | Mouse drag on the horizontal rows: shelves, the home spotlight and the category chip rows can be grabbed with the mouse and dragged sideways, gliding on to a snap point after release; a drag never opens the tile it ends on (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3558,3 +3559,37 @@ page in Turkish, with no horizontal scroll.
 
 **Still open.** Undoing several removals; the player's own play counts as an order; a "Clear all"
 action.
+
+## 5.53 Mouse drag on the horizontal rows ✅ code
+The owner asked that players can click and drag the platform's carousels sideways with the mouse.
+Touch screens and trackpads already scrolled these rows natively; a mouse could only use the arrow
+buttons or shift+wheel. UI only: no data, rules or functions change.
+
+- **One hook** (`lib/drag-scroll.ts`, `useDragScroll`): only a mouse's main button starts a drag
+  (touch and pen keep their native scrolling), and a press becomes a drag only after 6 px, so a
+  plain click on a tile still opens it. While dragging the row follows the pointer with snapping
+  off (`data-dragging`), the pointer is captured, and the tiles under it do not flash their hover
+  state. On release the row glides on with the release speed (the last ~100 ms of movement,
+  capped so a flick does not fling the row to its end) and settles on the nearest snap point when
+  the row snaps; snapping is back on once the glide ends (`scrollend`, with a timeout for browsers
+  without it). The click that ends a drag is swallowed, so dropping on a tile does not open it, and
+  native drag-and-drop of links and images is off inside the rows. Reduced motion settles without
+  the smooth glide.
+- **Where:** `ShelfScroller` (every home shelf, Continue playing, and "You may also like" on one
+  column of the game page), the home spotlight (`paged`: at most one slide per drag, a drag past a
+  sixth of the width moves to the neighbour; a drag holds the auto-advance like a touch), and the
+  category chip rows (`DragScrollList`, a small client `<ul>` for the server-rendered home and
+  list-page chips; the favorites filter chips too).
+- **Look:** a grab cursor over the rows with a fine pointer, grabbing while dragging, no text
+  selection during a drag (`app/globals.css`, `[data-drag-scroll]`).
+
+**Deviations.** None from the request. Vertical mouse wheels still scroll the page, not the rows.
+
+**Tests.** `lib/drag-scroll.test.ts` (10: the nearest snap point and the ends, a row without snap
+points, paged rows staying put after a short drag and moving one slide at most after a long one,
+clamping). Playwright on the dev server at 1440 px: dragging a shelf moves it and it ends on a tile's
+snap point, a plain click still opens the game, a drag's release does not navigate, the spotlight
+moves one slide per drag and stays after a short drag, the chip row drags at 800 px, and the cursor
+is `grabbing` mid-drag. `pnpm typecheck`, the web tests and the web build pass.
+
+**Open.** Nothing.
