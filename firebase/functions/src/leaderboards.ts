@@ -8,7 +8,9 @@ import {
   type BoardKey,
   type BoardRow,
 } from '../../../packages/shared/src/leaderboard';
+import { readCharacterId } from '../../../packages/shared/src/characters';
 import type { ScoreOrder } from '../../../packages/shared/src/library';
+import { levelForXp } from '../../../packages/shared/src/progress';
 import { db } from './admin';
 import { leaderboardGames, type LeaderboardGame } from './games';
 
@@ -29,14 +31,23 @@ const archiveRef = (gameId: string, season: string) =>
 
 type Entry = { score: number; achievedAt: Timestamp; periodKey: string };
 
-/** The public part of a profile shown on boards. */
-export type PlayerCard = Pick<BoardRow, 'username' | 'avatarId' | 'isGuest'>;
+/**
+ * The public part of a profile shown on boards. Since slice 5.40 it carries the level (from the
+ * profile's server-written `xp`) and the chosen character: board rows are the only place where
+ * they are public, `users/{uid}` stays owner-only (docs/adr/0013-player-characters.md, amendment).
+ */
+export type PlayerCard = Pick<BoardRow, 'username' | 'avatarId' | 'isGuest'> & {
+  level: number;
+  characterId: BoardRow['characterId'];
+};
 
 export function playerCard(data: FirebaseFirestore.DocumentData | undefined): PlayerCard {
   return {
     username: typeof data?.username === 'string' ? data.username : '?',
     avatarId: typeof data?.avatarId === 'string' ? data.avatarId : null,
     isGuest: data?.isGuest === true,
+    level: levelForXp(typeof data?.xp === 'number' ? data.xp : 0),
+    characterId: readCharacterId(data?.characterId),
   };
 }
 
@@ -266,6 +277,17 @@ export async function syncPlayerRows(uid: string, card: PlayerCard | null): Prom
     });
   }
   return boards.length;
+}
+
+/**
+ * Copies the player's current card (name, avatar, level, character) into every board row they
+ * hold, on every game. Called after a level-up (finishSession), a guest merge and a profile change
+ * (syncLeaderboardProfile): a level rises at most 98 times per player, so refreshing every board
+ * then stays rare and bounded, while rows on other games would otherwise keep the old level.
+ */
+export async function refreshPlayerRows(uid: string): Promise<number> {
+  const card = playerCard((await db().doc(`users/${uid}`).get()).data());
+  return syncPlayerRows(uid, card);
 }
 
 /**

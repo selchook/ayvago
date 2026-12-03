@@ -53,9 +53,6 @@ export function LastSeason(props: {
             rank={index + 1}
             own={false}
             score={formatScore(row.score, scoreFormat, locale)}
-            guestLabel={t('guest')}
-            continuedLabel={t('continued')}
-            youLabel={t('you')}
           />
         ))}
       </ol>

@@ -146,7 +146,22 @@
     "pageIntro": "{title} oyunundaki doğrulanmış en iyi skorlar. Haftalık sezonlar her pazartesi 12:00'de (TSİ) sıfırlanır.",
     "backToGame": "{title} oyna",
     "lastSeason": "Geçen haftanın en iyileri",
-    "comingSoon": "Bu liderlik tablosu oyun Ayvago'da yayına girince açılır."
+    "comingSoon": "Bu liderlik tablosu oyun Ayvago'da yayına girince açılır.",
+    "level": "Sv {level}",
+    "levelLabel": "Seviye {level}",
+    "podium": "İlk üç",
+    "standing": {
+      "title": "Senin sıran",
+      "rank": "Sıran",
+      "best": "En iyi skorun: {score}",
+      "first": "Birinci sıra senin!",
+      "gapPoints": "#{rank} için {count, plural, other {# puan}} daha",
+      "gapMore": "#{rank} için {gap} daha fazla",
+      "gapFaster": "#{rank} için {gap} daha hızlı",
+      "gapLower": "#{rank} için {gap} daha düşük",
+      "nudgeWeek": "Bu hafta henüz skorun yok. Bir oyun oyna, tabloya gir!",
+      "nudge": "Burada henüz skorun yok. Bir oyun oyna, tabloya gir!"
+    }
   },
   "vote": {
     "like": "Bu oyunu beğendim",

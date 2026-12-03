@@ -1,7 +1,9 @@
 # ADR 0013 — Player characters
 
 - Status: Accepted (2026-10-29); amended 2026-11-04 (five characters, slice 5.1b, see the
-  [amendment](#amendment-2026-11-04-five-characters-slice-51b))
+  [amendment](#amendment-2026-11-04-five-characters-slice-51b)) and 2026-12-03 (level and
+  character on board rows, slice 5.40, see the
+  [amendment](#amendment-2026-12-03-level-and-character-on-board-rows-slice-540))
 - Related: [ADR 0002](0002-iframe-game-sdk.md) (iframe game SDK),
   [ADR 0010](0010-online-matches.md) (online matches), [ADR 0011](0011-studio-and-platform.md)
   (studio and platform), [Accounts spec](../specs/accounts.md),
@@ -78,3 +80,34 @@ owner decided to remove the aliens, and the studio has already dropped them.
 
 **Consequences.** Players who had picked an alien play as the default until they pick again; the
 profile shows `adventurer` selected and the "no character chosen" line. Nothing else changes.
+
+## Amendment (2026-12-03): level and character on board rows (slice 5.40)
+**Context.** The owner asked for every leaderboard row to show the player's level (ADR 0016) and
+their chosen character next to the name. Both live on `users/{uid}`, which only its owner (and
+admins) may read; boards are public. Rows already carry a copy of the name, avatar and guest flag,
+made by the functions (`PlayerCard`).
+
+**Decision.**
+- **Public only through board rows.** The functions copy `level` and `characterId` into each row
+  of `leaderboards/{gameId}/boards/{board}.top` (and from there into season archives), next to the
+  name and avatar. `users/{uid}` stays owner-only; no rule changes. The level comes from the
+  profile's server-written `xp` (`levelForXp`), the character through `readCharacterId`, so a
+  retired or malformed id is copied as `null`. Players cannot write either onto a row.
+- **When rows are written.**
+  - With every improved score (`applyScore`), the guest merge (`moveScores`) and
+    `syncLeaderboardProfile`, which the web app now also calls after a character change.
+  - **On a level-up**, `finishSession` (ranked or practice) refreshes every row the player holds on
+    every game (`refreshPlayerRows`), and so does a guest merge, whose merged XP may raise the level.
+    Without it, rows on the player's other games would show the old level until their next best
+    there, and the row just written would show the level from before the run. A level rises at
+    most 98 times per player and costs one batched read of the player's entries plus one
+    transaction per board they are on, so the cost stays rare and bounded. XP gains without a
+    level-up rewrite nothing. A failed refresh is logged; the run's result stands.
+- **No backfill.** Rows written before the slice have neither field. Readers treat a missing or
+  bad value as "none" (`rowLevel`, `rowCharacter` in `packages/shared/src/leaderboard.ts`): no level
+  tag, and the avatar instead of a portrait. Each row fills in at the player's next improved score,
+  level-up or profile change, and the weekly boards start empty every Monday.
+
+**Consequences.** Anyone can see a ranked player's level and character on the boards they are on,
+as they already see the name and avatar; a player with no ranked score shows neither anywhere.
+Level-ups cost a few more writes per player, bounded by the level cap.
