@@ -35,6 +35,7 @@ const tile = (slug: string, title: string, addedAt: string, multiplayer = false)
   id: slug.replace(/-/g, ''),
   title,
   category: 'puzzle',
+  categories: ['puzzle'],
   categoryLabels: ['Puzzle'],
   comingSoon: false,
   isNew: false,
@@ -245,7 +246,7 @@ describe('EmptyState', () => {
     );
     expect(html).toMatch(/<span class="[^"]*emptyIcon[^"]*" aria-hidden="true"><svg/);
     expect(html).toContain('Henüz favorin yok');
-    expect(html).toContain('Bir oyunu burada tutmak için kalbe dokun.');
+    expect(html).toContain('Bir oyunun altındaki kalbe dokun, oyun seni burada beklesin.');
     expect(html).toMatch(/<a href="\/" class="[^"]*">Oyunlara göz at<\/a>/);
   });
 

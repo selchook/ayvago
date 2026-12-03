@@ -77,6 +77,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.46 | Home page polish: quick category chips at the top, one section header with an icon and a "See all" pill on every shelf, edge fades and framed arrows on the rows, rank numbers on "Popular this week", and a cleaner spotlight (badge with an icon in the text panel, a bigger title, a Play button on every size, prev / stop / next beside the progress bar, larger thumbnails) (owner request) | ✅ code |
 | 5.47 | Category pages polish: a hero with the category icon, a game-count chip and a two-line intro with "Read more", the home page's category chips as a switcher with the current one marked, Popular / New / A–Z sorting and a "Multiplayer only" filter kept in the address, rank medals on the top three, a "More categories" strip under the grid, and friendly empty states (owner request) | ✅ code |
 | 5.48 | Game page polish: the categories and players, likes and plays under the toolbar as chips, the online card and the leaderboard with the home page's section header, the written guide as cards (numbered steps, key caps on the keyboard row, icon lists, the FAQ as disclosures), tags that link to their category, "You may also like" as a shelf with "See all", and a phone order of player, online, leaderboard, guide, related games (owner request) | ✅ code |
+| 5.49 | Favorites page polish: the hero's heart with a game-count chip, Recently added / A–Z / Most played sorting and a filter by the favorites' own categories kept in the address, a remove button (a filled heart) on every card with an "Undo" bar, the player's best score on the cards, "Continue playing" under the list, an empty state with three steps and popular suggestions, and the sync note as an info card with a sign-in link (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3470,3 +3471,90 @@ phone, and Backgammon in Turkish.
 
 **Still open.** A visible title for games with art if the owner wants one; a developer line and
 an "Added on" date in the header; screenshots or a preview video in the guide.
+
+## 5.49 Favorites page polish ✅ code
+The owner asked to polish the favorites page (`/favorites`) in the visual language of slices
+5.44–5.48, reusing their parts: the 5.47 list hero, sort control and empty state, the 5.46 chips,
+section headers and shelves, and the 5.44 tiles. UI only: no rules, functions, Firestore schema or
+data changes; the page is still statically generated, stays `noindex`, and makes no new Firestore
+reads (the play counts come from the hourly `rankings/catalog` document the other pages read).
+`LibraryList` is only used by this page (`/recent` redirects to the Most played page's "Yours" tab
+since slice 5.27), so no other page changed; the shared parts it touched are listed below.
+
+- **Hero** (`ListHero`): a filled heart in the icon tile and, once the browser's library is read,
+  the count chip ("8 games"; left out while empty, where the empty state speaks). The list is only
+  known in the browser, so the server renders the hero and a quiet placeholder of the list's
+  height (`aria-busy`), and neither the empty state nor the shelves flash in before the favorites
+  are read (`useLibraryReady()` in `lib/library.ts`).
+- **Sort and filter** (`favorite-parts.tsx` over the pure `lib/catalog/favorites-view.ts`): the
+  list pages' segmented control with Recently added (the library's own order, latest first) /
+  A–Z (`Intl.Collator` in the page's language) / Most played (plays of all time from the rankings,
+  offered only once a favorite has plays; ties keep the library's order). Under it the home page's
+  category chips as toggle buttons (`aria-pressed`), "All" first and then only the categories of
+  the player's favorites (primary and secondary, in the catalog's order), shown when they span two
+  or more; the chosen pill is scrolled into view on phones (`RevealCurrentChip` now takes a
+  selector) and a status line announces the count. The state is kept in the address (`?sort=az`,
+  `?cat=puzzle`; the defaults are left out) with `history.replaceState`, read after hydration. A
+  category the player no longer has a favorite in falls back to All. `TileData` gained
+  `categories` (every category of the game) for the filter.
+- **Remove and undo**: each card has a filled-heart button over its top end corner, beside the
+  tile's link (never inside it), named "Remove Block Drop from favorites". It shows on hover and
+  keyboard focus with a mouse and is always there on touch screens; it rides along with the tile's
+  hover lift. Removing (`removeFavorite`, through the library store, so a signed-in account's copy
+  is written as before) shows a bar at the bottom of the screen, "Block Drop removed from
+  favorites" with Undo and a close button, for 6 s; the timer waits while the pointer or the focus
+  is on the bar, Escape closes it, and a status line that stays in the page announces each removal.
+  Undo (`restoreFavorite`) puts the game back at its old place in the order. A removal by keyboard
+  moves the focus to Undo; after an undo it returns to the restored card's button, and when the
+  bar closes while focused it goes to the card that took the removed one's place.
+- **Best score**: cards of games with a personal best in the library show it over the bottom end
+  corner of the art (a trophy and the score in the game's format, `formatScore`; the card's logo
+  is bottom left), with a visually hidden "Your best:". `GameTile` gained an optional `overlay`.
+- **Continue playing**: the home page's `ContinueShelf` follows the list (and the empty state)
+  when the player has recently played games.
+- **Empty state** (`EmptyState`, which gained optional `children`): a filled heart, "No favorites
+  yet", "Tap the heart under any game and it waits for you here.", three step pills (open a game,
+  tap the heart, find it here) and "Browse games"; then "Continue playing" and the home page's
+  "Popular this week" shelf (12 games, rank chips), or "New on Ayvago" while the ranking job has
+  counted no plays, so the page is never a dead end.
+- **Sync note** (`favorites-sync-note.tsx`): an info card at the end of the page that says where
+  the favorites live: this browser only (signed out), the guest account on this device, or synced
+  with the account. Signed-out players get a "Sign in to keep them everywhere" link to the profile
+  page, guests to its Account section; local builds without Firebase get no link. While the
+  account loads the card keeps its place, empty.
+- **Themes and phones:** semantic tokens only, apart from the best score chip, which sits on card
+  art with the tile badges' fixed colours. Arcade keeps square corners, 3 px ink edges, hard
+  shadows and the pixel font on the controls; Cartoon its ink outline and offset shadow. Phones
+  keep the 16 px gutters, the two-column grid and the sort across the width (long sort names take
+  two short lines, so the Arcade pixel font fits), and the category pills scroll in their own row.
+  Reduced motion turns off the new transitions and the bar's slide-in.
+
+**Deviations.** The "Most played" order is the platform's plays of all time, not the player's own
+(those need per-player stats reads the page does not make). One removal at a time can be undone:
+a second removal replaces the bar, and the first stays removed. The component tests render to
+static markup like the rest of the web tests (the web app has no DOM test environment);
+interactions (keyboard remove, Undo, Escape, the timer, the address after a reload) were checked
+in Playwright.
+
+**Tests.** `lib/catalog/favorites-view.test.ts` (which sorts are offered, the favorites'
+categories and when the filter shows, reading and writing `?sort=` / `?cat=` with fallbacks and a
+round trip, the applied category's fallback, each order with ties, Turkish A–Z, the filter);
+`lib/library.test.ts` (`insertFavorite` clamping and no duplicates; `removeFavorite` /
+`restoreFavorite` over a stand-in storage: the change event, the old place restored, bests left
+alone, -1 for a non-favorite, and both changes written to an attached account);
+`components/catalog/favorites.test.tsx` (the remove button beside the link with its label and
+filled heart, the best score inside the tile, the toolbar's labelled groups, pressed states and
+status line, no toolbar with nothing to choose, the undo bar and its status line, the empty
+state's steps in order, the sync note for each kind with and without its link, `syncKind`, the
+server render with no count, no empty state and no shelves, in English and Turkish);
+`list-sections.test.tsx` updated for the new empty text. Web tests (440), `pnpm format:check`,
+`pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Playwright: remove with Enter moves
+the focus to Undo, Undo restores the order and focuses the card's button, the bar closes after
+6 s and with Escape, `?sort=az` survives a reload; screenshots before and after with the studio's
+card art and a temporary rankings fixture (removed before the commit), with eight favorites,
+recently played games and three bests seeded in `localStorage`, filled, empty and with the undo
+bar, in Minimal light and dark, Cartoon and Arcade, at 1440 px and on a 390 px phone, the empty
+page in Turkish, with no horizontal scroll.
+
+**Still open.** Undoing several removals; the player's own play counts as an order; a "Clear all"
+action.

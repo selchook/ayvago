@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { BEST_EPOCH, resetBestsForEpoch, type BestStore } from './library';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  BEST_EPOCH,
+  attachLibraryWriter,
+  insertFavorite,
+  readLibrary,
+  removeFavorite,
+  resetBestsForEpoch,
+  restoreFavorite,
+  type BestStore,
+} from './library';
 
 // A Storage stand-in over a Map, in insertion order like the browser's.
 function fakeStore(
@@ -56,5 +65,68 @@ describe('resetBestsForEpoch', () => {
     const store = fakeStore({});
     expect(resetBestsForEpoch(store)).toBe(true);
     expect(store.dump()).toEqual({ 'ayvago:best': '{}', 'ayvago:best-epoch': BEST_EPOCH });
+  });
+});
+
+describe('insertFavorite', () => {
+  it('puts a game back at its index, clamped to the list', () => {
+    expect(insertFavorite(['a', 'c'], 'b', 1)).toEqual(['a', 'b', 'c']);
+    expect(insertFavorite(['a', 'c'], 'b', 0)).toEqual(['b', 'a', 'c']);
+    expect(insertFavorite(['a', 'c'], 'b', 9)).toEqual(['a', 'c', 'b']);
+    expect(insertFavorite(['a', 'c'], 'b', -3)).toEqual(['b', 'a', 'c']);
+    expect(insertFavorite([], 'b', Number.NaN)).toEqual(['b']);
+  });
+
+  it('never adds a game twice', () => {
+    expect(insertFavorite(['a', 'b'], 'b', 0)).toEqual(['a', 'b']);
+  });
+});
+
+// Remove and undo on the favorites page (slice 5.49), over a stand-in for the browser's storage.
+describe('removeFavorite and restoreFavorite', () => {
+  function stubBrowser(favoritesList: string[]) {
+    const store = fakeStore({
+      'ayvago:favorites': JSON.stringify(favoritesList),
+      'ayvago:best-epoch': BEST_EPOCH,
+      'ayvago:best': best,
+    });
+    const events: string[] = [];
+    vi.stubGlobal('window', {
+      localStorage: store,
+      dispatchEvent: (event: Event) => events.push(event.type),
+    });
+    return events;
+  }
+
+  afterEach(() => {
+    attachLibraryWriter(null);
+    vi.unstubAllGlobals();
+  });
+
+  it('removes a favorite, tells the page, and puts it back in its place', () => {
+    const events = stubBrowser(['okey', 'tetrix', 'snake']);
+    expect(removeFavorite('tetrix')).toBe(1);
+    expect(readLibrary().favorites).toEqual(['okey', 'snake']);
+    expect(events).toContain('ayvago:library-change');
+    restoreFavorite('tetrix', 1);
+    expect(readLibrary().favorites).toEqual(['okey', 'tetrix', 'snake']);
+    // Best scores are left alone.
+    expect(readLibrary().best).toEqual({ tetrix: { score: 9000, order: 'desc' } });
+  });
+
+  it('returns -1 for a game that is not a favorite and changes nothing', () => {
+    const events = stubBrowser(['okey']);
+    expect(removeFavorite('tetrix')).toBe(-1);
+    expect(readLibrary().favorites).toEqual(['okey']);
+    expect(events).toEqual([]);
+  });
+
+  it("writes both changes to the signed-in account's library", () => {
+    stubBrowser(['okey', 'tetrix']);
+    const written: string[][] = [];
+    attachLibraryWriter((state) => written.push(state.favorites));
+    removeFavorite('okey');
+    restoreFavorite('okey', 0);
+    expect(written).toEqual([['tetrix'], ['okey', 'tetrix']]);
   });
 });

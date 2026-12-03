@@ -29,7 +29,8 @@ export async function toTiles(games: CatalogGame[], locale: Locale): Promise<Til
   const [tc, rankings] = await Promise.all([getTranslations('categories'), getRankings()]);
   const now = Date.now();
   return games.map((game) => {
-    const categoryLabels = gameCategories(game.manifest).map((category) => tc(category));
+    const categories = gameCategories(game.manifest);
+    const categoryLabels = categories.map((category) => tc(category));
     // The card's baked-in logo is localized: the player's language, else English.
     const { card, card2x } = gameCardArt(game, locale);
     return {
@@ -37,6 +38,7 @@ export async function toTiles(games: CatalogGame[], locale: Locale): Promise<Til
       id: game.manifest.id,
       title: gameTitle(game, locale),
       category: game.manifest.category,
+      categories,
       // Up to three categories, primary first, like the tags on the Ayvago Arcade games portal.
       categoryLabels: categoryLabels.slice(0, 3),
       comingSoon: game.status === 'coming_soon',

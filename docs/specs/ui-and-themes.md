@@ -1,6 +1,6 @@
 # Spec — UI Components and Theme System
 
-- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38; one menu look on tablets and phones: slice 5.39; menu button in the top bar: slice 5.42; home page polish: slice 5.46; category pages polish: slice 5.47; game page polish: slice 5.48)
+- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38; one menu look on tablets and phones: slice 5.39; menu button in the top bar: slice 5.42; home page polish: slice 5.46; category pages polish: slice 5.47; game page polish: slice 5.48; favorites page polish: slice 5.49)
 - Related: [Roadmap §3–4](../plan/roadmap.md), [ADR 0005](../adr/0005-internationalization.md), [Accounts](accounts.md), [Leaderboards](leaderboards.md), [Voting](voting.md)
 
 ## 1. Goals
@@ -97,6 +97,16 @@ in `?sort=` and `?mp=1`, so the server HTML never changes. On Popular the top th
 medals once the ranking job has scored the list. "More categories" cards follow the grid.
 Favorites (and the Most played tabs) show a friendly empty state with a call to action. Top rated,
 tag filters and pagination are not built: the lists render whole.
+*Implementation status (slice 5.49, [plan](../plan/phase-5.md#549-favorites-page-polish--code)):*
+the favorites page (`noindex`) shares the hero, sort control, chips, tiles and empty state. Its
+hero shows the count once the browser's library is read; it sorts Recently added (the library's
+order) / A–Z / Most played (plays of all time, once counted) and filters by the categories of the
+player's favorites, kept in `?sort=` and `?cat=`. Every card has a filled-heart remove button
+(hover and focus with a mouse, always on touch) and the player's best score over its art;
+removing shows an "Undo" bar for 6 s that puts the game back in its place. "Continue playing"
+follows the list; the empty state shows three steps, "Browse games" and the "Popular this week"
+shelf (or "New on Ayvago" before plays are counted). An info card says whether the favorites live
+in this browser, a guest account or the player's account, with a sign-in link where it helps.
 
 ### 3.2b Most played
 *Implemented (slice 5.27, [plan](../plan/phase-5.md#527-most-played-a-bigger-spotlight-and-thinkers-quotes--code)),
