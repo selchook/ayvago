@@ -44,6 +44,13 @@
   font-size: 0.85rem;
 }
 
+/* A guest's way to keep their place: the profile's "Save your progress" card (slice 5.54). */
+.noteLink {
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .rows {
   list-style: none;
   margin: 0;

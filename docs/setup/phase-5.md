@@ -670,3 +670,7 @@ without a filter, which needs no index.
 
 ## 5.53 Mouse drag on the horizontal rows
 **Nothing to set up.** Merging deploys the web app.
+
+## 5.54 Sign-in and sign-up polish
+**Nothing to set up.** Merging deploys the web app. The sign-in providers, the Facebook switch
+(`NEXT_PUBLIC_FACEBOOK_SIGN_IN`, setup §5.33) and Firebase are unchanged.
