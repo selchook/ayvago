@@ -72,6 +72,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.41 | Badges: rarity, more badges, a better badge page: each badge's share of players and a Common / Rare / Epic / Legendary tier from a daily `computeAchievementStats` job (public `stats/achievements`), 17 new achievements (29 in all: runs 1,000, category mastery, records, levels, play time) with a daily backfill, the profile's badges grouped with the newest first, and a new-badge card after a run (owner request, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md)) | ✅ code · ⏳ merge deploys the function and rules |
 | 5.42 | Menu button in the top bar: on tablets and desktops the side menu's toggle sits left of the logo; larger menu items and icons (owner request) | ✅ code |
 | 5.43 | Game toolbar polish and one weekly list: framed buttons with hover, press and focus states, green like / red dislike and favourite, a filled fullscreen button, a divider before the view buttons and the game's name at the left; the home page's "Popular this week" shows the Most played page's "This week" list (owner request) | ✅ code |
+| 5.44 | Game tile polish (Minimal and Cartoon): larger corners, a lift with a deeper shadow and an accent edge on hover, the title in the accent colour, a ringed play button, and the tags in one row right under the title with the primary category highlighted (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3190,4 +3191,24 @@ keeps games with no trend score, stops at the limit and is empty without ranking
 `pnpm format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Screenshots of
 the toolbar in Minimal light and dark, Cartoon, Arcade and on a 390 px phone (the vote pill needs
 Firebase, so it was checked in code only).
+
+## 5.44 Game tile polish ✅ code
+The owner asked to polish the game cards. Minimal and Cartoon change; Arcade keeps the games
+portal's card as it is (`components/catalog/catalog.module.css` only).
+
+- **Shape and motion:** `--radius-lg` corners; on hover or keyboard focus the tile lifts 4 px with
+  `--shadow-lg` and an accent-tinted edge, the title turns to the accent colour, and a press sinks it
+  slightly. Keyboard focus also draws a soft accent ring. The image zoom and scrim stay; the play
+  button is 56 px with a soft accent ring.
+- **Tags in one row, right under the title.** The footer was two tag rows pinned to the bottom of
+  the card, which left an empty band under every short title. It is now one 20 px row just under
+  the title; tags that do not fit fade out at the end (the multiplayer tag still comes first).
+  The primary category keeps the accent tint, the others are neutral grey pills. Every card keeps
+  the same height (narrow cards still give titles two lines).
+- **Arcade:** unchanged (two tag rows, the portal's square tags).
+
+Checks: screenshots of a category grid with real card art (a local static server of the studio's
+`public/`, `AYVAGO_DEV_ARCADE_ORIGIN`) in Minimal light and dark, Cartoon and Arcade at 1440 px and
+on a 390 px phone, with a hovered tile. Web tests (341), `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass.
 

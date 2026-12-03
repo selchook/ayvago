@@ -120,7 +120,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: var(--border-width) solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -132,11 +132,21 @@
     border-color var(--motion-fast) var(--easing);
 }
 
+/* Lifts a little with a deeper shadow and an accent edge (slice 5.44). */
 .tile:hover,
 .tile:focus-visible {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--border));
+  box-shadow: var(--shadow-lg);
+}
+
+.tile:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.tile:active {
+  transform: translateY(-1px) scale(0.99);
 }
 
 /* In-game screenshot: only the pixel themes show it (hidden images are never loaded). */
@@ -232,6 +242,11 @@
   align-content: flex-start;
 }
 
+[data-theme='arcade'] .tileCategory > .tags {
+  flex-wrap: wrap;
+  mask-image: none;
+}
+
 [data-theme='cartoon'] .tile:hover {
   transform: translateY(-4px) rotate(-1deg);
 }
@@ -258,12 +273,14 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-contrast);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent),
+    0 8px 22px rgb(0 0 0 / 0.4);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.8);
   transition:
@@ -288,7 +305,7 @@
   }
 
   .tile:hover > .cover::after {
-    background: rgb(0 0 0 / 0.18);
+    background: rgb(0 0 0 / 0.22);
   }
 
   .tile:hover .play {
@@ -384,18 +401,30 @@
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   padding: 10px 12px 12px;
 }
 
 .tileTitle {
   flex: none;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.35;
   height: 1.35em;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  transition: color var(--motion-fast) var(--easing);
+}
+
+.tile:hover .tileTitle,
+.tile:focus-visible .tileTitle {
+  color: var(--accent);
+}
+
+[data-theme='arcade'] .tile:hover .tileTitle,
+[data-theme='arcade'] .tile:focus-visible .tileTitle {
+  color: inherit;
 }
 
 /* Narrow cards (phone grids and shelves) give long titles a second line instead of
@@ -412,16 +441,16 @@
   }
 }
 
-/* The footer: tags on the left, the like share on the right. Pinned to the bottom of the card
-   and always two tag rows high (20 px each), however many tags wrap; a single row of tags sits
-   on the bottom edge, and a third row is cut off (the multiplayer tag comes first). */
+/* The footer: tags on the left, the like share on the right, in one row right under the title
+   (slice 5.44; two rows pinned to the bottom before, which left a gap under short titles). Tags
+   that do not fit fade out at the end (the multiplayer tag comes first). Every card keeps the
+   same height. */
 .tileCategory {
   --tag-row: 20px;
-  margin-top: auto;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 4px 8px;
-  height: calc(2 * var(--tag-row) + 4px);
+  height: var(--tag-row);
   overflow: hidden;
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -436,20 +465,29 @@
 
 .tileCategory > .tags {
   flex: 1 1 auto;
+  flex-wrap: nowrap;
   min-width: 0;
   max-height: 100%;
   overflow: hidden;
+  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
 }
 
 .tag {
-  padding: 1px 7px;
+  flex: none;
+  padding: 1px 8px;
   border-radius: 999px;
   font-size: 0.72rem;
   line-height: 18px;
   font-weight: 600;
   white-space: nowrap;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+/* The primary category stands out a little. */
+.tag[data-tone='0'] {
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 /* Pixel themes: the portal's square cyan / yellow / pink tags with ink text. */

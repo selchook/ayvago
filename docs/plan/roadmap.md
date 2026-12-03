@@ -590,6 +590,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Badges: rarity (share of players and a Common / Rare / Epic / Legendary tier from the daily `computeAchievementStats`), 17 more achievements with a daily backfill, a grouped badge page and a new-badge card after a run (slice 5.41, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md))
 - [x] Menu button in the top bar left of the logo on tablets and desktops; larger menu items and icons (slice 5.42)
 - [x] Game toolbar polish; the home "Popular this week" shelf shows the Most played "This week" list (slice 5.43)
+- [x] Game tile polish: hover lift and accent edge, one tag row under the title (slice 5.44)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator

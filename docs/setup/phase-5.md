@@ -640,3 +640,6 @@ without a filter, which needs no index.
 
 ## 5.43 Game toolbar polish and one weekly list
 **Nothing to set up.** Merging deploys the web app.
+
+## 5.44 Game tile polish
+**Nothing to set up.** Merging deploys the web app.
