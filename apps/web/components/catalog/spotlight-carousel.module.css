@@ -1,12 +1,13 @@
-/* Home spotlight carousel (slice 5.17): one full-width slide per game on a native scroll-snap
-   track. The slide is the old lead card: cover and text stacked on phones, side by side when
-   the carousel is wide. Every slide has the height of the tallest, so nothing moves. */
+/* Home spotlight carousel (slices 5.17 and 5.46): one full-width slide per game on a native
+   scroll-snap track. The slide is a card: art over the text panel on phones, the art beside it
+   when the carousel is wide. Every slide has the height of the tallest, so nothing moves. Under
+   it: the progress bar, the position and one framed group of prev / stop / next, then the
+   thumbnails on wide screens. */
 
 .carousel {
   container: spotlight / inline-size;
   display: grid;
-  gap: 10px;
-  margin-bottom: 36px;
+  gap: 12px;
 }
 
 .viewport {
@@ -20,7 +21,7 @@
   grid-auto-columns: 100%;
   gap: 16px;
   /* Room for the card's shadow, which the scroll box would clip. */
-  padding-bottom: 6px;
+  padding-bottom: 8px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -49,6 +50,14 @@
   color: var(--text);
   text-decoration: none;
   box-shadow: var(--shadow-md);
+  transition:
+    border-color var(--motion-fast) var(--easing),
+    box-shadow var(--motion-base) var(--easing);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--shadow-lg);
 }
 
 /* Inside the scroll track the focus ring would be clipped by the card's neighbours; draw it
@@ -61,149 +70,162 @@
 .media {
   position: relative;
   display: grid;
+  overflow: hidden;
 }
 
-.badge {
-  position: absolute;
-  top: 12px;
-  inset-inline-start: 12px;
-  z-index: 1;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--accent-contrast);
-  background: var(--accent);
-  box-shadow: var(--shadow-sm);
+.media img {
+  transition: transform var(--motion-slow) var(--easing);
 }
 
-.badge[data-reason='featured'] {
-  color: var(--text);
-  background: var(--surface-raised);
+@media (hover: hover) {
+  .card:hover .media img {
+    transform: scale(1.03);
+  }
 }
 
+/* The text panel: a soft wash of the accent from its top end corner. */
 .body {
   display: grid;
   align-content: start;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px 18px 18px;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 60%
+    ),
+    var(--surface);
+}
+
+/* Why the game is here: "#2 Trending today", "Popular this week", "Featured", "New on Ayvago". */
+.badge {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  padding: 16px 20px 20px;
+  padding: 4px 12px 4px 9px;
+  border-radius: 999px;
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.badge > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* Today's trend is the strongest reason: a filled badge. */
+.badge[data-reason='today'] {
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+.badge[data-reason='today'] > svg {
+  color: inherit;
 }
 
 .title {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.15;
   text-transform: var(--display-transform);
+  overflow-wrap: anywhere;
 }
 
 .description {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  color: var(--text-muted);
   max-width: 60ch;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 .tags {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
-/* A "Play" call to action on wide slides; the whole card is the link. */
+/* The call to action; the whole card is the link. Full width on narrow phones. */
 .play {
-  display: none;
-  justify-self: start;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  justify-self: stretch;
   gap: 8px;
-  min-height: 44px;
-  margin-top: 10px;
-  padding: 0 20px;
-  border-radius: var(--radius-sm);
-  font-weight: 700;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 28px;
+  border-radius: 12px;
+  border: var(--border-width) solid var(--accent);
+  font-size: 1.05rem;
+  font-weight: 800;
   color: var(--accent-contrast);
   background: var(--accent);
   box-shadow: var(--shadow-sm);
+  transition:
+    background var(--motion-fast) var(--easing),
+    box-shadow var(--motion-base) var(--easing);
 }
 
-.card:hover .play {
-  filter: brightness(1.08);
+.card:hover .play,
+.card:focus-visible .play {
+  background: color-mix(in srgb, var(--accent) 88%, #000);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent),
+    var(--shadow-sm);
+}
+
+@container spotlight (min-width: 480px) {
+  .play {
+    justify-self: start;
+  }
 }
 
 @container spotlight (min-width: 720px) {
   .card {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-content: stretch;
-    align-items: center;
   }
 
-  .media {
-    align-self: stretch;
-    align-content: center;
-    background: var(--surface-raised);
+  /* The art fills its half of the card whatever the text panel's height. */
+  .media > * {
+    height: 100%;
   }
 
   .body {
-    padding: 24px 28px;
-    gap: 10px;
+    align-content: center;
+    gap: 12px;
+    padding: 28px 32px;
   }
 
   .title {
-    font-size: clamp(1.3rem, 2.4cqi, 1.9rem);
-    line-height: 1.2;
+    font-size: clamp(1.6rem, 3.2cqi, 2.5rem);
+    line-height: 1.1;
   }
 
   .description {
-    -webkit-line-clamp: 4;
-  }
-
-  .play {
-    display: inline-flex;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: 1.02rem;
   }
 }
 
-/* Prev / next, over the edges of the slide like the shelf arrows; phones swipe instead. */
-.arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: var(--border-width) solid var(--border);
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: var(--shadow-md);
-  cursor: pointer;
-  transform: translateY(-50%);
-}
-
-.arrow[data-side='start'] {
-  inset-inline-start: -14px;
-}
-
-.arrow[data-side='end'] {
-  inset-inline-end: -14px;
-}
-
-.arrow:hover {
-  background: var(--surface);
-}
-
-@media (max-width: 639px) {
-  .arrow {
-    display: none;
-  }
-}
-
-/* The progress bar: one slim segment per slide, then the position and the stop / start button.
-   The row never changes height. */
+/* The controls row: the progress bar, the position and the button group. It never changes
+   height. */
 .controls {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 28px;
+  gap: 12px;
+  min-height: 44px;
 }
 
 .progress {
@@ -216,10 +238,10 @@
 .segment {
   position: relative;
   flex: 1 1 0;
-  height: 4px;
+  height: 5px;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--border);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
 }
 
 .segment[data-state='done'] {
@@ -253,24 +275,66 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fill[data-auto] {
-    animation: none;
-  }
-}
-
 .counter {
   flex: none;
   min-width: 3.2em;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: end;
   color: var(--text-muted);
 }
 
+/* Prev, stop / start and next: one framed pill like the game toolbar's vote buttons. */
+.buttons {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 14px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.control:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.control:active {
+  transform: scale(0.94);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.control[hidden] {
+  display: none;
+}
+
 /* Thumbnails of every slide's art to jump to it; hidden where ten of them would be too small
-   (phones keep the swipe, the progress bar and the position). */
+   (phones keep the swipe, the progress bar, the position and the buttons). */
 .thumbs {
   display: none;
 }
@@ -279,9 +343,11 @@
   .thumbs {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 96px);
+    grid-auto-columns: minmax(0, 112px);
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
+    /* Room for the current thumbnail's lift. */
+    padding-top: 2px;
   }
 }
 
@@ -292,14 +358,16 @@
   aspect-ratio: 16 / 9;
   padding: 0;
   overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  border-radius: 10px;
   background: var(--surface-raised);
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: pointer;
   transition:
     opacity var(--motion-base) var(--easing),
-    border-color var(--motion-base) var(--easing);
+    border-color var(--motion-base) var(--easing),
+    transform var(--motion-base) var(--easing),
+    box-shadow var(--motion-base) var(--easing);
 }
 
 .thumb img {
@@ -312,11 +380,14 @@
 
 .thumb:hover {
   opacity: 0.9;
+  transform: translateY(-2px);
 }
 
 .thumb[aria-current='true'] {
   opacity: 1;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  transform: translateY(-2px);
 }
 
 .thumb:focus-visible {
@@ -334,31 +405,39 @@
   color: var(--text);
 }
 
-.toggle {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 50%;
-  border: var(--border-width) solid var(--border);
-  background: var(--surface);
-  color: var(--text-muted);
-  cursor: pointer;
+@media (prefers-reduced-motion: reduce) {
+  .fill[data-auto] {
+    animation: none;
+  }
+
+  .card,
+  .media img,
+  .play,
+  .control,
+  .thumb {
+    transition: none;
+  }
+
+  .card:hover .media img,
+  .thumb:hover,
+  .thumb[aria-current='true'] {
+    transform: none;
+  }
 }
 
-.toggle:hover {
-  color: var(--text);
+/* Cartoon: the theme's ink outline and offset shadow on the badge, Play and the buttons. */
+[data-theme='cartoon'] .badge,
+[data-theme='cartoon'] .play {
+  border-color: var(--border);
 }
 
-.toggle[hidden] {
-  display: grid;
-  visibility: hidden;
+[data-theme='cartoon'] .play,
+[data-theme='cartoon'] .buttons {
+  box-shadow: 0 3px 0 var(--border);
 }
 
-/* Arcade: the games portal's card look the spotlight had before (thick ink border, hard
-   shadow, lift on hover). The track gets room above and below so the lift and the shadow are
+/* Arcade: the games portal's card look (thick ink border, hard shadow, lift on hover), square
+   corners and the pixel font. The track gets room above and below so the lift and the shadow are
    not clipped by its scroll box. */
 [data-theme='arcade'] .track {
   padding-block: 4px 12px;
@@ -383,6 +462,15 @@
   outline-color: var(--accent);
 }
 
+[data-theme='arcade'] .media img,
+[data-theme='arcade'] .card:hover .media img {
+  transform: none;
+}
+
+[data-theme='arcade'] .body {
+  background: var(--surface);
+}
+
 [data-theme='arcade'] .title {
   font-size: 16px;
   font-weight: 400;
@@ -393,8 +481,8 @@
 
 [data-theme='arcade'] .badge,
 [data-theme='arcade'] .play,
-[data-theme='arcade'] .arrow,
-[data-theme='arcade'] .toggle,
+[data-theme='arcade'] .buttons,
+[data-theme='arcade'] .control,
 [data-theme='arcade'] .segment,
 [data-theme='arcade'] .thumb {
   border-radius: 0;
@@ -434,13 +522,13 @@
   box-shadow: 0 4px 0 #000;
 }
 
-@container spotlight (min-width: 720px) {
-  [data-theme='arcade'] .title {
-    font-size: 20px;
-  }
+[data-theme='arcade'] .buttons {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
 }
 
-[data-theme='cartoon'] .badge,
-[data-theme='cartoon'] .play {
-  border: var(--border-width) solid var(--border);
+@container spotlight (min-width: 720px) {
+  [data-theme='arcade'] .title {
+    font-size: 22px;
+  }
 }

@@ -6,6 +6,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import styles from './catalog.module.css';
 
 // Horizontal, snap-scrolling row with arrow buttons that appear only when there is more to see.
+// The row's edges fade out on the sides where more tiles follow (slice 5.46; `data-more`).
 export function ShelfScroller({ children }: { children: React.ReactNode }) {
   const t = useTranslations('shelf');
   const listRef = useRef<HTMLUListElement>(null);
@@ -36,7 +37,11 @@ export function ShelfScroller({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className={styles.scroller}>
+    <div
+      className={styles.scroller}
+      data-more-start={edges.start ? undefined : ''}
+      data-more-end={edges.end ? undefined : ''}
+    >
       <button
         type="button"
         className={styles.arrow}

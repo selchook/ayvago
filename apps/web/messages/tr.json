@@ -63,6 +63,7 @@
     "multiplayerShelf": "Arkadaşlarınla oyna",
     "categoryShelf": "{category} oyunları",
     "seeAll": "Tümünü gör",
+    "seeAllNamed": "Tümünü gör: {title}",
     "categoriesLabel": "Kategoriler",
     "continueShelf": "Oynamaya devam et",
     "popularShelf": "Bu hafta popüler",

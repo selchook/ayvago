@@ -521,30 +521,98 @@
   background: #5dff7a;
 }
 
+/* Home page sections (slice 5.46): every shelf, the spotlight and "Continue playing" share one
+   header (an icon tile, the title and a "See all" pill) and the same spacing. */
 .shelf {
   display: grid;
   /* minmax(0, …): a grid track otherwise grows to its content, and the scroll list's
      percentage columns would widen the shelf (and the whole page on phones). */
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin-bottom: 36px;
+  gap: 14px;
+  margin-bottom: 44px;
 }
 
 .shelfHeader {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 36px;
 }
 
+.shelfTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.shelfTitle > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The icon tile: the accent on a light wash of it, like the profile page's section icons. */
+.shelfIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+
+/* "See all": a framed pill like the game toolbar's buttons (slice 5.43). */
 .seeAll {
-  font-size: 0.9rem;
-  font-weight: 600;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px 0 14px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
   text-decoration: none;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.seeAll > svg {
+  color: var(--accent);
+  transition: transform var(--motion-fast) var(--easing);
 }
 
 .seeAll:hover {
-  text-decoration: underline;
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.seeAll:hover > svg {
+  transform: translateX(2px);
+}
+
+.seeAll:active {
+  transform: scale(0.97);
+}
+
+.seeAll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .scroller {
@@ -552,9 +620,13 @@
 }
 
 .shelfList {
+  --fade-start: 0px;
+  --fade-end: 0px;
   list-style: none;
   margin: 0;
-  padding: 4px 2px 10px;
+  /* Room above for the tiles' hover lift and below for their shadow, which the scroll box would
+     otherwise clip. */
+  padding: 8px 2px 12px;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: clamp(200px, 24%, 280px);
@@ -562,6 +634,32 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
+  /* Edge fades where more tiles follow (set by the scroller from its scroll position). */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+}
+
+.scroller[data-more-start] > .shelfList {
+  --fade-start: 48px;
+}
+
+.scroller[data-more-end] > .shelfList {
+  --fade-end: 64px;
+}
+
+.shelfList:dir(rtl) {
+  mask-image: linear-gradient(
+    to left,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
 }
 
 .shelfList > li {
@@ -569,36 +667,301 @@
   min-width: 0;
 }
 
+/* Prev / next: framed buttons like the game toolbar's, over the faded edges of the row. */
 .arrow {
   position: absolute;
-  top: 34%;
+  top: calc(8px + 28%);
   z-index: 2;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 12px;
   border: var(--border-width) solid var(--border);
-  background: var(--surface-raised);
+  background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-md);
   cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.arrow:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  transform: translateY(calc(-50% - 1px));
+}
+
+.arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .arrow[data-side='start'] {
-  inset-inline-start: -14px;
+  inset-inline-start: -10px;
 }
 
 .arrow[data-side='end'] {
-  inset-inline-end: -14px;
+  inset-inline-end: -10px;
 }
 
 .arrow[hidden] {
   display: none;
 }
 
-[data-theme='arcade'] .arrow {
+/* "Popular this week": the rank over the tile's top end corner, with the Most played page's
+   medals for the top three. Fixed colours like the tile badges: it sits on card art. */
+.rankedItem {
+  position: relative;
+}
+
+.rank {
+  --rank-bg: rgb(0 0 0 / 0.78);
+  --rank-fg: #fff;
+  --rank-ring: rgb(255 255 255 / 0.85);
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 2px solid var(--rank-ring);
+  background: var(--rank-bg);
+  color: var(--rank-fg);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+  transition: transform var(--motion-base) var(--easing);
+}
+
+/* Rides along with the tile's hover lift. */
+.rankedItem:has(> .tile:hover, > .tile:focus-visible) > .rank {
+  transform: translateY(-4px);
+}
+
+.rankedItem[data-medal='gold'] > .rank {
+  --rank-bg: linear-gradient(145deg, #ffe58a, #e0a91b);
+  --rank-fg: #3d2a00;
+  --rank-ring: #fff3c4;
+}
+
+.rankedItem[data-medal='silver'] > .rank {
+  --rank-bg: linear-gradient(145deg, #f3f6f9, #a9b4c0);
+  --rank-fg: #262c33;
+  --rank-ring: #ffffff;
+}
+
+.rankedItem[data-medal='bronze'] > .rank {
+  --rank-bg: linear-gradient(145deg, #f2b98a, #b46a35);
+  --rank-fg: #2e1503;
+  --rank-ring: #ffe2cc;
+}
+
+[data-theme='cartoon'] .rank {
+  border-color: var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank,
+  .seeAll,
+  .seeAll > svg,
+  .arrow {
+    transition: none;
+  }
+}
+
+/* Quick category pills (slice 5.46): one row that scrolls sideways when it does not fit. */
+@property --chips-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --chips-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.chipsNav {
+  margin: -4px 0 28px;
+}
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 4px 2px 8px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chips > li {
+  flex: none;
+}
+
+/* Edge fades where more pills follow, from the row's own scroll position where the browser
+   supports scroll-driven animations; without it, or when the row fits, no fade. */
+@supports (animation-timeline: scroll()) {
+  .chips {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--chips-fade-start),
+      #000 calc(100% - var(--chips-fade-end)),
+      transparent
+    );
+    animation: chips-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes chips-fade {
+  0% {
+    --chips-fade-start: 0px;
+    --chips-fade-end: 48px;
+  }
+  6% {
+    --chips-fade-start: 40px;
+  }
+  94% {
+    --chips-fade-end: 48px;
+  }
+  100% {
+    --chips-fade-start: 40px;
+    --chips-fade-end: 0px;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px 0 8px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.chipIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  transform: translateY(-1px);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+
+  .chip:hover {
+    transform: none;
+  }
+}
+
+/* Arcade: square shapes, ink edges and hard shadows, the pixel font for headings. */
+[data-theme='arcade'] .shelfTitle {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+[data-theme='arcade'] :is(.shelfIcon, .seeAll, .arrow, .rank, .chip, .chipIcon) {
   border-radius: 0;
+}
+
+[data-theme='arcade'] .shelfIcon {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+}
+
+[data-theme='arcade'] :is(.seeAll, .arrow, .chip) {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+}
+
+[data-theme='arcade'] .seeAll {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] .chip {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  padding-inline-end: 12px;
+}
+
+[data-theme='arcade'] .chip:hover,
+[data-theme='arcade'] .seeAll:hover {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+}
+
+[data-theme='arcade'] .rank {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Cartoon: the theme's ink outline and offset shadow on the framed controls. */
+[data-theme='cartoon'] :is(.seeAll, .arrow, .chip) {
+  box-shadow: 0 3px 0 var(--border);
 }
 
 .grid {
@@ -648,6 +1011,54 @@
 
   .arrow {
     display: none;
+  }
+
+  .shelf {
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .shelfTitle {
+    gap: 8px;
+    font-size: 1.12rem;
+  }
+
+  .shelfIcon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .shelfIcon > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .seeAll {
+    min-height: 34px;
+    padding: 0 8px 0 12px;
+    font-size: 0.82rem;
+  }
+
+  .scroller[data-more-end] > .shelfList {
+    --fade-end: 36px;
+  }
+
+  .scroller[data-more-start] > .shelfList {
+    --fade-start: 28px;
+  }
+
+  .chipsNav {
+    margin-bottom: 20px;
+  }
+
+  .chip {
+    min-height: 38px;
+    font-size: 0.88rem;
+  }
+
+  [data-theme='arcade'] .shelfTitle {
+    font-size: 0.8rem;
   }
 
   .grid {

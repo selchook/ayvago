@@ -74,6 +74,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.43 | Game toolbar polish and one weekly list: framed buttons with hover, press and focus states, green like / red dislike and favourite, a filled fullscreen button, a divider before the view buttons and the game's name at the left; the home page's "Popular this week" shows the Most played page's "This week" list (owner request) | ✅ code |
 | 5.44 | Game tile polish (Minimal and Cartoon): larger corners, a lift with a deeper shadow and an accent edge on hover, the title in the accent colour, a ringed play button, and the tags in one row right under the title with the primary category highlighted (owner request) | ✅ code |
 | 5.45 | Profile page polish: a hero with the player's character, level ring, XP bar and headline numbers, an in-page section nav (a sticky column on wide screens, five tabs on phones), personal bests with card art and "Show all", badges folded to the earned ones and the next goal, settings as label-and-control rows with switches and a segmented language control, a danger zone for deletion, and a friendlier signed-out page (owner request) | ✅ code |
+| 5.46 | Home page polish: quick category chips at the top, one section header with an icon and a "See all" pill on every shelf, edge fades and framed arrows on the rows, rank numbers on "Popular this week", and a cleaner spotlight (badge with an icon in the text panel, a bigger title, a Play button on every size, prev / stop / next beside the progress bar, larger thumbnails) (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3267,3 +3268,66 @@ signed in, as a guest, with no bests and signed out, in Minimal light and dark, 
 English and Turkish, at 1366 px and on 390 px and 360 px phones, with no horizontal scroll.
 
 **Still open.** The best weekly rank in the hero; public profile pages.
+
+## 5.46 Home page polish ✅ code
+The owner asked to polish the home page in the visual language of slices 5.38–5.45 (the icon rail,
+the framed toolbar buttons, the game tiles and the profile page). UI only: no rules, functions or
+data changes; the page is still statically rendered.
+
+- **Quick category chips** (`category-chips.tsx`, a server component): a labelled `nav` of pills
+  at the top of the page, one per category that has games (icon from `category-icon.tsx`) and
+  Multiplayer, linking to `/c/<category>` and `/multiplayer`. One row that scrolls sideways when it
+  does not fit; its edges fade where more pills follow through a CSS scroll-driven animation
+  (`animation-timeline: scroll()`), so it ships no script. Browsers without it show no fade.
+- **Section headers** (`shelf-header.tsx`, hook-free so the server shelves and the client
+  "Continue playing" shelf share it): a small icon tile (the accent on a wash of it), the `h2`,
+  and "See all" as a framed pill with a chevron like the game toolbar's buttons. Icons: clock for
+  Continue playing, star for Spotlight, flame for Popular this week, sparkle for New, the
+  category's own icon for each category shelf and the users icon for multiplayer. The "See all"
+  links get a full accessible name, "See all: New on Ayvago" (`home.seeAllNamed`), which starts
+  with the visible label. The spotlight's eyebrow heading became the same header.
+- **Rows** (`shelf-scroller.tsx`): the row fades out at the side where more tiles follow (a mask
+  driven by the scroller's existing edge state, `data-more-start` / `data-more-end`), the arrows
+  are framed 44 px buttons with the toolbar's hover, press and focus states, and the list has room
+  above and below for the tiles' hover lift and shadow. Sections are 44 px apart (32 px on phones).
+- **Rank numbers on "Popular this week"**: each tile gets a rank chip in its top end corner, gold,
+  silver and bronze for the top three like the Most played page (`medal()`), with a visually
+  hidden "Rank 1" (`mostPlayed.rank`); the chip rides along with the tile's hover lift.
+- **Spotlight** (`spotlight-carousel.tsx` and its CSS module): the badge moved from the art into
+  the text panel, above the title, with an icon for its reason (flame trending today, trophy
+  popular this week, star featured, sparkle new); "Trending today" is filled, the others are soft.
+  A bigger title (up to 2.5 rem on wide screens), a description of two lines on phones and three
+  on wide screens, and a 48 px Play button on every size (full width on narrow phones; it was
+  hidden on phones before). On wide screens the art fills its half of the card whatever the text
+  panel's height. The text panel has a soft accent wash; hovering the card tints its edge and
+  zooms the art a little. Prev and next moved from the slide's edges into one framed group with
+  the stop / start button beside the progress bar and the position, so phones get them too, next
+  to the swipe. Larger thumbnails (up to 112 px) with an accent ring on the current one.
+- **Empty and partial states:** "Continue playing" stays out of the page when the player has no
+  recent games, and "Popular this week" while the ranking job has counted no plays, so the page
+  flows from the chips to the spotlight and on to New without a gap. A row that fits shows no fade
+  and no arrows.
+- **Themes:** semantic tokens only (the rank medals keep the Most played page's fixed colours, as
+  they sit on card art). Arcade keeps square corners, ink borders and hard shadows, and the pixel
+  font on the pills, the badge and Play; Cartoon gets its ink outline and offset shadow.
+- **Accessibility and motion:** every carousel feature stays (region and slide roles, labels,
+  arrow keys, Home and End, the pause on hover, focus and touch, the live region, the stop
+  button, which is left out under reduced motion). Reduced motion turns off the new transitions
+  (chips, pills, arrows, the art zoom and the thumbnail lift).
+
+**Deviations.** The spotlight's stop button no longer keeps its space under reduced motion: it now
+sits in the button group, so the progress bar grows by one button when the preference is read after
+hydration. "Popular this week" stays hidden when empty rather than showing an empty state, since
+it means the ranking job has not counted plays yet.
+
+**Tests.** `components/catalog/home-sections.test.tsx` (the header's icon, heading and named "See
+all" pill, the label at the start of the name in both locales, the chips' links and labelled nav,
+the spotlight's badge and Play inside each slide link, the prev / stop / next group, no controls for
+one slide, the Turkish labels). Web tests (357), `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Playwright checks of next, End and a phone swipe, and
+screenshots with the studio's card art and a temporary rankings fixture (removed before the
+commit) in Minimal light and dark, Cartoon and Arcade, English and Turkish, at 1440 px, 1024 px
+and on 390 px and 360 px phones, with no horizontal scroll; again with no recent games and no
+plays counted.
+
+**Still open.** A preview video in the spotlight (UI spec §3.1); a "Top rated" shelf.
