@@ -2,7 +2,7 @@ import type { Locale } from '@ayvago/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AdminView, type AdminGame } from '@/components/admin/admin-view';
-import { gameTitle, getAllGames } from '@/lib/catalog';
+import { gameCardArt, gameTitle, getAllGames } from '@/lib/catalog';
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -24,6 +24,13 @@ export default async function AdminPage({ params }: Props) {
       gameId: game.manifest.id,
       title: gameTitle(game, locale),
       scoreFormat: game.manifest.scoring.format,
+      // Thumbnails on the review cards and the games table (slice 5.55): the card art in the
+      // page's language, else the cover, else the generated gradient.
+      art: {
+        category: game.manifest.category,
+        ...gameCardArt(game, locale),
+        cover: game.coverUrl,
+      },
     }));
   const titles = Object.fromEntries(all.map((game) => [game.manifest.id, gameTitle(game, locale)]));
   return <AdminView games={games} titles={titles} />;

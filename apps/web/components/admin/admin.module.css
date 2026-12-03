@@ -1,18 +1,30 @@
-/* Admin panel: plain, dense, readable in every theme. */
+/* Admin panel (slice 2.3; polished in slice 5.55): an internal tool, so clarity and density come
+   first. The list pages' hero (5.47) with an overview row, a tab strip, panels as cards with the
+   home page's section header (5.46), review cards, dense tables and the profile's setting rows
+   (5.45). Semantic tokens only; Arcade keeps square corners, ink edges and hard shadows, Cartoon
+   its ink outline and offset shadow. */
 
 .layout {
   display: grid;
   gap: 16px;
-  max-width: 980px;
+  max-width: 1180px;
+  min-width: 0;
+}
+
+/* The hero's own margin is replaced by the grid gap. */
+.layout > header {
+  margin-bottom: 0;
 }
 
 .card {
   display: grid;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
   padding: 20px;
   border-radius: var(--radius-md);
   border: var(--border-width) solid var(--border);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .card h2,
@@ -24,33 +36,10 @@
   margin: 0;
 }
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.tab {
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tab[aria-selected='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-contrast);
-}
-
 .note {
   color: var(--text-muted);
   font-size: 0.88rem;
+  line-height: 1.5;
 }
 
 .message {
@@ -59,40 +48,309 @@
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
-.list {
+/* A section header with something on its far side (a status pill). */
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.panelHead > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.subHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.subHead h3,
+.groupTitle {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---------- Overview ---------- */
+
+.overview {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
 }
 
-.item {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: var(--border-width) solid var(--border);
-}
-
-.itemMain {
+.stat {
   display: grid;
-  gap: 4px;
-  min-width: 0;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  border-inline-start: 4px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.stat[data-tone='warning'] {
+  border-inline-start-color: var(--warning);
+}
+
+.stat[data-tone='success'] {
+  border-inline-start-color: var(--success);
+}
+
+.stat:hover {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  transform: translateY(-1px);
+}
+
+.stat:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.statValue {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.statLabel {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
-.chip {
-  padding: 1px 8px;
+/* ---------- Tabs ---------- */
+
+.tabBar {
+  min-width: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   border-radius: 999px;
   border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing);
+}
+
+.tab > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.tab:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.tab[aria-selected='true'] > svg {
+  color: inherit;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The flags to review: a count bubble. */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--warning);
+  color: var(--surface);
   font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.tab[aria-selected='true'] .badge {
+  background: var(--accent-contrast);
+  color: var(--accent);
+}
+
+/* Sticky under the top bar on wide screens, on a strip of the page colour. */
+@media (min-width: 960px) {
+  .tabBar {
+    position: sticky;
+    top: var(--topbar-h, 60px);
+    z-index: 5;
+    margin: -8px 0;
+    padding: 8px 0;
+    background: var(--bg);
+  }
+}
+
+.tabPanel {
+  min-width: 0;
+}
+
+.tabPanel[hidden] {
+  display: none;
+}
+
+/* ---------- Buttons (the 5.48 online buttons' states) ---------- */
+
+.button,
+.plain,
+.danger,
+.dangerSolid,
+.approve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.button {
+  border: var(--border-width) solid transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.approve {
+  border: var(--border-width) solid transparent;
+  background: var(--success);
+  color: var(--surface);
+}
+
+.dangerSolid {
+  border: var(--border-width) solid transparent;
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.plain {
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.danger {
+  border: var(--border-width) solid color-mix(in srgb, var(--danger) 60%, var(--border));
+  background: var(--surface);
+  color: var(--danger);
+}
+
+.button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+  transform: translateY(-1px);
+}
+
+.approve:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--success) 85%, #000);
+  transform: translateY(-1px);
+}
+
+.dangerSolid:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, #000);
+  transform: translateY(-1px);
+}
+
+.plain:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  transform: translateY(-1px);
+}
+
+.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  transform: translateY(-1px);
+}
+
+:is(.button, .plain, .danger, .dangerSolid, .approve):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:is(.button, .plain, .danger, .dangerSolid, .approve):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:is(.button, .plain, .danger, .dangerSolid, .approve):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Only a button that is actually working shows the progress cursor; a merely disabled one
+   (nothing to save yet) must not look as if it were loading. */
+:is(.button, .plain, .danger, .dangerSolid, .approve, .switch)[aria-busy='true'] {
+  cursor: progress;
 }
 
 .actions {
@@ -102,129 +360,463 @@
   gap: 8px;
 }
 
-.button,
-.plain,
-.danger {
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
-  font: inherit;
-  font-weight: 700;
+.iconButton,
+.clearButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
 }
 
-.button {
-  border: var(--border-width) solid transparent;
-  background: var(--accent);
-  color: var(--accent-contrast);
+.iconButton:hover,
+.clearButton:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
 }
 
-.plain {
+.iconButton:focus-visible,
+.clearButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+/* ---------- Pills and chips ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
   border: var(--border-width) solid var(--border);
-  background: transparent;
+  background: color-mix(in srgb, var(--text) 5%, var(--surface));
   color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.danger {
-  border: var(--border-width) solid var(--danger);
-  background: transparent;
+.pill[data-tone='success'] {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: color-mix(in srgb, var(--success) 13%, var(--surface));
+}
+
+.pill[data-tone='warning'] {
+  border-color: color-mix(in srgb, var(--warning) 45%, var(--border));
+  background: color-mix(in srgb, var(--warning) 13%, var(--surface));
+}
+
+.pill[data-tone='danger'] {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+.pill[data-tone='accent'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+}
+
+.pill > svg {
+  flex: none;
+}
+
+.pill[data-tone='success'] > svg {
+  color: var(--success);
+}
+
+.pill[data-tone='warning'] > svg {
+  color: var(--warning);
+}
+
+.pill[data-tone='danger'] > svg {
   color: var(--danger);
 }
 
-.button:disabled,
-.plain:disabled,
-.danger:disabled {
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- Loading, errors, toasts ---------- */
+
+.skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.skeletonItem {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--text) 5%, var(--surface));
+}
+
+.skeletonItem > span {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, var(--surface));
+}
+
+.skeletonItem > span:first-child {
+  grid-row: 1 / span 2;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+}
+
+.skeletonItem > span:nth-child(2) {
+  width: 55%;
+  height: 14px;
+}
+
+.skeletonItem > span:nth-child(3) {
+  width: 35%;
+}
+
+.skeleton[data-kind='rows'] {
+  gap: 4px;
+}
+
+.skeleton[data-kind='rows'] .skeletonItem {
+  grid-template-columns: 56px minmax(0, 1fr);
+  padding: 8px 12px;
+}
+
+.skeleton[data-kind='card'] .skeletonItem {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 140px;
+}
+
+.skeleton[data-kind='card'] .skeletonItem > span:first-child {
+  grid-row: auto;
+  width: 40%;
+  height: 14px;
+  aspect-ratio: auto;
+  border-radius: 999px;
+}
+
+.errorCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--danger) 40%, var(--border));
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+
+.errorIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+}
+
+.errorText {
+  flex: 1 1 260px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.card .errorTitle {
+  margin: 0;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.toastRegion {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(520px, 100%);
+  min-height: 52px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  border-inline-start: 4px solid var(--success);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+}
+
+.toast[data-tone='error'] {
+  border-inline-start-color: var(--danger);
+}
+
+.toastIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 15%, var(--surface-raised));
+}
+
+.toast[data-tone='error'] .toastIcon {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 15%, var(--surface-raised));
+}
+
+.toastText {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Flagged scores ---------- */
+
+.flagList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.flagCard {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+  transition: border-color var(--motion-fast) var(--easing);
+}
+
+.flagCard:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.flagCard[aria-busy='true'] {
   opacity: 0.6;
-  cursor: not-allowed;
 }
 
-/* Only a button that is actually working shows the progress cursor; a merely disabled one
-   (nothing to save yet) must not look as if it were loading. */
-.button[aria-busy='true'],
-.plain[aria-busy='true'],
-.danger[aria-busy='true'],
-.switch[aria-busy='true'] {
-  cursor: progress;
+.thumb {
+  display: block;
+  overflow: hidden;
+  align-self: start;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border);
 }
 
+.thumb > * {
+  width: 100%;
+  padding: 0;
+}
+
+.thumb[data-size='sm'] {
+  flex: none;
+  width: 64px;
+  border-radius: 6px;
+}
+
+.flagMain {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.flagTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.flagGame {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.flagScore {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.flagMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.flagMeta > svg {
+  flex: none;
+}
+
+/* The run lengths: the icon stays beside the first line of a long sentence. */
+.flagDuration {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.flagDuration > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.flagPlayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.flagActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.pushEnd {
+  margin-inline-start: auto;
+}
+
+/* ---------- Tables ---------- */
+
+.tableBlock {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tableTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.shown {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables scroll sideways inside their card, never the page; long ones scroll down in a box with
+   the header kept in view. */
 .tableWrap {
+  /* The containing block of the cells' visually hidden labels, so they stay inside the box. */
+  position: relative;
   overflow-x: auto;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border);
+}
+
+.tableWrap[data-scroll] {
+  max-height: 720px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
 }
 
 .table th,
 .table td {
-  padding: 8px;
-  border-top: var(--border-width) solid var(--border);
+  padding: 7px 10px;
+  border-bottom: var(--border-width) solid var(--border);
   text-align: start;
   white-space: nowrap;
 }
 
-.field {
-  display: grid;
-  gap: 4px;
-  font-size: 0.88rem;
+.table tbody tr:last-child > * {
+  border-bottom: 0;
 }
 
-.field input,
-.field select {
-  min-height: 40px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--border);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
+/* The header stays in view inside a scroll box: the whole thead sticks, so the play report's
+   two heading rows and its grouped cell move as one. */
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
-.search {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 10px;
+.table thead th {
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 
-.bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
+.table tbody tr:nth-child(even) > * {
+  background: color-mix(in srgb, var(--text) 3%, var(--surface));
 }
 
-.bars li {
-  display: grid;
-  grid-template-columns: minmax(120px, 180px) 1fr 3em;
-  align-items: center;
-  gap: 10px;
+.table tbody tr:hover > * {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
 }
 
-.bars meter {
-  width: 100%;
-}
-
-.comment {
-  display: grid;
-  gap: 2px;
-  padding: 8px 0;
-  border-top: var(--border-width) solid var(--border);
-}
-
-/* Players and plays report (slice 5.16) */
-
-.sectionHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
+.table tbody th {
+  font-weight: 700;
 }
 
 .table .num {
@@ -240,7 +832,9 @@
 
 .table tfoot th,
 .table tfoot td {
-  font-weight: 700;
+  font-weight: 800;
+  border-top: 2px solid var(--border);
+  border-bottom: 0;
 }
 
 .tag {
@@ -249,8 +843,53 @@
   font-weight: 400;
 }
 
+.gameCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gameName {
+  display: grid;
+  line-height: 1.25;
+}
+
+.votes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.vote[data-kind='up'] > svg {
+  color: var(--success);
+}
+
+.vote[data-kind='down'] > svg {
+  color: var(--danger);
+}
+
+.liked {
+  min-width: 5.5em;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.noMatch {
+  padding: 24px 10px !important;
+  color: var(--text-muted);
+  text-align: center !important;
+}
+
 .gamesCell {
   min-width: 12rem;
+  white-space: normal !important;
 }
 
 .details summary {
@@ -275,8 +914,18 @@
   margin-inline-start: 1px;
 }
 
-/* Sortable report tables (slice 5.25): the heading's content is a button. Numeric columns put
-   the arrow before the label, so the labels stay aligned with the numbers below them. */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Sortable tables (slice 5.25): the heading's content is a button. Numeric columns put the arrow
+   before the label, so the labels stay aligned with the numbers below them. A faint double arrow
+   always shows that a column sorts (slice 5.55); the active one is the accent. */
 .sortButton {
   display: inline-flex;
   align-items: center;
@@ -299,7 +948,8 @@
 }
 
 .sortButton:hover {
-  background: var(--bg);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text);
 }
 
 .sortButton:focus-visible {
@@ -310,17 +960,384 @@
 .sortArrow {
   flex: none;
   color: var(--text-muted);
-  opacity: 0;
+  opacity: 0.35;
 }
 
 .sortButton:hover .sortArrow,
 .sortButton:focus-visible .sortArrow {
-  opacity: 0.6;
+  opacity: 0.8;
+}
+
+.sortButton[data-active] {
+  color: var(--text);
 }
 
 .sortButton[data-active] .sortArrow {
   color: var(--accent);
   opacity: 1;
+}
+
+/* ---------- Fields ---------- */
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.field input:focus-visible,
+.select select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* A select with the site's chevron. */
+.select {
+  position: relative;
+  display: grid;
+}
+
+.select select {
+  appearance: none;
+  width: 100%;
+  padding-inline-end: 40px;
+  cursor: pointer;
+}
+
+.select > svg {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* A search field: the icon inside, a clear button at its end. */
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 340px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+}
+
+.searchField:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.searchField > svg {
+  flex: none;
+}
+
+.searchField input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+.searchField input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.searchField[data-size='lg'] {
+  flex: 1 1 320px;
+  max-width: 640px;
+  min-height: 50px;
+  padding-inline-start: 16px;
+}
+
+.searchForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.searchForm > .button {
+  min-height: 50px;
+  padding: 0 24px;
+}
+
+.searchForm > .note {
+  flex-basis: 100%;
+  padding-inline-start: 16px;
+}
+
+/* ---------- Feedback ---------- */
+
+.pickRow {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+}
+
+.pickRow > .thumb {
+  flex: none;
+  width: 112px;
+}
+
+.pickRow > .field {
+  flex: 0 1 380px;
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(110px, 200px) minmax(0, 1fr) 3em;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.bar {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--warning);
+}
+
+.barValue {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.comments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+}
+
+.comment {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  border-inline-start: 4px solid color-mix(in srgb, var(--accent) 50%, var(--border));
+  background: var(--surface-raised);
+}
+
+.comment q {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Players ---------- */
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.playerRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+}
+
+.playerRow[data-banned] {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+  background: color-mix(in srgb, var(--danger) 5%, var(--surface-raised));
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 26%, var(--border));
+}
+
+.playerMain {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.playerName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  overflow-wrap: anywhere;
+}
+
+.playerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.uid {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---------- Setting cards (App Check, ads) ---------- */
+
+/* The profile's setting rows (slice 5.45) put the label beside the control inside a container
+   named "profile"; the admin's setting blocks are such a container too. */
+.settings {
+  container: profile / inline-size;
+  display: grid;
+  min-width: 0;
+  padding: 4px 16px 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+}
+
+.settings h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.settings > :first-child {
+  padding-top: 14px;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.meterBlock {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.meterValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.meterValue strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The verified share, with the mark enforcement waits for. */
+.meter {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+}
+
+.meterFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--share) * 100%);
+  border-radius: inherit;
+  background: var(--warning);
+}
+
+.meter[data-ready] .meterFill {
+  background: var(--success);
+}
+
+.meterMark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  inset-inline-start: calc(var(--mark) * 100%);
+  width: 2px;
+  background: var(--text);
+}
+
+.readiness {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.readiness > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warning);
+}
+
+.readiness[data-ready] > svg {
+  color: var(--success);
 }
 
 /* Ads (Phase 3): master switch, status, settings, audit */
@@ -344,6 +1361,8 @@
 .masterText {
   display: grid;
   gap: 4px;
+  flex: 1 1 260px;
+  min-width: 0;
 }
 
 .masterText strong {
@@ -416,9 +1435,24 @@
   background: color-mix(in srgb, var(--success) 10%, transparent);
 }
 
+.statusTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusTitle > svg {
+  flex: none;
+  color: var(--warning);
+}
+
+.status[data-live='true'] .statusTitle > svg {
+  color: var(--success);
+}
+
 .statusList {
   margin: 0;
-  padding-inline-start: 18px;
+  padding-inline-start: 22px;
   display: grid;
   gap: 2px;
   font-size: 0.9rem;
@@ -430,69 +1464,98 @@
 
 .adsForm {
   display: grid;
-  gap: 12px;
+  gap: 18px;
 }
 
-.fieldset {
+.settingsGroup {
   display: grid;
   gap: 8px;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--border);
   min-width: 0;
-}
-
-.fieldset legend {
-  padding: 0 6px;
-  font-weight: 700;
-}
-
-.check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-height: 32px;
-  cursor: pointer;
-}
-
-.check input {
-  width: 20px;
-  height: 20px;
-  margin: 2px 0 0;
-  accent-color: var(--accent);
-  flex: none;
 }
 
 .numberGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+}
+
+/* Label, input and range on shared rows, so the inputs line up when a label wraps. */
+.numberGrid > .field {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.fieldLabel {
+  align-self: end;
+}
+
+.numberGrid .note {
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+/* Save and discard: kept in view at the bottom of the screen while there are changes. */
+.saveBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.saveBar[data-dirty] {
+  position: sticky;
+  bottom: 12px;
+  z-index: 2;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-md);
 }
 
 .audit {
   display: grid;
-  gap: 6px;
-  padding-top: 12px;
+  gap: 8px;
+  padding-top: 14px;
   border-top: var(--border-width) solid var(--border);
 }
 
 .auditList {
+  list-style: none;
   margin: 0;
-  padding-inline-start: 18px;
-  color: var(--text-muted);
+  padding: 0;
+  display: grid;
+  gap: 6px;
   font-size: 0.88rem;
+}
+
+.auditList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.auditList .pill {
+  min-width: 48px;
+  justify-content: center;
 }
 
 .warn {
   color: var(--warning);
-  font-weight: 600;
+  font-weight: 700;
 }
+
+/* ---------- Confirmation dialog ---------- */
 
 .dialog {
   width: min(460px, calc(100vw - 32px));
   padding: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: var(--border-width) solid var(--border);
   background: var(--surface-raised);
   color: var(--text);
@@ -507,22 +1570,317 @@
 .dialogBody {
   display: grid;
   gap: 12px;
-  padding: 20px;
+  padding: 22px;
+}
+
+.dialogIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-raised));
+}
+
+.dialog[data-danger] .dialogIcon {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface-raised));
 }
 
 .dialogBody h2 {
   margin: 0;
   font-size: 1.2rem;
+  overflow-wrap: anywhere;
 }
 
 .dialogBody p {
   margin: 0;
+  line-height: 1.5;
 }
 
-.dialogBody .actions {
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
 }
 
-[data-theme='arcade'] :is(.switch, .switchKnob, .dialog) {
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeletonItem {
+    animation: admin-shimmer 1.2s ease-in-out infinite alternate;
+  }
+
+  .toast {
+    animation: admin-toast-in var(--motion-base, 200ms) var(--easing, ease) both;
+  }
+}
+
+@keyframes admin-shimmer {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes admin-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat,
+  .tab,
+  .flagCard,
+  .button,
+  .plain,
+  .danger,
+  .dangerSolid,
+  .approve,
+  .switchKnob {
+    transition: none;
+  }
+
+  .stat:hover,
+  :is(.button, .plain, .danger, .dangerSolid, .approve):hover:not(:disabled),
+  :is(.button, .plain, .danger, .dangerSolid, .approve):active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 639px) {
+  .card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .statValue {
+    font-size: 1.2rem;
+  }
+
+  /* The tab strip spans the screen and scrolls sideways. */
+  .tabs {
+    border-radius: var(--radius-md);
+  }
+
+  .tab {
+    min-height: 44px;
+    padding: 0 14px 0 12px;
+  }
+
+  /* The thumbnail beside the game and score; everything else across the card. */
+  .flagCard {
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 12px;
+    padding: 12px;
+  }
+
+  .flagMain {
+    display: contents;
+  }
+
+  .flagMain > * {
+    grid-column: 1 / -1;
+  }
+
+  .flagMain > .flagTop {
+    grid-column: 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .flagActions > button {
+    flex: 1 1 auto;
+  }
+
+  .pushEnd {
+    margin-inline-start: 0;
+  }
+
+  .flagScore {
+    font-size: 1.25rem;
+  }
+
+  .skeletonItem {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+
+  .searchField {
+    flex: 1 1 100%;
+  }
+
+  .searchForm > .button {
+    flex: 1 1 100%;
+  }
+
+  .searchForm > .note {
+    padding-inline-start: 4px;
+  }
+
+  .pickRow > .thumb {
+    width: 88px;
+  }
+
+  .pickRow > .field {
+    flex: 1 1 auto;
+  }
+
+  .bars li {
+    grid-template-columns: minmax(0, 1fr) 2.5em;
+    gap: 4px 10px;
+  }
+
+  .bars li > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .playerRow {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .playerRow > button {
+    grid-column: 1 / -1;
+  }
+
+  .settings {
+    padding: 2px 12px 12px;
+  }
+
+  .master {
+    padding: 12px;
+  }
+
+  .dialogActions > button {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- Themes ---------- */
+
+[data-theme='cartoon'] :is(.card, .tabs, .flagCard, .playerRow, .toast, .settings) {
+  border-color: var(--border);
+}
+
+[data-theme='cartoon'] :is(.card, .tabs, .flagCard) {
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='cartoon'] :is(.button, .plain, .danger, .dangerSolid, .approve) {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='arcade']
+  :is(
+    .card,
+    .stat,
+    .tabs,
+    .tab,
+    .badge,
+    .button,
+    .plain,
+    .danger,
+    .dangerSolid,
+    .approve,
+    .pill,
+    .flagCard,
+    .thumb,
+    .tableWrap,
+    .searchField,
+    .field input,
+    .field select,
+    .playerRow,
+    .avatar,
+    .settings,
+    .numberGrid,
+    .comment,
+    .bar,
+    .meter,
+    .toast,
+    .errorCard,
+    .errorIcon,
+    .dialogIcon,
+    .saveBar,
+    .switch,
+    .switchKnob,
+    .dialog
+  ) {
   border-radius: 0;
+}
+
+[data-theme='arcade'] :is(.button, .plain, .danger, .dangerSolid, .approve) {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] .plain {
+  background: var(--surface-raised);
+}
+
+[data-theme='arcade'] .danger {
+  border-color: #000;
+}
+
+[data-theme='arcade'] :is(.tabs, .card, .flagCard) {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] .tab {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] :is(.flagGame, .dialogBody h2) {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+[data-theme='arcade'] :is(.flagScore, .statValue, .meterValue strong) {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+[data-theme='arcade'] :is(.subHead h3, .groupTitle, .statLabel, .pill) {
+  font-family: var(--font-display);
+  font-size: 8px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+[data-theme='arcade'] .settings h3 {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+[data-theme='arcade'] .masterText strong {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  line-height: 1.6;
 }

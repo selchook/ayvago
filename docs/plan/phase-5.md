@@ -83,6 +83,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.52 | Room and table pages polish: a header with the game's card art, an eyebrow, the code and visibility as chips and framed links; the waiting card with Create / Invite / Play steps, the code as key caps, Copy link / Copy code / Share with "Copied" feedback, player cards (character, level, You / Host tags, presence) facing off with "VS" or in a seat grid, a calm waiting line; table settings as segmented controls and switch rows; a match bar over the game; friendly error cards; a polished leave dialog (owner request) | ✅ code |
 | 5.53 | Mouse drag on the horizontal rows: shelves, the home spotlight and the category chip rows can be grabbed with the mouse and dragged sideways, gliding on to a snap point after release; a drag never opens the tile it ends on (owner request) | ✅ code |
 | 5.54 | Sign-in and sign-up polish: one sign-in panel in the account menu, on the signed-out profile and in a guest's "Save your progress" card (signing in creates the account; what an account brings; the terms line), full-width 48 px provider buttons with an "Opening Google…" state, failures as an alert with Retry, the same-email case as two steps, and a welcome note after signing in (owner request) | ✅ code |
+| 5.55 | Admin panel polish: a hero with an overview of the numbers the panel already has, an accessible tab strip with icons, a count badge and the tab kept in the address, flagged scores as review cards with game art, reason chips and Approve / Reject / Ban (asked in a dialog), a filter, thumbnails, vote icons and a sticky header on the games table, player rows with chips and a ban confirmation, App Check and ads as setting cards with status pills, skeletons, error cards with Retry, toasts and a tidy not-admin state (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -3949,3 +3950,109 @@ note, in Minimal light and dark, Cartoon and Arcade, at 1440 px and 390 px, plus
 phones and Turkish, with no horizontal scroll and the menu inside the screen.
 
 **Open.** Nothing.
+
+## 5.55 Admin panel polish ✅ code
+The owner asked to polish the admin panel (`/admin`) in the visual language of slices 5.40–5.53,
+reusing their parts. It is an internal tool, so clarity and density come first. UI only: the
+Firestore reads and writes, the callables (`reviewScoreFlag`, `setPlayerBan`, `getAppCheckStatus`,
+`setAppCheckMode`, `getPlayReport`), the ads settings document, the rules, the `admin` claim and the
+functions are unchanged. The page stays `noindex`.
+
+- **Hero and overview** (`ListHero` from 5.47 with its `children` row): a shield in the icon tile,
+  "Admin panel" as the `h1`, a one-line intro and a row of stat cards built only from data the
+  panel already has: flagged scores to review (warning edge while any wait), live games (from the
+  catalog), and, once their tabs have loaded, the plays of the last 7 days over every game, the App
+  Check mode and the ads switch. Each card opens its tab.
+- **Tabs** (`admin-view.tsx`, logic in `lib/admin/panel.ts`): a labelled `tablist` with an icon per
+  tab and the number of flags to review as a badge (with a spoken "4 scores to review"), one tab
+  stop (roving `tabindex`), the arrow keys (wrapping, swapped right to left), Home and End with
+  automatic activation, `aria-controls` / `aria-labelledby` between tabs and panels. The tab is kept
+  in the address (`?tab=games`; the default flags tab is left out, other parameters kept) with
+  `history.replaceState` and read after hydration. The strip sticks under the top bar from 960 px
+  and scrolls sideways on phones. A tab's panel mounts when first opened and then stays (hidden),
+  so its data, filter, search results and report survive a switch without loading again.
+- **Flagged scores** (`flags-panel.tsx`): review cards with the game's card art (`GameThumb` over
+  the catalog's `CoverArt`: card, else cover, else the generated gradient), the game as an `h3`, the
+  score large in the game's format, the player with a Guest chip, the date, the run lengths, the
+  reasons as warning chips (an unknown reason as it came) and "used a continue". Approve (green,
+  filled), Reject (neutral) and Ban (red outline) sit under a divider; every action waits while one
+  runs. Ban opens a confirmation dialog (`ConfirmDialog`, the ads panel's native modal generalized:
+  focus on Cancel, Escape and the backdrop cancel) that says what a ban removes. The result shows as
+  a toast at the bottom of the screen (6 s, held while hovered; errors stay until closed) over a
+  status line that stays in the page. No flags: the 5.47 `EmptyState` with a shield, "Nothing to
+  review" and a "Check again" button.
+- **Games table** (`games-panel.tsx`): a filter field (accent-, case- and Turkish-insensitive, on
+  the name and the id, Escape clears) with "12 of 110 games" in a status line, a 64 px thumbnail
+  and the id under each name, plays, votes as thumb icons in green and red with the share liked
+  (visually hidden "Likes" / "Dislikes"; the emoji are gone), quality and trend, all numbers
+  right-aligned with tabular figures. The 5.25 sortable headings now always show a faint double
+  arrow, the active one the accent arrow, with `aria-sort`.
+- **Tables** (games and the play report): zebra rows, a row hover, a header that stays in view
+  inside a 720 px scroll box for long tables, and sideways scrolling inside the card on phones,
+  never the page. The play report got the section header with a chart icon, icons on Run report
+  and Download CSV, a skeleton on the first run and the failure as an error card (with the
+  function's detail).
+- **Feedback**: the game picker with the game's thumbnail and the site's chevron, the form count
+  as a pill, the reasons as bars scaled to the most picked one, the comments as quote cards, and
+  "No negative feedback in the last 14 days".
+- **Players** (`players-panel.tsx`): a large search field (`role="search"`, the hint under it),
+  results as rows with an avatar tile, the name with Guest and Banned chips, the uid in monospace
+  and the joined date. Ban (red) now asks first in the same dialog; Lift ban stays one click. No
+  result: the empty state with spelling help and "Clear search", which focuses the field.
+- **App Check** (`app-check-panel.tsx`): a setting card with a Monitoring / Enforcing pill in the
+  header and the profile's `SettingRow` (5.45): Mode with its explanation and the actions, and
+  Verified sessions with the share large, "368 of 412 sessions", a bar with a mark at the 95% that
+  enforcing needs (green when ready, warning colour otherwise) and the readiness line with an icon.
+  The slice 2.4 sentence stays for screen readers (`data-testid="appcheck-share"`). Enforcing now always
+  asks in the dialog; "Enforce anyway" (not ready) asks in the danger colour with the warning.
+  Back to monitoring is one click.
+- **Ads** (`ads-panel.tsx`): the section header with an ON / OFF pill, the master switch and the
+  status box (now with an icon) as before, the formats and setup checkboxes as `SettingRow`s with
+  the profile's switches (a checkbox with `role="switch"`), the caps in a framed grid, a save bar
+  that sticks to the bottom of the screen while there are unsaved changes, and the change history
+  with ON / OFF pills. "Turn ads on?" uses the shared dialog.
+- **States**: skeletons in the shape of what loads (cards, rows or a card, a soft shimmer
+  only when motion is welcome) with a hidden status line; load failures as an error card with an
+  icon and Retry (it reloads the same read); while the account loads, a skeleton. Not an admin: the
+  `EmptyState` with a lock, "Admins only", the existing text and "Refresh access" for a signed-in
+  account, "Sign in" (the profile page) for a guest or a signed-out visitor, "Go to the home page"
+  where accounts are off.
+- **Themes and phones**: semantic tokens only. Cartoon gets its ink outline and offset shadow on
+  the cards, tab strip and buttons; Arcade square corners, 3 px ink edges, hard shadows and the
+  pixel font on the tabs, buttons, pills, scores and stat values. On phones (≤ 639 px) the overview
+  is two columns, the tab strip scrolls, review cards keep a 96 px thumbnail with the actions across
+  the card, player rows put the action under the name, and the dialog's buttons share the width; no
+  horizontal page scroll at 390 px. Reduced motion turns off the transitions, the lifts, the
+  shimmer and the toast's slide-in.
+
+**Deviations.** The flagged scores now load with the panel whatever tab the address opens (they
+were the default tab's own load), so the tab's badge and the overview are always right; the other
+tabs still load when first opened, and now only once per visit. There is no undo after a review:
+`reviewScoreFlag` has no reverse, so a toast reports the result instead. The overview shows no
+"players found" number (a search result is not a panel-wide number). The player ban gained a
+confirmation it did not have; enforcing App Check when ready gained one too. The play report's
+tables keep their columns and order.
+
+**Tests.** `lib/admin/panel.test.ts` (the tab in the address: parsing, fallbacks, other parameters
+kept, the default left out, round trips; the tab list's keys with wrapping, Home / End, right to
+left and other keys; the games filter with Turkish letters, ids, every word and the given order;
+the verified share; the flags left after approve, reject and ban; known reasons) and
+`components/admin/admin-panel.test.tsx` (the hero's `h1` and the overview of known numbers only,
+the tab list's roles, one tab stop, `aria-controls` and the badge's spoken count, opened panels
+only with the others hidden, review cards with score, player, run lengths, reason chips and three
+actions, disabled while one runs, a retired game by its id, the empty state, the danger dialog with
+Cancel first, the games table's numbers, vote labels and no emoji, the filter's count and no-match
+row, player rows with chips and the right action, the empty search, the App Check card not ready,
+ready and enforcing, feedback bars and comments, the not-admin actions, Turkish throughout);
+`play-report.test.tsx` mocks the locale-aware `Link` now that the report has a section header.
+Web tests (555), `pnpm format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build`
+pass. Playwright: the arrow keys, Home and End move the selection and focus and write `?tab=`, a
+reload with `?tab=games` opens that tab. Screenshots before and after with the studio's card art and
+a temporary fixture (an admin account and fixture data injected into the panel's loaders; removed
+before the commit): every tab, the filtered games table, the empty flags state, the ban and App
+Check confirmations, a toast, a load failure, the loading state, no players found, the not-admin
+state and Turkish, in Minimal light and dark, Cartoon and Arcade, at 1440 px and on a 390 px phone,
+with no horizontal scroll.
+
+**Still open.** Undo for reviews (needs a reverse in `reviewScoreFlag`); paging past the 50 newest
+flags; a "players found" or "banned players" list (needs a query of its own).

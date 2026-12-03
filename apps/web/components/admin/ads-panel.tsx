@@ -7,12 +7,18 @@ import {
   type AdSettings,
 } from '@ayvago/shared';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAccount } from '@/lib/account/store';
 import { loadAdsAdmin, saveAdSettings, type AdsAdminState } from '@/lib/admin/ads';
 import { ADSENSE_BANNER_SLOT, ADSENSE_CLIENT, PRIVACY_CONTACT } from '@/lib/ads/config';
 import { adStatus } from '@/lib/ads/policy';
 import { firebaseEnabled } from '@/lib/firebase/client';
+import profile from '../account/profile.module.css';
+import { SettingRow } from '../account/setting-row';
+import { ShelfHeader } from '../catalog/shelf-header';
+import { CheckIcon } from '../icons';
+import { AlertIcon, MegaphoneIcon } from './admin-icons';
+import { ConfirmDialog, LoadError, Pill, Skeleton, Toast, useToast } from './admin-parts';
 import styles from './admin.module.css';
 
 const FORMAT_FLAGS = ['rewarded', 'interstitial', 'banner'] as const;
@@ -29,7 +35,7 @@ const NUMBERS: AdNumberSetting[] = [
  * Ads (Phase 3, docs/adr/0023-ads-behind-an-admin-switch.md): the master switch, the formats,
  * caps and test mode, what is still missing before an ad can show, and who changed it last.
  */
-export function AdsPanel() {
+export function AdsPanel({ onEnabled }: { onEnabled?: (on: boolean) => void }) {
   const t = useTranslations('admin.ads');
   const ta = useTranslations('admin');
   const format = useFormatter();
@@ -39,7 +45,7 @@ export function AdsPanel() {
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmOn, setConfirmOn] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const { toast, show, close } = useToast();
 
   const load = useCallback(() => {
     setError(false);
@@ -54,6 +60,10 @@ export function AdsPanel() {
       });
   }, []);
   useEffect(load, [load]);
+  const enabled = data?.settings.enabled;
+  useEffect(() => {
+    if (enabled !== undefined) onEnabled?.(enabled);
+  }, [enabled, onEnabled]);
 
   const adminName =
     account.status === 'signedIn'
@@ -62,23 +72,30 @@ export function AdsPanel() {
 
   async function save(next: AdSettings, done: string) {
     setBusy(true);
-    setMessage(null);
+    close();
     try {
       const state = await saveAdSettings(next, adminName);
       setData(state);
       setForm((current) => (current ? { ...current, enabled: state.settings.enabled } : current));
-      setMessage(done);
+      show(done);
     } catch (e) {
       console.warn('[admin] ads settings failed to save', e);
-      setMessage(ta('actionFailed'));
+      show(ta('actionFailed'), 'error');
     } finally {
       setBusy(false);
       setConfirmOn(false);
     }
   }
 
-  if (error) return <p className={styles.note}>{ta('loadFailed')}</p>;
-  if (!data || !form) return <p role="status">{ta('loading')}</p>;
+  if (error || !data || !form) {
+    return (
+      <section className={styles.card} aria-labelledby="ads-heading" data-testid="ads-panel">
+        <ShelfHeader headingId="ads-heading" title={t('title')} icon={<MegaphoneIcon />} />
+        <p className={styles.note}>{t('intro')}</p>
+        {error ? <LoadError onRetry={load} /> : <Skeleton kind="card" />}
+      </section>
+    );
+  }
 
   const saved = data.settings;
   const on = saved.enabled;
@@ -108,7 +125,12 @@ export function AdsPanel() {
 
   return (
     <section className={styles.card} aria-labelledby="ads-heading" data-testid="ads-panel">
-      <h2 id="ads-heading">{t('title')}</h2>
+      <div className={styles.panelHead}>
+        <ShelfHeader headingId="ads-heading" title={t('title')} icon={<MegaphoneIcon />} />
+        <Pill tone={on ? 'success' : 'neutral'} testId="ads-pill">
+          {on ? t('on') : t('off')}
+        </Pill>
+      </div>
       <p className={styles.note}>{t('intro')}</p>
 
       <div className={styles.master} data-on={on}>
@@ -135,29 +157,28 @@ export function AdsPanel() {
       </div>
 
       <div className={styles.status} data-testid="ads-status" data-live={on && status.live}>
-        {on && status.live ? (
-          <p>
-            <strong>{t('status.live')}</strong>
-          </p>
-        ) : (
+        <p className={styles.statusTitle}>
+          {on && status.live ? <CheckIcon size={18} /> : <AlertIcon size={18} />}
+          <strong>
+            {on && status.live
+              ? t('status.live')
+              : on
+                ? t('status.onButBlocked')
+                : t('status.offTitle')}
+          </strong>
+        </p>
+        {!(on && status.live) && missing.length > 0 ? (
           <>
-            <p>
-              <strong>{on ? t('status.onButBlocked') : t('status.offTitle')}</strong>
-            </p>
-            {missing.length > 0 ? (
-              <>
-                {on ? null : <p>{t('status.missing')}</p>}
-                <ul className={styles.statusList}>
-                  {missing.map((blocker) => (
-                    <li key={blocker} data-kind="blocker">
-                      {t(`status.blockers.${blocker}`)}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
+            {on ? null : <p>{t('status.missing')}</p>}
+            <ul className={styles.statusList}>
+              {missing.map((blocker) => (
+                <li key={blocker} data-kind="blocker">
+                  {t(`status.blockers.${blocker}`)}
+                </li>
+              ))}
+            </ul>
           </>
-        )}
+        ) : null}
         {status.warnings.length > 0 ? (
           <ul className={styles.statusList}>
             {status.warnings.map((warning) => (
@@ -169,12 +190,6 @@ export function AdsPanel() {
         ) : null}
       </div>
 
-      {message ? (
-        <p role="status" className={styles.message}>
-          {message}
-        </p>
-      ) : null}
-
       <form
         className={styles.adsForm}
         onSubmit={(event) => {
@@ -182,29 +197,34 @@ export function AdsPanel() {
           if (!invalid) void save({ ...form, enabled: saved.enabled }, t('saved'));
         }}
       >
-        <fieldset className={styles.fieldset}>
-          <legend>{t('formats.title')}</legend>
-          {FORMAT_FLAGS.map((key) => (
-            <label key={key} className={styles.check}>
-              <input
-                type="checkbox"
-                checked={form[key]}
-                onChange={(event) => setFlag(key, event.target.checked)}
-              />
-              <span>
-                {t(`formats.${key}`)}
-                <span className={styles.note}> · {t(`formats.${key}Hint`)}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <div className={styles.settingsGroup}>
+          <h3 className={styles.groupTitle}>{t('formats.title')}</h3>
+          <div className={styles.settings}>
+            {FORMAT_FLAGS.map((key) => (
+              <SettingRow
+                key={key}
+                title={t(`formats.${key}`)}
+                titleId={`ads-${key}`}
+                hint={t(`formats.${key}Hint`)}
+                hintId={`ads-${key}-hint`}
+              >
+                <FlagSwitch
+                  checked={form[key]}
+                  labelledBy={`ads-${key}`}
+                  describedBy={`ads-${key}-hint`}
+                  onChange={(value) => setFlag(key, value)}
+                />
+              </SettingRow>
+            ))}
+          </div>
+        </div>
 
-        <fieldset className={styles.fieldset}>
-          <legend>{t('caps.title')}</legend>
+        <div className={styles.settingsGroup}>
+          <h3 className={styles.groupTitle}>{t('caps.title')}</h3>
           <div className={styles.numberGrid}>
             {NUMBERS.map((key) => (
               <label key={key} className={styles.field}>
-                {t(`caps.${key}`)}
+                <span className={styles.fieldLabel}>{t(`caps.${key}`)}</span>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -219,26 +239,31 @@ export function AdsPanel() {
             ))}
           </div>
           <p className={styles.note}>{t('caps.rewardAmountHint')}</p>
-        </fieldset>
+        </div>
 
-        <fieldset className={styles.fieldset}>
-          <legend>{t('setup.title')}</legend>
-          {OTHER_FLAGS.map((key) => (
-            <label key={key} className={styles.check}>
-              <input
-                type="checkbox"
-                checked={form[key]}
-                onChange={(event) => setFlag(key, event.target.checked)}
-              />
-              <span>
-                {t(`setup.${key}`)}
-                <span className={styles.note}> · {t(`setup.${key}Hint`)}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <div className={styles.settingsGroup}>
+          <h3 className={styles.groupTitle}>{t('setup.title')}</h3>
+          <div className={styles.settings}>
+            {OTHER_FLAGS.map((key) => (
+              <SettingRow
+                key={key}
+                title={t(`setup.${key}`)}
+                titleId={`ads-${key}`}
+                hint={t(`setup.${key}Hint`)}
+                hintId={`ads-${key}-hint`}
+              >
+                <FlagSwitch
+                  checked={form[key]}
+                  labelledBy={`ads-${key}`}
+                  describedBy={`ads-${key}-hint`}
+                  onChange={(value) => setFlag(key, value)}
+                />
+              </SettingRow>
+            ))}
+          </div>
+        </div>
 
-        <div className={styles.actions}>
+        <div className={styles.saveBar} data-dirty={dirty || undefined}>
           <button
             type="submit"
             className={styles.button}
@@ -248,7 +273,6 @@ export function AdsPanel() {
           >
             {busy ? t('saving') : t('save')}
           </button>
-          {!dirty && !busy ? <span className={styles.note}>{t('noChanges')}</span> : null}
           {dirty ? (
             <button
               type="button"
@@ -259,12 +283,13 @@ export function AdsPanel() {
               {t('discard')}
             </button>
           ) : null}
-          {invalid ? <span className={styles.note}>{t('invalid')}</span> : null}
+          {!dirty && !busy ? <span className={styles.note}>{t('noChanges')}</span> : null}
+          {invalid ? <span className={styles.warn}>{t('invalid')}</span> : null}
         </div>
       </form>
 
       <div className={styles.audit} data-testid="ads-audit">
-        <h3>{t('audit.title')}</h3>
+        <h3 className={styles.groupTitle}>{t('audit.title')}</h3>
         {last ? (
           <>
             <p>
@@ -273,95 +298,65 @@ export function AdsPanel() {
                 time: format.dateTime(last.at, { dateStyle: 'medium', timeStyle: 'short' }),
               })}
             </p>
-            <ul className={styles.auditList}>
+            <ol className={styles.auditList}>
               {data.history.map((entry) => (
                 <li key={entry.id}>
-                  {format.dateTime(entry.at, { dateStyle: 'medium', timeStyle: 'short' })} ·{' '}
-                  {entry.name} · {entry.enabled ? t('on') : t('off')}
+                  <Pill tone={entry.enabled ? 'success' : 'neutral'}>
+                    {entry.enabled ? t('on') : t('off')}
+                  </Pill>
+                  <span>{entry.name}</span>
+                  <time dateTime={new Date(entry.at).toISOString()} className={styles.note}>
+                    {format.dateTime(entry.at, { dateStyle: 'medium', timeStyle: 'short' })}
+                  </time>
                 </li>
               ))}
-            </ul>
+            </ol>
           </>
         ) : (
           <p className={styles.note}>{data.exists ? t('audit.unknown') : t('audit.never')}</p>
         )}
       </div>
 
-      <ConfirmOnDialog
+      <ConfirmDialog
         open={confirmOn}
         busy={busy}
-        blocked={missing.length}
+        testId="ads-confirm"
+        title={t('confirm.title')}
+        body={t('confirm.body')}
+        warning={missing.length > 0 ? t('confirm.blocked', { count: missing.length }) : undefined}
+        confirmLabel={t('confirm.confirm')}
+        cancelLabel={t('confirm.cancel')}
         onConfirm={() => save({ ...saved, enabled: true }, t('turnedOn'))}
         onCancel={() => setConfirmOn(false)}
       />
+      <Toast toast={toast} onClose={close} />
     </section>
   );
 }
 
-/** "Turn ads on?" A native modal dialog; Escape or the backdrop cancel. Focus starts on Cancel. */
-function ConfirmOnDialog({
-  open,
-  busy,
-  blocked,
-  onConfirm,
-  onCancel,
+/** An on/off setting as the profile page's switch (slice 5.45): a checkbox with the switch role. */
+function FlagSwitch({
+  checked,
+  labelledBy,
+  describedBy,
+  onChange,
 }: {
-  open: boolean;
-  busy: boolean;
-  /** How many setup steps are still missing (ads stay invisible until they are done). */
-  blocked: number;
-  onConfirm: () => void;
-  onCancel: () => void;
+  checked: boolean;
+  labelledBy: string;
+  describedBy: string;
+  onChange: (checked: boolean) => void;
 }) {
-  const t = useTranslations('admin.ads.confirm');
-  const ref = useRef<HTMLDialogElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      cancelRef.current?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
-
   return (
-    <dialog
-      ref={ref}
-      className={styles.dialog}
-      aria-labelledby="ads-confirm-title"
-      aria-describedby="ads-confirm-body"
-      data-testid="ads-confirm"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!busy) onCancel();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !busy) onCancel();
-      }}
-    >
-      <div className={styles.dialogBody}>
-        <h2 id="ads-confirm-title">{t('title')}</h2>
-        <p id="ads-confirm-body">{t('body')}</p>
-        {blocked > 0 ? <p className={styles.warn}>{t('blocked', { count: blocked })}</p> : null}
-        <div className={styles.actions}>
-          <button
-            ref={cancelRef}
-            type="button"
-            className={styles.plain}
-            disabled={busy}
-            onClick={onCancel}
-          >
-            {t('cancel')}
-          </button>
-          <button type="button" className={styles.button} disabled={busy} onClick={onConfirm}>
-            {t('confirm')}
-          </button>
-        </div>
-      </div>
-    </dialog>
+    <span className={profile.switch}>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span className={profile.switchTrack} aria-hidden="true" />
+    </span>
   );
 }

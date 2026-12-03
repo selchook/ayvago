@@ -674,3 +674,6 @@ without a filter, which needs no index.
 ## 5.54 Sign-in and sign-up polish
 **Nothing to set up.** Merging deploys the web app. The sign-in providers, the Facebook switch
 (`NEXT_PUBLIC_FACEBOOK_SIGN_IN`, setup §5.33) and Firebase are unchanged.
+
+## 5.55 Admin panel polish
+**Nothing to set up.** Merging deploys the web app; no rules, functions or indexes change.

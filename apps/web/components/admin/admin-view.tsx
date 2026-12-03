@@ -1,40 +1,65 @@
 'use client';
 
-import { NEGATIVE_REASONS, likePercent } from '@ayvago/shared';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  appCheckStatus,
-  findPlayers,
-  gameFeedback,
-  gameNumbers,
-  pendingFlags,
-  reviewFlag,
-  setAppCheckMode,
-  setBan,
-  type AppCheckStatus,
-  type Feedback,
-  type GameNumbers,
-  type PlayerSummary,
-  type ScoreFlag,
-} from '@/lib/admin/queries';
+import type { GameCategory } from '@ayvago/shared';
+import { useFormatter, useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { refreshClaims, useAccount } from '@/lib/account/store';
-import { formatScore, type ScoreFormat } from '@/lib/format';
+import {
+  ADMIN_TABS,
+  DEFAULT_TAB,
+  parseTab,
+  tabKeyTarget,
+  withTab,
+  type AdminTab,
+} from '@/lib/admin/panel';
+import { pendingFlags, type AppCheckStatus } from '@/lib/admin/queries';
+import type { ScoreFormat } from '@/lib/format';
+import { EmptyState } from '../catalog/empty-state';
+import { ListHero } from '../catalog/list-hero';
+import { JoystickIcon, LockIcon, UsersIcon } from '../icons';
 import { AdsPanel } from './ads-panel';
+import { AppCheckPanel } from './app-check-panel';
+import { ChartIcon, FlagIcon, MegaphoneIcon, MessageIcon, ShieldIcon } from './admin-icons';
+import { Skeleton, useLoad } from './admin-parts';
 import styles from './admin.module.css';
+import { FeedbackPanel } from './feedback-panel';
+import { FlagsPanel } from './flags-panel';
+import { GamesPanel } from './games-panel';
 import { PlayReportPanel } from './play-report';
-import { SortableTh } from './sortable-th';
-import { useTableSort } from './use-table-sort';
+import { PlayersPanel } from './players-panel';
 
-export type AdminGame = { gameId: string; title: string; scoreFormat: ScoreFormat };
+export type AdminGame = {
+  gameId: string;
+  title: string;
+  scoreFormat: ScoreFormat;
+  /** Card art in the page's language and the cover (slice 5.55 thumbnails). */
+  art: { category: GameCategory; card: string | null; card2x: string | null; cover: string | null };
+};
 
-type Tab = 'flags' | 'games' | 'report' | 'feedback' | 'players' | 'appCheck' | 'ads';
-// Reasons finishSession records on a flag (firebase/functions/src/sessions.ts judgeRun).
-const FLAG_REASONS = ['too-fast', 'max-score', 'duration-mismatch', 'outlier'] as const;
-type FlagReason = (typeof FLAG_REASONS)[number];
-const TABS: Tab[] = ['flags', 'games', 'report', 'feedback', 'players', 'appCheck', 'ads'];
+const TAB_ICONS: Record<AdminTab, ReactNode> = {
+  flags: <FlagIcon size={18} />,
+  games: <JoystickIcon size={18} />,
+  report: <ChartIcon size={18} />,
+  feedback: <MessageIcon size={18} />,
+  players: <UsersIcon size={18} />,
+  appCheck: <ShieldIcon size={18} />,
+  ads: <MegaphoneIcon size={18} />,
+};
 
-/** Admin panel v1 (docs/plan/phase-2.md §2.3). Visible only with the `admin` claim. */
+/** What the overview knows: each value only once its tab has loaded it (no extra reads). */
+export type Overview = {
+  flags: number | null;
+  games: number;
+  plays7d: number | null;
+  appCheck: AppCheckStatus['mode'] | null;
+  adsOn: boolean | null;
+};
+
+/**
+ * Admin panel (docs/plan/phase-2.md §2.3; polished in slice 5.55). Visible only with the `admin`
+ * claim. The flagged scores load with the page (the default tab, and the tab's count badge); every
+ * other tab loads when first opened and keeps its data while the admin switches tabs.
+ */
 export function AdminView({
   games,
   titles,
@@ -43,489 +68,304 @@ export function AdminView({
   /** Titles of every catalog game by id, live or not (the play report covers retired games too). */
   titles: Record<string, string>;
 }) {
-  const t = useTranslations('admin');
   const account = useAccount();
-  const [tab, setTab] = useState<Tab>('flags');
   const [checking, setChecking] = useState(false);
+  const admin = account.status === 'signedIn' && account.isAdmin;
 
-  if (account.status === 'loading') return <p role="status">{t('loading')}</p>;
-  if (account.status !== 'signedIn' || !account.isAdmin) {
+  if (account.status === 'loading') return <AdminLoading />;
+  if (!admin) {
     return (
-      <div className={styles.card}>
-        <h1>{t('title')}</h1>
-        <p>{t('notAdmin')}</p>
-        {account.status === 'signedIn' && !account.isGuest ? (
-          <button
-            type="button"
-            className={styles.button}
-            disabled={checking}
-            onClick={async () => {
-              setChecking(true);
-              await refreshClaims().catch(() => undefined);
-              setChecking(false);
-            }}
-          >
-            {t('refreshAccess')}
-          </button>
-        ) : null}
-      </div>
+      <NotAdmin
+        canRefresh={account.status === 'signedIn' && !account.isGuest}
+        signedOut={
+          account.status === 'signedOut' || (account.status === 'signedIn' && account.isGuest)
+        }
+        checking={checking}
+        onRefresh={async () => {
+          setChecking(true);
+          await refreshClaims().catch(() => undefined);
+          setChecking(false);
+        }}
+      />
     );
   }
+  return <AdminPanel games={games} titles={titles} />;
+}
+
+function AdminPanel({ games, titles }: { games: AdminGame[]; titles: Record<string, string> }) {
+  const [tab, setTab] = useState<AdminTab>(DEFAULT_TAB);
+  // Tabs opened so far stay mounted (hidden), so their data and state survive a tab switch.
+  const [opened, setOpened] = useState<Set<AdminTab>>(() => new Set([DEFAULT_TAB]));
+  const flags = useLoad(pendingFlags);
+  const [plays7d, setPlays7d] = useState<number | null>(null);
+  const [appCheck, setAppCheck] = useState<AppCheckStatus['mode'] | null>(null);
+  const [adsOn, setAdsOn] = useState<boolean | null>(null);
+
+  const select = useCallback((next: AdminTab) => {
+    setTab(next);
+    setOpened((current) => (current.has(next) ? current : new Set(current).add(next)));
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${withTab(window.location.search, next)}${window.location.hash}`,
+    );
+  }, []);
+
+  // The address's tab, read after hydration (the server renders the default tab).
+  useEffect(() => {
+    const fromAddress = parseTab(window.location.search);
+    if (fromAddress !== DEFAULT_TAB) {
+      setTab(fromAddress);
+      setOpened((current) => new Set(current).add(fromAddress));
+    }
+  }, []);
 
   return (
-    <div className={styles.layout}>
-      <h1>{t('title')}</h1>
-      <div className={styles.tabs} role="tablist" aria-label={t('title')}>
-        {TABS.map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            className={styles.tab}
-            onClick={() => setTab(key)}
-          >
-            {t(`tabs.${key}`)}
-          </button>
-        ))}
-      </div>
-      {tab === 'flags' ? <Flags games={games} /> : null}
-      {tab === 'games' ? <Games games={games} /> : null}
-      {tab === 'report' ? <PlayReportPanel titles={titles} /> : null}
-      {tab === 'feedback' ? <FeedbackPanel games={games} /> : null}
-      {tab === 'players' ? <Players /> : null}
-      {tab === 'appCheck' ? <AppCheckPanel /> : null}
-      {tab === 'ads' ? <AdsPanel /> : null}
-    </div>
-  );
-}
-
-function useLoad<T>(load: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState(false);
-  const reload = useCallback(() => {
-    setError(false);
-    load()
-      .then(setData)
-      .catch((e) => {
-        console.warn('[admin] load failed', e);
-        setError(true);
-      });
-  }, [load]);
-  useEffect(reload, [reload]);
-  return { data, error, setData };
-}
-
-function Flags({ games }: { games: AdminGame[] }) {
-  const t = useTranslations('admin');
-  const locale = useLocale();
-  const format = useFormatter();
-  const { data, error, setData } = useLoad(pendingFlags);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [confirmBan, setConfirmBan] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const game = (id: string) => games.find((g) => g.gameId === id);
-
-  async function act(flag: ScoreFlag, action: 'approve' | 'reject' | 'ban') {
-    setBusy(flag.sessionId);
-    try {
-      await reviewFlag(flag.sessionId, action);
-      setData((current) =>
-        (current ?? []).filter((f) =>
-          action === 'ban' ? f.uid !== flag.uid : f.sessionId !== flag.sessionId,
+    <AdminScreen
+      tab={tab}
+      opened={opened}
+      overview={{
+        flags: flags.data?.length ?? null,
+        games: games.length,
+        plays7d,
+        appCheck,
+        adsOn,
+      }}
+      onSelect={select}
+      panels={{
+        flags: (
+          <FlagsPanel
+            games={games}
+            flags={flags.data}
+            error={flags.error}
+            onReload={flags.reload}
+            onReviewed={(next) => flags.setData((current) => next(current ?? []))}
+          />
         ),
-      );
-      setMessage(t(`flags.done.${action}`, { name: flag.username }));
-    } catch {
-      setMessage(t('actionFailed'));
-    } finally {
-      setBusy(null);
-      setConfirmBan(null);
-    }
-  }
-
-  if (error) return <p className={styles.note}>{t('loadFailed')}</p>;
-  if (!data) return <p role="status">{t('loading')}</p>;
-  return (
-    <section className={styles.card} aria-labelledby="flags-heading">
-      <h2 id="flags-heading">{t('flags.title', { count: data.length })}</h2>
-      <p className={styles.note}>{t('flags.intro')}</p>
-      {message ? (
-        <p role="status" className={styles.message}>
-          {message}
-        </p>
-      ) : null}
-      {data.length === 0 ? <p>{t('flags.empty')}</p> : null}
-      <ul className={styles.list}>
-        {data.map((flag) => {
-          const g = game(flag.gameId);
-          return (
-            <li key={flag.sessionId} className={styles.item}>
-              <div className={styles.itemMain}>
-                <strong>
-                  {g?.title ?? flag.gameId}:{' '}
-                  {formatScore(flag.score, g?.scoreFormat ?? 'number', locale)}
-                </strong>
-                <span>
-                  {flag.username}
-                  {flag.isGuest ? ` · ${t('guest')}` : ''} ·{' '}
-                  {format.dateTime(flag.achievedAt, { dateStyle: 'medium', timeStyle: 'short' })}
-                </span>
-                <span className={styles.note}>
-                  {t('flags.durations', {
-                    server: Math.round(flag.serverDurationMs / 1000),
-                    client: Math.round(flag.durationMs / 1000),
-                  })}
-                </span>
-                <span className={styles.chips}>
-                  {flag.reasons.map((reason) => (
-                    <span key={reason} className={styles.chip}>
-                      {FLAG_REASONS.includes(reason as FlagReason)
-                        ? t(`flags.reasons.${reason as FlagReason}`)
-                        : reason}
-                    </span>
-                  ))}
-                  {flag.continued ? (
-                    <span className={styles.chip}>{t('flags.continued')}</span>
-                  ) : null}
-                </span>
-              </div>
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.button}
-                  disabled={busy !== null}
-                  onClick={() => act(flag, 'approve')}
-                >
-                  {t('flags.approve')}
-                </button>
-                <button
-                  type="button"
-                  className={styles.plain}
-                  disabled={busy !== null}
-                  onClick={() => act(flag, 'reject')}
-                >
-                  {t('flags.reject')}
-                </button>
-                <button
-                  type="button"
-                  className={styles.danger}
-                  disabled={busy !== null}
-                  onClick={() =>
-                    confirmBan === flag.sessionId ? act(flag, 'ban') : setConfirmBan(flag.sessionId)
-                  }
-                >
-                  {confirmBan === flag.sessionId ? t('flags.confirmBan') : t('flags.ban')}
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-function Games({ games }: { games: AdminGame[] }) {
-  const t = useTranslations('admin');
-  const load = useCallback(() => gameNumbers(games.map((g) => g.gameId)), [games]);
-  const { data, error } = useLoad(load);
-  if (error) return <p className={styles.note}>{t('loadFailed')}</p>;
-  if (!data) return <p role="status">{t('loading')}</p>;
-  return (
-    <section className={styles.card} aria-labelledby="games-heading">
-      <h2 id="games-heading">{t('games.title')}</h2>
-      <p className={styles.note}>{t('games.intro')}</p>
-      <GamesTable games={games} data={data} />
-    </section>
-  );
-}
-
-type GameRow = { game: AdminGame; numbers: GameNumbers | undefined };
-
-/** The games and their numbers, in catalog order until a column heading is clicked (slice 5.25). */
-function GamesTable({
-  games,
-  data,
-}: {
-  games: AdminGame[];
-  data: Record<string, GameNumbers | undefined>;
-}) {
-  const t = useTranslations('admin');
-  const format = useFormatter();
-  const rows = useMemo<GameRow[]>(
-    () => games.map((game) => ({ game, numbers: data[game.gameId] })),
-    [games, data],
-  );
-  const sort = useTableSort('games', rows, {
-    game: { kind: 'text', value: (r) => r.game.title },
-    plays7d: { kind: 'number', value: (r) => r.numbers?.plays7d ?? 0 },
-    // all votes cast, likes and dislikes together
-    votes: {
-      kind: 'number',
-      value: (r) => (r.numbers?.likes ?? 0) + (r.numbers?.dislikes ?? 0),
-    },
-    quality: { kind: 'number', value: (r) => r.numbers?.qualityScore ?? null },
-    trend: { kind: 'number', value: (r) => r.numbers?.trendScore ?? null },
-  });
-  const score = (value: number | null) =>
-    value === null ? '–' : format.number(value, { maximumFractionDigits: 3 });
-  return (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <SortableTh label={t('games.game')} {...sort.heading('game')} />
-            <SortableTh label={t('games.plays7d')} {...sort.heading('plays7d')} />
-            <SortableTh label={t('games.votes')} {...sort.heading('votes')} />
-            <SortableTh label={t('games.quality')} {...sort.heading('quality')} />
-            <SortableTh label={t('games.trend')} {...sort.heading('trend')} />
-          </tr>
-        </thead>
-        <tbody>
-          {sort.rows.map(({ game: g, numbers: n }) => {
-            const percent = n ? likePercent(n.likes, n.dislikes) : null;
-            return (
-              <tr key={g.gameId}>
-                <th scope="row">{g.title}</th>
-                <td>{format.number(n?.plays7d ?? 0)}</td>
-                <td>
-                  👍 {format.number(n?.likes ?? 0)} · 👎 {format.number(n?.dislikes ?? 0)}
-                  {percent !== null ? ` (${percent}%)` : ''}
-                </td>
-                <td>{score(n?.qualityScore ?? null)}</td>
-                <td>{score(n?.trendScore ?? null)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function FeedbackPanel({ games }: { games: AdminGame[] }) {
-  const t = useTranslations('admin');
-  const tv = useTranslations('vote');
-  const format = useFormatter();
-  const [gameId, setGameId] = useState(games[0]?.gameId ?? '');
-  const load = useCallback(() => gameFeedback(gameId), [gameId]);
-  const { data, error } = useLoad<Feedback>(load);
-  return (
-    <section className={styles.card} aria-labelledby="feedback-heading">
-      <h2 id="feedback-heading">{t('feedback.title')}</h2>
-      <label className={styles.field}>
-        <span>{t('games.game')}</span>
-        <select value={gameId} onChange={(event) => setGameId(event.target.value)}>
-          {games.map((g) => (
-            <option key={g.gameId} value={g.gameId}>
-              {g.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      {error ? <p className={styles.note}>{t('loadFailed')}</p> : null}
-      {!data && !error ? <p role="status">{t('loading')}</p> : null}
-      {data ? (
-        <>
-          <p>{t('feedback.count', { count: data.count })}</p>
-          <ul className={styles.bars}>
-            {NEGATIVE_REASONS.map((reason) => (
-              <li key={reason}>
-                <span>{tv(`reasons.${reason}`)}</span>
-                <meter min={0} max={Math.max(1, data.count)} value={data.reasons[reason]} />
-                <span>{format.number(data.reasons[reason])}</span>
-              </li>
-            ))}
-          </ul>
-          <h3>{t('feedback.comments')}</h3>
-          {data.comments.length === 0 ? (
-            <p className={styles.note}>{t('feedback.noComments')}</p>
-          ) : null}
-          <ul className={styles.list}>
-            {data.comments.map((comment, i) => (
-              <li key={i} className={styles.comment}>
-                <q>{comment.text}</q>
-                <span className={styles.note}>
-                  {format.dateTime(comment.at, { dateStyle: 'medium' })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-    </section>
-  );
-}
-
-function Players() {
-  const t = useTranslations('admin');
-  const format = useFormatter();
-  const [term, setTerm] = useState('');
-  const [results, setResults] = useState<PlayerSummary[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-
-  async function search(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setMessage(null);
-    setResults(await findPlayers(term).catch(() => []));
-    setBusy(false);
-  }
-
-  async function toggle(player: PlayerSummary) {
-    setBusy(true);
-    try {
-      await setBan(player.uid, !player.banned);
-      setResults((current) =>
-        (current ?? []).map((p) => (p.uid === player.uid ? { ...p, banned: !p.banned } : p)),
-      );
-      setMessage(
-        t(player.banned ? 'players.unbanned' : 'players.banned', { name: player.username }),
-      );
-    } catch {
-      setMessage(t('actionFailed'));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section className={styles.card} aria-labelledby="players-heading">
-      <h2 id="players-heading">{t('players.title')}</h2>
-      <form className={styles.search} onSubmit={search}>
-        <label className={styles.field}>
-          <span>{t('players.search')}</span>
-          <input value={term} onChange={(event) => setTerm(event.target.value)} />
-        </label>
-        <button type="submit" className={styles.button} disabled={busy || !term.trim()}>
-          {t('players.find')}
-        </button>
-      </form>
-      {message ? (
-        <p role="status" className={styles.message}>
-          {message}
-        </p>
-      ) : null}
-      {results && results.length === 0 ? <p>{t('players.none')}</p> : null}
-      <ul className={styles.list}>
-        {(results ?? []).map((player) => (
-          <li key={player.uid} className={styles.item}>
-            <div className={styles.itemMain}>
-              <strong>
-                {player.username}
-                {player.isGuest ? ` · ${t('guest')}` : ''}
-                {player.banned ? ` · ${t('players.bannedBadge')}` : ''}
-              </strong>
-              <span className={styles.note}>
-                {player.uid}
-                {player.createdAt
-                  ? ` · ${t('players.joined', { date: format.dateTime(player.createdAt, { dateStyle: 'medium' }) })}`
-                  : ''}
-              </span>
-            </div>
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={player.banned ? styles.plain : styles.danger}
-                disabled={busy}
-                onClick={() => toggle(player)}
-              >
-                {player.banned ? t('players.unban') : t('players.ban')}
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+        games: <GamesPanel games={games} onPlays={setPlays7d} />,
+        report: <PlayReportPanel titles={titles} />,
+        feedback: <FeedbackPanel games={games} />,
+        players: <PlayersPanel />,
+        appCheck: <AppCheckPanel onMode={setAppCheck} />,
+        ads: <AdsPanel onEnabled={setAdsOn} />,
+      }}
+    />
   );
 }
 
 /**
- * App Check rollout: the share of the last day's score sessions that carried a verified token,
- * and the switch between monitoring and enforcing (docs/setup/phase-2.md §2).
+ * The panel's drawing (exported for the component test): the hero with the overview, the tab
+ * list and the tab panels opened so far.
  */
-function AppCheckPanel() {
-  const t = useTranslations('admin.appCheck');
+export function AdminScreen({
+  tab,
+  opened,
+  overview,
+  onSelect,
+  panels,
+}: {
+  tab: AdminTab;
+  opened: ReadonlySet<AdminTab>;
+  overview: Overview;
+  onSelect: (tab: AdminTab) => void;
+  panels: Record<AdminTab, ReactNode>;
+}) {
+  const t = useTranslations('admin');
+  return (
+    <div className={styles.layout}>
+      <ListHero title={t('title')} icon={<ShieldIcon size={36} />} intro={t('intro')}>
+        <OverviewCards overview={overview} onSelect={onSelect} />
+      </ListHero>
+      <AdminTabs tab={tab} flags={overview.flags} onSelect={onSelect} />
+      {ADMIN_TABS.map((key) =>
+        opened.has(key) ? (
+          <div
+            key={key}
+            role="tabpanel"
+            id={`admin-panel-${key}`}
+            aria-labelledby={`admin-tab-${key}`}
+            hidden={tab !== key}
+            className={styles.tabPanel}
+          >
+            {panels[key]}
+          </div>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
+/** The overview row: a card per number the panel already has; each opens its tab. */
+function OverviewCards({
+  overview,
+  onSelect,
+}: {
+  overview: Overview;
+  onSelect: (tab: AdminTab) => void;
+}) {
+  const t = useTranslations('admin.overview');
   const ta = useTranslations('admin');
   const format = useFormatter();
-  const { data, error, setData } = useLoad<AppCheckStatus>(appCheckStatus);
-  const [busy, setBusy] = useState(false);
-  const [confirmForce, setConfirmForce] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-
-  async function change(mode: 'monitor' | 'enforce', force = false) {
-    setBusy(true);
-    setMessage(null);
-    try {
-      setData(await setAppCheckMode(mode, force));
-      setMessage(t(mode === 'enforce' ? 'enforced' : 'monitoring'));
-    } catch (e) {
-      const reason = (e as { details?: { reason?: string } }).details?.reason;
-      setMessage(reason === 'not-ready' ? t('notReady') : ta('actionFailed'));
-    } finally {
-      setBusy(false);
-      setConfirmForce(false);
-    }
+  const cards: { tab: AdminTab; label: string; value: string; tone?: string }[] = [];
+  if (overview.flags !== null) {
+    cards.push({
+      tab: 'flags',
+      label: t('flags'),
+      value: format.number(overview.flags),
+      tone: overview.flags > 0 ? 'warning' : 'success',
+    });
   }
-
-  if (error) return <p className={styles.note}>{ta('loadFailed')}</p>;
-  if (!data) return <p role="status">{ta('loading')}</p>;
-  const share = data.sessions > 0 ? data.verified / data.sessions : 0;
+  cards.push({ tab: 'games', label: t('games'), value: format.number(overview.games) });
+  if (overview.plays7d !== null) {
+    cards.push({ tab: 'games', label: t('plays'), value: format.number(overview.plays7d) });
+  }
+  if (overview.appCheck !== null) {
+    cards.push({
+      tab: 'appCheck',
+      label: t('appCheck'),
+      value:
+        overview.appCheck === 'enforce'
+          ? ta('appCheck.statusEnforce')
+          : ta('appCheck.statusMonitor'),
+      tone: overview.appCheck === 'enforce' ? 'success' : 'warning',
+    });
+  }
+  if (overview.adsOn !== null) {
+    cards.push({
+      tab: 'ads',
+      label: t('ads'),
+      value: overview.adsOn ? ta('ads.on') : ta('ads.off'),
+      tone: overview.adsOn ? 'success' : undefined,
+    });
+  }
   return (
-    <section className={styles.card} aria-labelledby="appcheck-heading">
-      <h2 id="appcheck-heading">{t('title')}</h2>
-      <p className={styles.note}>{t('intro')}</p>
-      <p>
-        <strong>{data.mode === 'enforce' ? t('modeEnforce') : t('modeMonitor')}</strong>
-      </p>
-      <p data-testid="appcheck-share">
-        {t('share', {
-          verified: format.number(data.verified),
-          sessions: format.number(data.sessions),
-          percent: format.number(share, { style: 'percent', maximumFractionDigits: 1 }),
-        })}
-      </p>
-      <p className={styles.note}>{data.ready ? t('ready') : t('notReadyHint')}</p>
-      {message ? (
-        <p role="status" className={styles.message}>
-          {message}
-        </p>
-      ) : null}
-      <div className={styles.actions}>
-        {data.mode === 'monitor' ? (
-          <>
-            <button
-              type="button"
-              className={styles.button}
-              disabled={busy || !data.ready}
-              onClick={() => change('enforce')}
-            >
-              {t('enforce')}
-            </button>
-            {!data.ready ? (
-              <button
-                type="button"
-                className={styles.danger}
-                disabled={busy}
-                onClick={() => (confirmForce ? change('enforce', true) : setConfirmForce(true))}
-              >
-                {confirmForce ? t('confirmForce') : t('force')}
-              </button>
-            ) : null}
-          </>
-        ) : (
+    <ul className={styles.overview} aria-label={t('label')} data-testid="admin-overview">
+      {cards.map((card) => (
+        <li key={card.label}>
           <button
             type="button"
-            className={styles.plain}
-            disabled={busy}
-            onClick={() => change('monitor')}
+            className={styles.stat}
+            data-tone={card.tone}
+            onClick={() => onSelect(card.tab)}
           >
-            {t('monitor')}
+            <span className={styles.statValue}>{card.value}</span>
+            <span className={styles.statLabel}>{card.label}</span>
           </button>
-        )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The tab list: icons, the count of flags to review, the arrow keys, Home and End (automatic
+ * activation); one tab stop. Sticky under the top bar on wide screens, a sideways scroll on phones.
+ */
+function AdminTabs({
+  tab,
+  flags,
+  onSelect,
+}: {
+  tab: AdminTab;
+  flags: number | null;
+  onSelect: (tab: AdminTab) => void;
+}) {
+  const t = useTranslations('admin');
+  const list = useRef<HTMLDivElement>(null);
+  const focus = (key: AdminTab) => {
+    const button = list.current?.querySelector<HTMLButtonElement>(`#admin-tab-${key}`);
+    button?.focus();
+    button?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  return (
+    <div className={styles.tabBar}>
+      <div
+        ref={list}
+        className={styles.tabs}
+        role="tablist"
+        aria-label={t('tabsLabel')}
+        onKeyDown={(event) => {
+          const index = ADMIN_TABS.indexOf(tab);
+          const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+          const target = tabKeyTarget(index, event.key, ADMIN_TABS.length, rtl);
+          if (target === null) return;
+          event.preventDefault();
+          const next = ADMIN_TABS[target]!;
+          onSelect(next);
+          focus(next);
+        }}
+      >
+        {ADMIN_TABS.map((key) => {
+          const selected = tab === key;
+          return (
+            <button
+              key={key}
+              id={`admin-tab-${key}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={`admin-panel-${key}`}
+              tabIndex={selected ? 0 : -1}
+              className={styles.tab}
+              onClick={() => onSelect(key)}
+            >
+              {TAB_ICONS[key]}
+              <span>{t(`tabs.${key}`)}</span>
+              {key === 'flags' && flags ? (
+                <span className={styles.badge} data-testid="flags-badge">
+                  {flags}
+                  <span className="visually-hidden">{t('tabCount', { count: flags })}</span>
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
-    </section>
+    </div>
+  );
+}
+
+/** While the account loads: the hero's place and a skeleton. */
+function AdminLoading() {
+  const t = useTranslations('admin');
+  return (
+    <div className={styles.layout} aria-busy="true">
+      <h1 className="visually-hidden">{t('title')}</h1>
+      <Skeleton kind="cards" count={2} />
+    </div>
+  );
+}
+
+/** Not an admin (or not signed in): one tidy card with the way forward. */
+export function NotAdmin({
+  canRefresh,
+  signedOut,
+  checking,
+  onRefresh,
+}: {
+  /** Signed in with an account: the role may have just been granted. */
+  canRefresh: boolean;
+  /** Signed out or a guest: signing in comes first. */
+  signedOut: boolean;
+  checking: boolean;
+  onRefresh: () => void;
+}) {
+  const t = useTranslations('admin');
+  return (
+    <div className={styles.layout} data-testid="admin-denied">
+      <h1 className="visually-hidden">{t('title')}</h1>
+      <EmptyState
+        icon={<LockIcon size={30} />}
+        title={t('notAdminTitle')}
+        text={t('notAdmin')}
+        action={
+          canRefresh
+            ? { onClick: onRefresh, label: t('refreshAccess'), disabled: checking }
+            : signedOut
+              ? { href: '/profile', label: t('signIn') }
+              : { href: '/', label: t('home') }
+        }
+      />
+    </div>
   );
 }

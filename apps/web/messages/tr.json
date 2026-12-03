@@ -472,7 +472,6 @@
     "refreshAccess": "Erişimi yenile",
     "loadFailed": "Bu liste yüklenemedi. Firestore indekslerini kontrol edip tekrar dene.",
     "actionFailed": "İşlem başarısız oldu. Tekrar dene.",
-    "guest": "misafir",
     "sort": {
       "ascending": "{column} sütununa göre artan sırala",
       "descending": "{column} sütununa göre azalan sırala",
@@ -490,13 +489,12 @@
     "flags": {
       "title": "İşaretli skorlar ({count})",
       "intro": "Otomatik kontrollerin beklettiği skorlar. Onaylarsan skor tablolara girer, reddedersen silinir; istersen oyuncuyu engelleyebilirsin.",
-      "empty": "İncelenecek bir şey yok.",
+      "empty": "Son skorların hepsi otomatik kontrollerden geçti. Yeni işaretlenen skorlar burada görünür.",
       "durations": "Oyun süresi: sunucu saatine göre {server} sn, tarayıcının bildirdiği {client} sn",
       "continued": "devam hakkı kullandı",
       "approve": "Onayla",
       "reject": "Reddet",
       "ban": "Oyuncuyu engelle",
-      "confirmBan": "Engellemeyi onayla",
       "reasons": {
         "too-fast": "Saniyede çok fazla puan",
         "max-score": "En yüksek skorun üzerinde",
@@ -507,7 +505,10 @@
         "approve": "{name} adlı oyuncunun skoru onaylandı.",
         "reject": "{name} adlı oyuncunun skoru reddedildi.",
         "ban": "{name} engellendi; skorları ve oyları kaldırıldı."
-      }
+      },
+      "emptyTitle": "İncelenecek bir şey yok",
+      "checkAgain": "Yeniden kontrol et",
+      "reasonsLabel": "İşaretlenme nedenleri"
     },
     "games": {
       "title": "Oyunlar",
@@ -516,7 +517,16 @@
       "plays7d": "Oynanma (7 gün)",
       "votes": "Oylar",
       "quality": "Kalite",
-      "trend": "Trend"
+      "trend": "Trend",
+      "filter": "Oyunları filtrele",
+      "filterPlaceholder": "Ada veya kimliğe göre filtrele",
+      "clearFilter": "Filtreyi temizle",
+      "shown": "{total} oyundan {shown} tanesi",
+      "count": "{count, plural, one {# oyun} other {# oyun}}",
+      "noMatch": "“{query}” ile eşleşen oyun yok.",
+      "likes": "Beğeni",
+      "dislikes": "Beğenmeme",
+      "liked": "%{percent} beğeni"
     },
     "report": {
       "title": "Oyuncular ve oynanma",
@@ -600,7 +610,9 @@
       "title": "Olumsuz geri bildirim (son 14 gün)",
       "count": "{count, plural, one {# geri bildirim formu} other {# geri bildirim formu}}",
       "comments": "Son yorumlar",
-      "noComments": "Henüz yorum yok."
+      "noComments": "Henüz yorum yok.",
+      "reasons": "Nedenler",
+      "none": "Son 14 günde olumsuz geri bildirim yok."
     },
     "players": {
       "title": "Oyuncular",
@@ -609,10 +621,12 @@
       "none": "Oyuncu bulunamadı.",
       "ban": "Engelle",
       "unban": "Engeli kaldır",
-      "bannedBadge": "engelli",
       "banned": "{name} engellendi; skorları ve oyları kaldırıldı.",
       "unbanned": "{name} için engel kaldırıldı.",
-      "joined": "katılma: {date}"
+      "joined": "katılma: {date}",
+      "hint": "Tam kullanıcı adı (kayıtlı adlarda büyük-küçük harf fark etmez) veya tam uid.",
+      "noneHint": "Yazımı kontrol et: arama tam kullanıcı adı ya da tam uid ister.",
+      "clear": "Aramayı temizle"
     },
     "appCheck": {
       "title": "App Check",
@@ -624,11 +638,19 @@
       "notReadyHint": "Henüz hazır değil: zorunlu mod için son bir günde en az 20 oturum ve bunların %95'inin doğrulanmış olması gerekir. Oran %0 civarında kalıyorsa App Check site anahtarı kurulmamıştır (Faz 2 kurulum listesine bak).",
       "enforce": "Zorunlu modu aç",
       "force": "Yine de zorunlu yap",
-      "confirmForce": "Onayla: doğrulanmamış oyuncular reddedilecek",
+      "confirmForce": "Son bir günün oturumlarının %95'inden azı doğrulandı: tarayıcısı App Check'ten geçemeyen oyuncular reddedilecek.",
       "monitor": "İzleme moduna dön",
       "enforced": "Zorunlu mod açıldı.",
       "monitoring": "İzleme moduna dönüldü; doğrulanmamış çağrılar yeniden kabul ediliyor.",
-      "notReady": "Zorunlu modu güvenle açmak için henüz yeterli doğrulanmış oturum yok."
+      "notReady": "Zorunlu modu güvenle açmak için henüz yeterli doğrulanmış oturum yok.",
+      "statusMonitor": "İzleme",
+      "statusEnforce": "Zorunlu",
+      "modeTitle": "Mod",
+      "shareTitle": "Doğrulanmış oturumlar",
+      "shareHint": "Son 24 saatte geçerli bir App Check jetonu taşıyan oyun oturumları. Çizgi, zorunlu mod için gereken %95'i gösterir.",
+      "shareCount": "{sessions} oturumun {verified} tanesi",
+      "confirmTitle": "Zorunlu mod açılsın mı?",
+      "confirmBody": "Geçerli App Check jetonu olmayan skor ve oy çağrıları bir dakika içinde reddedilmeye başlar. İstediğin zaman buradan izleme moduna dönebilirsin."
     },
     "ads": {
       "title": "Reklamlar",
@@ -704,6 +726,32 @@
         "confirm": "Reklamları aç",
         "cancel": "Vazgeç"
       }
+    },
+    "intro": "İşaretli skorları incele, oyunları ve oyuncuları takip et, App Check'i ve reklamları yönet.",
+    "tabsLabel": "Yönetim bölümleri",
+    "tabCount": "{count, plural, one {incelenecek # skor} other {incelenecek # skor}}",
+    "retry": "Tekrar dene",
+    "loadFailedTitle": "Yüklenemedi",
+    "close": "Kapat",
+    "cancel": "Vazgeç",
+    "notAdminTitle": "Yalnızca yöneticiler",
+    "signIn": "Giriş yap",
+    "home": "Ana sayfaya git",
+    "overview": {
+      "label": "Genel bakış",
+      "flags": "İşaretli skorlar",
+      "games": "Yayındaki oyunlar",
+      "plays": "Oynanma (7 gün)",
+      "appCheck": "App Check",
+      "ads": "Reklamlar"
+    },
+    "chips": {
+      "guest": "Misafir",
+      "banned": "Engelli"
+    },
+    "ban": {
+      "title": "{name} engellensin mi?",
+      "body": "{name} adlı oyuncunun tablo skorları, oyları ve oynanma istatistikleri silinir ve tüm cihazlarda oturumu kapatılır. Engeli Oyuncular sekmesinden kaldırabilirsin, ancak silinen veriler geri gelmez."
     }
   },
   "install": {

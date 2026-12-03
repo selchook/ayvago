@@ -1,13 +1,20 @@
 import type { PlayReport } from '@ayvago/shared';
 import { NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import en from '../../messages/en.json';
 import tr from '../../messages/tr.json';
 import { Report } from './play-report';
 
 // The report's tables rendered to markup (slice 5.28): one window, named by one note, and no
 // all-time columns.
+
+// The panel's section header links nowhere here, but its module imports the locale-aware Link.
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, ...props }: { href: string } & Record<string, unknown>) => (
+    <a href={href} {...props} />
+  ),
+}));
 
 const counts = (starts: number, plays: number, onlinePlays: number, playSeconds: number) => ({
   starts,

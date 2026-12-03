@@ -601,6 +601,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Room and table pages polish: a header with the game's art and code chips, Create / Invite / Play steps, the code as key caps with Copy link / Copy code / Share, player cards with VS, table settings as segmented controls and switches, a match bar over the game, friendly error cards, a polished leave dialog (slice 5.52)
 - [x] Mouse drag on the horizontal rows: shelves, the spotlight and the category chips can be dragged sideways with the mouse and settle on a snap point (slice 5.53)
 - [x] Sign-in and sign-up polish: one sign-in panel in the account menu, the signed-out profile and the guest's save card, 48 px provider buttons with a busy state, failures with Retry, the same-email case as two steps, a welcome note after signing in (slice 5.54)
+- [x] Admin panel polish: an overview hero, an accessible tab strip kept in the address, review cards for flagged scores with a ban confirmation, a filterable games table, player rows, App Check and ads as setting cards, skeletons, error cards and toasts (slice 5.55)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator
