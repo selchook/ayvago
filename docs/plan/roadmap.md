@@ -596,6 +596,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Category pages polish: a hero with the category icon and a "Read more" intro, a category switcher, Popular / New / A–Z sorting and a multiplayer filter, "More categories", friendly empty states (slice 5.47)
 - [x] Game page polish: category chips and facts under the toolbar, the guide as cards with key caps and FAQ disclosures, linked tags, "You may also like" as a shelf with "See all", a phone order with the leaderboard before the guide (slice 5.48)
 - [x] Favorites page polish: a count chip on the hero, Recently added / A–Z / Most played sorting and a filter by the favorites' categories, a remove button with Undo, best scores on the cards, "Continue playing", an empty state with steps and popular suggestions, the sync note as an info card (slice 5.49)
+- [x] Search page polish: a hero with the query and a large field, ranked accent- and Turkish-insensitive matching with the query marked, matching categories, a category filter and four orders in the address, "Did you mean", popular searches and shelves, an accessible top-bar combobox (slice 5.50)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator
