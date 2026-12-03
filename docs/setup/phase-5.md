@@ -599,3 +599,6 @@ public; when it can't read the studio, the run fails with an error that points h
 
 ## 5.38 Desktop menu as an icon rail
 **Nothing to set up.** No secrets, env vars, functions or rules; merging deploys the web app.
+
+## 5.39 One menu look on tablets and phones
+**Nothing to set up.** No secrets, env vars, functions or rules; merging deploys the web app.

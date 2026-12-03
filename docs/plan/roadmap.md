@@ -584,6 +584,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Catalog sync from a private studio: `STUDIO_READ_TOKEN`, falling back to the workflow's token (slice 5.36)
 - [x] Sitemap dates: `lastmod` on game pages (the day the game joined) and list pages (their newest game) (slice 5.37)
 - [x] Desktop menu as an icon rail that opens over the page on hover or focus and can be pinned open; wider page and game stage (slice 5.38, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-desktop-icon-rail-slice-538))
+- [x] One menu look on tablets and phones: the tablet rail opens over the page, the drawer and both rails share one item style (slice 5.39)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator

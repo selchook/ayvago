@@ -58,3 +58,15 @@ pointer is on it, as large game portals do, so the page and a game's stage get t
 - The game player is capped at a 16:9 stage of the screen's height and centred, so the wider column
   makes the stage bigger without letterboxing the game on very wide screens.
 
+## Amendment: one menu look (slice 5.39)
+*2026-12-03.* The owner asked for the mobile menu to follow the desktop rail. Offered a fixed icon
+rail on phones or the drawer with the desktop look, the owner chose the drawer, since a rail would
+take about 15% of a phone's width from the games.
+
+- **Phones** keep the drawer; its items use the rail's style (44 px rows, the accent bar at the
+  current page).
+- **Tablets** use the desktop's 76 px rail, and the toggle now opens the menu **over** the page
+  instead of pushing it, closing on a tap outside, a chosen page, Esc or a change of screen shape.
+  It is not remembered: on a tablet the menu is something you open, use and leave, as the drawer
+  is on a phone. Pinning (remembered, pushing the page) stays a desktop choice.
+

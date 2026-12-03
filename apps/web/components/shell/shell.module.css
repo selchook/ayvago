@@ -499,20 +499,48 @@ button.navItem {
   overflow: hidden;
 }
 
-/* ---------- Desktop: an icon rail that opens over the page on hover ----------
+/* ---------- The menu's look, shared by the rail and the phone drawer ----------
+   Every item keeps its icon in the same place, open or not, at a comfortable touch height; the
+   current page has an accent bar at the menu's edge, so it reads even with the labels hidden. */
+.sideNav .navItem,
+.drawerNav .navItem {
+  position: relative;
+  gap: 14px;
+  padding: 10px 16px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.sideNav .navItem svg,
+.drawerNav .navItem svg {
+  flex-shrink: 0;
+}
+
+.sideNav .navItem[aria-current='page']::before,
+.drawerNav .navItem[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: -10px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.drawerNav {
+  padding-inline: 10px;
+}
+
+/* ---------- Tablets and desktops: an icon rail that opens over the page ----------
    The menu rests as a narrow column of icons, so the page (and a game's stage) gets the width.
-   Pointing at the rail, or tabbing into it, opens the full menu over the page without moving it;
-   leaving closes it again. The toggle at the top pins the full menu open instead, pushing the
-   page as on tablets (the choice is remembered, lib/shell/rail.ts). */
-@media (min-width: 1024px) {
+   It opens over the page without moving it: on desktops when the pointer rests on it or keyboard
+   focus enters it, on tablets with the toggle (closing on a tap outside, a chosen page or Esc).
+   On desktops the toggle pins the full menu open instead, pushing the page (remembered,
+   lib/shell/rail.ts). Slices 5.26, 5.38, 5.39. */
+@media (min-width: 640px) {
   .shell {
     --rail-w: 76px;
     --rail-open-w: 248px;
-    transition: grid-template-columns var(--motion-base) var(--easing);
-  }
-
-  :global(html[data-rail='expanded']) .shell {
-    --rail-w: var(--rail-open-w);
   }
 
   /* The rail keeps its column; when it opens it grows past it, over the page. */
@@ -528,23 +556,22 @@ button.navItem {
       box-shadow var(--motion-base) var(--easing);
   }
 
-  /* Opens after a short pause, so a pointer only passing over the rail does not open it. */
-  :global(html:not([data-rail='expanded'])) .sideNav:focus-within {
+  /* Overflow is clipped for the fade, so keep flexbox from squeezing these to nothing when the
+     menu is taller than the screen (the rail scrolls instead). */
+  .sideNav > *,
+  .sideNav .navHeading {
+    flex-shrink: 0;
+  }
+
+  /* Opened on a tablet (the toggle) or with the keyboard: over the page. */
+  :global(html[data-rail-open]) .sideNav,
+  .sideNav:has(:focus-visible) {
     width: var(--rail-open-w);
-    box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / 0.18));
+    box-shadow: var(--shadow-lg);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    :global(html:not([data-rail='expanded'])) .sideNav:hover {
-      width: var(--rail-open-w);
-      box-shadow: var(--shadow-lg, 0 12px 32px rgb(0 0 0 / 0.18));
-      transition-delay: 120ms;
-    }
-  }
-
-  [data-theme='arcade'] .sideNav:hover,
-  [data-theme='arcade'] .sideNav:focus-within {
-    box-shadow: 6px 0 0 #000;
+  [data-theme='arcade'] .sideNav {
+    box-shadow: none;
   }
 
   .railToggle {
@@ -571,134 +598,29 @@ button.navItem {
     color: var(--text);
   }
 
-  /* Every item keeps its icon in the same place, open or not: a 56 px lane at the left. */
-  .sideNav .navItem {
-    gap: 14px;
-    padding: 10px 16px;
-    min-height: 44px;
-    white-space: nowrap;
-  }
-
-  .sideNav .navItem svg {
-    flex-shrink: 0;
-  }
-
   .sideNav .navLabel {
     overflow: hidden;
     text-overflow: ellipsis;
     transition: opacity var(--motion-fast) var(--easing);
   }
 
-  /* The current page: an accent bar at the rail's edge, so it reads even with the labels hidden. */
-  .sideNav .navItem[aria-current='page'] {
-    position: relative;
-  }
-
-  .sideNav .navItem[aria-current='page']::before {
-    content: '';
-    position: absolute;
-    inset-block: 8px;
-    inset-inline-start: -10px;
-    width: 4px;
-    border-radius: 0 4px 4px 0;
-    background: var(--accent);
-  }
-
-  /* Overflow is clipped for the fade, so keep flexbox from squeezing these to nothing when the
-     menu is taller than the screen (the rail scrolls instead). */
-  .sideNav > *,
-  .sideNav .navHeading {
-    flex-shrink: 0;
-  }
-
   .sideNav .navHeading {
     white-space: nowrap;
     overflow: hidden;
     transition: opacity var(--motion-fast) var(--easing);
   }
 
-  /* Resting (not open, not pinned): icons only. The labels fade out but stay in place for
-     screen readers; the categories heading becomes a thin rule. */
-  :global(html:not([data-rail='expanded'])) .sideNav:not(:hover, :focus-within) .navLabel {
+  /* Resting: icons only. The labels fade out but stay in place for screen readers; the
+     categories heading becomes a thin rule. (Desktop hover and pinning add their own cases.) */
+  :global(html:not([data-rail-open])) .sideNav:not(:has(:focus-visible)) .navLabel {
     opacity: 0;
   }
 
-  :global(html:not([data-rail='expanded'])) .sideNav:not(:hover, :focus-within) .navHeading {
+  :global(html:not([data-rail-open])) .sideNav:not(:has(:focus-visible)) .navHeading {
     opacity: 0;
     height: 1px;
     margin: 12px 8px;
     background: var(--border);
-  }
-
-  @media not ((hover: hover) and (pointer: fine)) {
-    :global(html:not([data-rail='expanded'])) .sideNav:not(:focus-within) .navLabel {
-      opacity: 0;
-    }
-  }
-}
-
-/* ---------- Tablet: the icon rail, expandable to the full menu ---------- */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .shell {
-    --rail-w: 72px;
-    transition: grid-template-columns var(--motion-base) var(--easing);
-  }
-
-  /* Expanded (remembered, lib/shell/rail.ts): the full menu pushes the content over. */
-  :global(html[data-rail='expanded']) .shell {
-    --rail-w: 232px;
-  }
-
-  /* Above the content column (a sticky element is its own stacking context), so the label
-     tips beside the collapsed rail are not painted under the page. */
-  .sideNav {
-    z-index: 15;
-    overflow-x: hidden;
-  }
-
-  .railToggle {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin: 0 auto 8px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text);
-    cursor: pointer;
-    transition: background var(--motion-fast) var(--easing);
-  }
-
-  .railToggle:hover {
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-  }
-
-  :global(html[data-rail='expanded']) .railToggle {
-    margin-inline: auto 0;
-  }
-
-  /* Collapsed: icons only; the labels stay for screen readers and show as tips. */
-  :global(html:not([data-rail='expanded'])) .sideNav .navLabel,
-  :global(html:not([data-rail='expanded'])) .sideNav .navHeading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  :global(html:not([data-rail='expanded'])) .sideNav .navItem {
-    justify-content: center;
-    padding: 12px;
-  }
-
-  :global(html[data-rail='expanded']) .sideNav .navLabel {
-    white-space: nowrap;
   }
 
   .railTip {
@@ -721,6 +643,67 @@ button.navItem {
   [data-theme='arcade'] .railTip {
     border: 3px solid #000;
     box-shadow: 0 4px 0 #000;
+  }
+}
+
+/* Arcade: a hard black edge instead of a soft shadow when the rail is open. */
+@media (min-width: 640px) {
+  :global(html[data-rail-open][data-theme='arcade']) .sideNav,
+  [data-theme='arcade'] .sideNav:has(:focus-visible) {
+    box-shadow: 6px 0 0 #000;
+  }
+}
+
+/* ---------- Desktops: also on hover, and pinnable ---------- */
+@media (min-width: 1024px) {
+  .shell {
+    transition: grid-template-columns var(--motion-base) var(--easing);
+  }
+
+  /* Opens after a short pause, so a pointer only passing over the rail does not open it. Fine
+     pointers only: a large touch screen opens it with the toggle, as a tablet does. */
+  @media (hover: hover) and (pointer: fine) {
+    :global(html:not([data-rail='expanded'])) .sideNav:hover {
+      width: var(--rail-open-w);
+      box-shadow: var(--shadow-lg);
+      transition-delay: 120ms;
+    }
+
+    [data-theme='arcade'] .sideNav:hover {
+      box-shadow: 6px 0 0 #000;
+    }
+
+    :global(html:not([data-rail='expanded'])) .sideNav:hover .navLabel {
+      opacity: 1;
+    }
+
+    :global(html:not([data-rail='expanded'])) .sideNav:hover .navHeading {
+      opacity: 1;
+      height: auto;
+      margin: 20px 12px 8px;
+      background: none;
+    }
+  }
+
+  /* Pinned (the toggle on a desktop): the full menu in its own column, pushing the page. */
+  :global(html[data-rail='expanded']) .shell {
+    --rail-w: var(--rail-open-w);
+  }
+
+  :global(html[data-rail='expanded']) .sideNav:not(:has(:focus-visible)) .navLabel {
+    opacity: 1;
+  }
+
+  :global(html[data-rail='expanded']) .sideNav:not(:has(:focus-visible)) .navHeading {
+    opacity: 1;
+    height: auto;
+    margin: 20px 12px 8px;
+    background: none;
+  }
+
+  /* Desktops need no tips: the rail opens on hover. */
+  .railTip {
+    display: none;
   }
 }
 
