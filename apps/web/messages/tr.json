@@ -809,6 +809,38 @@
       "expired": "Bu odanın süresi doldu. Odalar iki saat açık kalır.",
       "failed": "Oda açılamadı. Bağlantını kontrol edip tekrar dene.",
       "unavailable": "Çevrimiçi oyun şu anda kullanılamıyor."
+    },
+    "eyebrow": "Özel oda",
+    "steps": {
+      "label": "Oda adımları",
+      "create": "Oluştur",
+      "invite": "Davet et",
+      "play": "Oyna",
+      "done": "tamamlandı"
+    },
+    "codeLabel": "Oda kodu",
+    "copyCode": "Kodu kopyala",
+    "codeCopied": "Kod kopyalandı",
+    "players": "Oyuncular",
+    "you": "Sen",
+    "host": "Oda sahibi",
+    "versus": "VS",
+    "seatEmpty": "Oyuncu bekleniyor…",
+    "presence": {
+      "here": "Burada",
+      "joining": "Geliyor…",
+      "away": "Ayrıldı"
+    },
+    "waitingHint": "Bu sayfayı açık tut: arkadaşın linki açınca maç kendiliğinden başlar.",
+    "guestHint": "Yerin hazır. {name} gelir gelmez maç başlar.",
+    "match": "Maç",
+    "errorTitle": {
+      "full": "Bu oda dolu",
+      "missing": "Oda bulunamadı",
+      "closed": "Bu oda kapandı",
+      "expired": "Bu odanın süresi doldu",
+      "failed": "Bir sorun oluştu",
+      "unavailable": "Çevrimiçi oyun kapalı"
     }
   },
   "table": {
@@ -907,6 +939,31 @@
       "countdown": "Bir rakip oturunca oyun başlar.",
       "youAreHost": "Masa sahibi ayrıldı, artık masanın sahibi sensin: oyunu sen başlatırsın.",
       "peerAway": "{name} masadan ayrıldı. Yeni bir oyun için linkle geri dönebilir."
+    },
+    "eyebrow": "{count} kişilik masa",
+    "steps": {
+      "label": "Masa adımları",
+      "settings": "Ayarlar",
+      "invite": "Davet et",
+      "play": "Oyna"
+    },
+    "codeLabel": "Masa kodu",
+    "seatsCount": "{taken}/{total} koltuk dolu",
+    "seatLabel": "{n}. koltuk",
+    "seatEmpty": "Oyuncu bekleniyor…",
+    "public": "Herkese açık",
+    "private": "Özel",
+    "lobbyOptions": "Lobide",
+    "backToLobby": "Lobiye dön",
+    "match": "Masadaki oyuncular",
+    "errorTitle": {
+      "full": "Bu masa dolu",
+      "started": "Oyun başladı",
+      "missing": "Masa bulunamadı",
+      "closed": "Bu masa kapandı",
+      "expired": "Bu masanın süresi doldu",
+      "failed": "Bir sorun oluştu",
+      "unavailable": "Çevrimiçi oyun kapalı"
     }
   },
   "lobby": {

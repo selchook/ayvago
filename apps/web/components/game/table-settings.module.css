@@ -1,12 +1,16 @@
-/* Table settings (slice 5.19): segmented radio groups and the summary tags. */
+/* Table settings (slice 5.19; segmented since slice 5.52): one segmented control per setting, in
+   the look of the list pages' sort control (slice 5.47), and the summary chips. Equal segments;
+   a long label takes two lines on a narrow phone instead of pushing the page sideways. */
 .fields {
+  container-type: inline-size;
   display: grid;
-  gap: 12px;
+  gap: 16px;
+  min-width: 0;
 }
 
 .group {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -15,31 +19,40 @@
 
 .legend {
   padding: 0;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   color: var(--text);
   font-size: 0.9rem;
   font-weight: 700;
 }
 
 .options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 14px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .option {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--border);
-  background: var(--surface-raised);
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 4px 10px;
+  border-radius: 11px;
   color: var(--text);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing);
 }
 
 .option input {
@@ -50,14 +63,17 @@
   cursor: inherit;
 }
 
+.option:hover:not(:has(input:checked)) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
 .option:has(input:checked) {
-  border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-contrast);
 }
 
 .option:has(input:focus-visible) {
-  outline: 3px solid var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -66,34 +82,89 @@
   cursor: default;
 }
 
+.group:disabled .option:hover:not(:has(input:checked)) {
+  background: transparent;
+}
+
+.optionSub {
+  white-space: nowrap;
+}
+
+/* A narrow form: "Normal" over "30 s". */
+@container (max-width: 420px) {
+  .optionSub {
+    display: block;
+    font-size: 0.8em;
+    font-weight: 600;
+  }
+
+  .optionDot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  [data-theme='arcade'] .optionSub {
+    font-size: 1em;
+  }
+}
+
 .summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The game page's fact chips (slice 5.48), a size smaller. */
 .summary li {
-  padding: 1px 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 1px 10px;
   border-radius: 999px;
   border: var(--border-width) solid var(--border);
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
   color: var(--text-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.76rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .summary li[data-tone='accent'] {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   color: var(--text);
 }
 
-[data-theme='arcade'] :is(.option, .summary li) {
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition: none;
+  }
+}
+
+[data-theme='cartoon'] .options {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='arcade'] :is(.options, .option, .summary li) {
   border-radius: 0;
 }
 
-[data-theme='cartoon'] .option:has(input:checked) {
-  border-color: var(--border);
+[data-theme='arcade'] .options {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+}
+
+[data-theme='arcade'] .option {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-transform: uppercase;
 }

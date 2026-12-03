@@ -9,7 +9,7 @@ import {
   type TableVisibility,
 } from '@ayvago/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ensureGuest, useAccount } from '@/lib/account/store';
 import { firebaseEnabled } from '@/lib/firebase/client';
 import type { PlatformMessage } from '@/lib/gha/bridge';
@@ -19,7 +19,6 @@ import { rememberTable, serverNow, syncServerClock, watchLobbyPlayers } from '@/
 import { invitePlayer, useOutgoingInvites, withdrawInvites } from '@/lib/lobby/outgoing';
 import { useLobbyPresence } from '@/lib/lobby/use-presence';
 import {
-  canStart,
   extendedStart,
   handoverDelay,
   hostSeat,
@@ -48,26 +47,13 @@ import {
   type Table,
   type TableChannel,
 } from '@/lib/netcode/tables';
-import { Link, useRouter } from '@/i18n/navigation';
-import { CopyIcon, ExitIcon, ShareIcon, UsersIcon } from '../icons';
-import { OnlinePlayers } from '../lobby/online-players';
-import lobbyStyles from '../lobby/lobby.module.css';
+import { useRouter } from '@/i18n/navigation';
 import { GamePlayer, type GamePlayerProps, type MatchBinding } from './game-player';
-import { LeaveTableDialog, type LeaveMode } from './leave-table-dialog';
-import { TableSettingsFields, TableSettingsSummary } from './table-settings';
-import styles from './game.module.css';
+import type { LeaveMode } from './leave-table-dialog';
+import type { Copied } from './room-parts';
+import { TableScreen, type HostNotice, type TableScreenView } from './table-screen';
 
-type TableError = 'full' | 'started' | 'missing' | 'closed' | 'expired' | 'failed' | 'unavailable';
-
-type View =
-  | { kind: 'loading' }
-  | { kind: 'error'; reason: TableError }
-  /** "Open a table": the player picks the settings first (docs/adr/0020). */
-  | { kind: 'setup' }
-  | { kind: 'table' };
-
-/** Shown when another player took over as host. */
-type HostNotice = { kind: 'you' } | { kind: 'other'; name: string } | null;
+type View = TableScreenView;
 
 export type TableViewProps = Omit<GamePlayerProps, 'match' | 'comingSoon'> & {
   /** null: open a new table and move to its address. */
@@ -75,6 +61,8 @@ export type TableViewProps = Omit<GamePlayerProps, 'match' | 'comingSoon'> & {
   gamePath: string;
   /** Number of seats (the game's most players; two: a duel without bots, docs/adr/0026). */
   size: number;
+  /** The game's card art for the page header (slice 5.52). */
+  thumb: ReactNode;
 };
 
 // A guest's generated name usually arrives with the profile within a moment.
@@ -89,7 +77,7 @@ const TICK_MS = 500;
  * link, seats that the host fills with bots, then the game for everyone once the host starts it.
  */
 export function TableView(props: TableViewProps) {
-  const { code, gamePath, slug, gameId, title, size } = props;
+  const { code, gamePath, slug, gameId, title, size, thumb, ...playerProps } = props;
   const t = useTranslations('table');
   const tOnline = useTranslations('online');
   const locale = useLocale() as Locale;
@@ -106,7 +94,7 @@ export function TableView(props: TableViewProps) {
   const [table, setTable] = useState<Table | null>(null);
   const [nameTimedOut, setNameTimedOut] = useState(false);
   const [inviteUrl, setInviteUrl] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<Copied>(null);
   const [canShare, setCanShare] = useState(false);
   const [busy, setBusy] = useState(false);
   const [away, setAway] = useState<number[]>([]);
@@ -514,14 +502,14 @@ export function TableView(props: TableViewProps) {
 
   useEffect(() => {
     if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2500);
+    const timer = window.setTimeout(() => setCopied(null), 2500);
     return () => window.clearTimeout(timer);
   }, [copied]);
 
-  async function copyInvite() {
+  async function copyInvite(what: 'link' | 'code') {
     try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setCopied(true);
+      await navigator.clipboard.writeText(what === 'link' ? inviteUrl : (tableCode ?? ''));
+      setCopied(what);
     } catch {
       // Clipboard access refused; the link is still selectable in the field.
     }
@@ -584,7 +572,6 @@ export function TableView(props: TableViewProps) {
   const autoStart = table?.status === 'open' && table.startAt !== null;
   const left = autoStart && table?.startAt != null ? secondsLeft(table.startAt, serverNow()) : null;
   const ready = table ? tableReady(table) : false;
-  const awayNames = away.map((index) => table?.seats[index]?.name).filter(Boolean);
   const seatedHere = view.kind === 'table' && !!table && mySeat >= 0;
   const leaveMode: LeaveMode = playing
     ? duel
@@ -599,342 +586,87 @@ export function TableView(props: TableViewProps) {
   const departed = leaving && (mySeat < 0 || table?.status === 'closed');
 
   return (
-    <div
-      className={styles.room}
-      data-room-state={playing ? 'playing' : view.kind}
-      data-host={isHost || undefined}
-    >
-      <header className={styles.titleRow}>
-        <h1>
-          <UsersIcon /> {t('title', { title })}
-        </h1>
-        <p className={styles.meta}>
-          {tableCode && view.kind === 'table' ? (
-            <span>{t('tableCode', { code: tableCode })}</span>
-          ) : null}
-          <Link href={`${gamePath}/lobby`}>{t('lobbyLink')}</Link>
-          <Link href={gamePath}>{tOnline('backToGame', { title })}</Link>
-          {seatedHere || leaving ? (
-            <button
-              ref={leaveButtonRef}
-              type="button"
-              className={styles.leaveButton}
-              aria-haspopup="dialog"
-              disabled={leaving}
-              onClick={() => setConfirmLeave(true)}
-              data-leave
-            >
-              <ExitIcon /> {t('leave.button')}
-            </button>
-          ) : null}
-        </p>
-      </header>
-
-      <LeaveTableDialog
-        open={confirmLeave && (seatedHere || leaving)}
-        mode={leaveMode}
-        busy={leaving}
-        failed={leaveFailed}
-        onLeave={leave}
-        onStay={closeLeaveDialog}
-      />
-
-      {departed ? (
-        <section className={styles.card} aria-busy="true">
-          <span className={styles.spinner} aria-hidden="true" />
-          <p role="status">{t('leave.leaving')}</p>
-        </section>
-      ) : null}
-
-      {hostNotice && view.kind === 'table' ? (
-        <p className={styles.hostNotice} role="status" data-host-notice={hostNotice.kind}>
-          {hostNotice.kind === 'you'
-            ? duel
-              ? t('duel.youAreHost')
-              : t('youAreHost')
-            : t('hostChanged', { name: hostNotice.name })}
-        </p>
-      ) : null}
-
-      {view.kind === 'loading' ? (
-        <section className={styles.card} aria-busy="true">
-          <span className={styles.spinner} aria-hidden="true" />
-          <p role="status">{t('preparing')}</p>
-        </section>
-      ) : null}
-
-      {view.kind === 'error' ? (
-        <section className={styles.card} role="alert">
-          <p>{t(`error.${view.reason}`)}</p>
-          <p className={styles.meta}>
-            {view.reason !== 'unavailable' ? (
-              <Link href={`${gamePath}/table`}>{t('newTable')}</Link>
-            ) : null}
-            <Link href={gamePath}>{tOnline('backToGame', { title })}</Link>
-          </p>
-        </section>
-      ) : null}
-
-      {view.kind === 'setup' ? (
-        <section className={styles.card} aria-labelledby="table-setup-heading">
-          <h2 id="table-setup-heading">{t('setupTitle')}</h2>
-          <p>{t('setupBody')}</p>
-          <TableSettingsFields
-            id="new-table"
-            settings={draft}
-            onChange={setDraft}
-            visibility={draftVisibility}
-            onVisibility={setDraftVisibility}
-            disabled={creating}
-            duel={duel}
+    <TableScreen
+      view={view}
+      table={table}
+      title={title}
+      gamePath={gamePath}
+      thumb={thumb}
+      size={size}
+      tableCode={tableCode}
+      uid={uid}
+      myAvatar={account.status === 'signedIn' ? (account.profile?.avatarId ?? null) : null}
+      myLevel={account.status === 'signedIn' ? (account.profile?.level ?? null) : null}
+      isHost={isHost}
+      mySeat={mySeat}
+      playing={playing}
+      duel={duel}
+      busy={busy}
+      hostNotice={hostNotice}
+      hostIndex={hostIndex}
+      hostName={hostName}
+      autoStart={autoStart}
+      left={left}
+      ready={ready}
+      away={away}
+      seatedHere={seatedHere}
+      waitingHere={waitingHere}
+      leaving={leaving}
+      departed={departed}
+      leaveMode={leaveMode}
+      confirmLeave={confirmLeave}
+      leaveFailed={leaveFailed}
+      leaveButtonRef={leaveButtonRef}
+      inviteUrl={inviteUrl}
+      copied={copied}
+      canShare={canShare}
+      draft={draft}
+      draftVisibility={draftVisibility}
+      creating={creating}
+      canCreate={!!uid && !!name}
+      canInvite={!!name}
+      lobbyPlayers={lobbyPlayers(lobby, uid)}
+      outgoing={outgoing}
+      inviting={inviting}
+      inviteNotice={inviteNotice}
+      player={
+        playing && match ? (
+          <GamePlayer
+            {...playerProps}
+            slug={slug}
+            gameId={gameId}
+            title={title}
+            comingSoon={false}
+            match={match}
           />
-          <button
-            type="button"
-            className={styles.friendButton}
-            disabled={!uid || !name || creating}
-            onClick={openNewTable}
-          >
-            {creating ? tLobby('opening') : t('createTable')}
-          </button>
-        </section>
-      ) : null}
-
-      {view.kind === 'table' && table && !playing && !departed ? (
-        <section className={styles.card} aria-labelledby="table-heading">
-          {autoStart && left !== null ? (
-            <div className={styles.countdown} data-countdown={left}>
-              <p role="timer" className={styles.countdownText}>
-                {left > 0
-                  ? t('countdown', { seconds: left })
-                  : ready || table.settings.bots
-                    ? t('starting')
-                    : t('waitingPlayers')}
-              </p>
-              <span
-                className={styles.countdownBar}
-                aria-hidden="true"
-                style={{ '--countdown': Math.min(1, left / 20) } as React.CSSProperties}
-              />
-              <p>
-                {duel
-                  ? t('duel.countdown')
-                  : table.settings.bots
-                    ? t('countdownBots')
-                    : t('countdownNoBots')}
-              </p>
-            </div>
-          ) : null}
-
-          <h2 id="table-heading">{t('inviteTitle')}</h2>
-          <p>{duel ? t('duel.inviteBody') : t('inviteBody')}</p>
-          <div className={styles.inviteRow}>
-            <input
-              className={styles.inviteInput}
-              readOnly
-              value={inviteUrl}
-              aria-label={tOnline('inviteLabel')}
-              onFocus={(event) => event.currentTarget.select()}
-            />
-            <button type="button" className={styles.inviteButton} onClick={copyInvite}>
-              <CopyIcon /> {copied ? tOnline('copied') : tOnline('copy')}
-            </button>
-            {canShare ? (
-              <button type="button" className={styles.inviteButton} onClick={shareInvite}>
-                <ShareIcon /> {tOnline('share')}
-              </button>
-            ) : null}
-          </div>
-
-          <ol className={styles.seats} aria-label={t('seats')}>
-            {table.seats.map((seat, index) => {
-              const online = seat?.kind === 'player' && !!table.online[seat.uid];
-              return (
-                <li
-                  key={index}
-                  className={styles.seat}
-                  data-kind={seat ? seat.kind : 'empty'}
-                  data-me={index === mySeat || undefined}
-                >
-                  <span className={styles.seatNumber} aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <span className={styles.seatName}>
-                    {seat ? seat.name : t('empty')}
-                    {index === mySeat ? <small> ({t('you')})</small> : null}
-                  </span>
-                  <span className={styles.seatTags}>
-                    {index === hostIndex ? (
-                      <span className={styles.seatTag}>{t('host')}</span>
-                    ) : null}
-                    {seat?.kind === 'bot' ? (
-                      <span className={styles.seatTag}>{t('bot')}</span>
-                    ) : null}
-                    {seat?.kind === 'player' && !online ? (
-                      <span className={styles.seatTag}>{t('away')}</span>
-                    ) : null}
-                  </span>
-                  {isHost && index !== hostIndex ? (
-                    seat === null ? (
-                      table.settings.bots ? (
-                        <button
-                          type="button"
-                          className={styles.seatAction}
-                          disabled={busy}
-                          onClick={() =>
-                            hostAction(() =>
-                              addBot(table.code, index, t('botName', { n: nextBotNumber(table) })),
-                            )
-                          }
-                        >
-                          {t('addBot')}
-                        </button>
-                      ) : null
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.seatAction}
-                        data-tone="quiet"
-                        disabled={busy}
-                        onClick={() => hostAction(() => clearSeat(table.code, index))}
-                      >
-                        {seat.kind === 'bot' ? t('removeBot') : t('removePlayer')}
-                      </button>
-                    )
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-
-          {isHost ? (
-            <>
-              <button
-                type="button"
-                className={styles.friendButton}
-                disabled={busy || !canStart(table)}
-                onClick={() =>
-                  hostAction(async () => {
-                    await startTable(table.code, (n) => t('botName', { n }));
-                  })
-                }
-                data-start
-              >
-                {ready || duel ? t('start') : t('startWithBots')}
-              </button>
-              {!ready ? (
-                <p>
-                  {duel
-                    ? t('duel.startHint')
-                    : table.settings.bots
-                      ? t('startHintBots')
-                      : t('startHintNoBots')}
-                </p>
-              ) : null}
-              <label className={styles.toggle}>
-                <input
-                  type="checkbox"
-                  checked={table.visibility === 'public'}
-                  disabled={busy}
-                  aria-describedby="table-visibility-hint"
-                  onChange={(event) =>
-                    hostAction(() =>
-                      setTableVisibility(table.code, event.target.checked ? 'public' : 'private'),
-                    )
-                  }
-                />
-                <span>{t('visibilityLabel')}</span>
-              </label>
-              <p id="table-visibility-hint">{t('visibilityHint')}</p>
-              {table.visibility === 'public' ? (
-                <>
-                  <label className={styles.toggle}>
-                    <input
-                      type="checkbox"
-                      checked={autoStart}
-                      disabled={busy}
-                      aria-describedby="table-autostart-hint"
-                      onChange={(event) =>
-                        hostAction(() => setAutoStart(table.code, event.target.checked))
-                      }
-                      data-auto-start
-                    />
-                    <span>{t('autoStartLabel')}</span>
-                  </label>
-                  <p id="table-autostart-hint">{t('autoStartHint')}</p>
-                </>
-              ) : null}
-            </>
-          ) : !autoStart ? (
-            <p className={styles.waiting} role="status">
-              <span className={styles.spinner} aria-hidden="true" />
-              {t('waitingHost', { name: hostName })}
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
-      {view.kind === 'table' && table && !playing && !departed && !duel ? (
-        <section className={styles.card} aria-labelledby="table-settings-heading">
-          <h2 id="table-settings-heading">{t('settings.title')}</h2>
-          {isHost ? (
-            <>
-              <p>{t('settingsHostHint')}</p>
-              <TableSettingsFields
-                id="table"
-                settings={table.settings}
-                disabled={busy}
-                onChange={(next) => hostAction(() => setTableSettings(table, next))}
-              />
-            </>
-          ) : (
-            <TableSettingsSummary settings={table.settings} autoStart={autoStart} />
-          )}
-        </section>
-      ) : null}
-
-      {view.kind === 'table' && table && !playing && !departed && waitingHere ? (
-        <section className={styles.card} aria-labelledby="table-online-heading">
-          <h2 id="table-online-heading">{t('inviteOnlineTitle')}</h2>
-          {inviteNotice ? (
-            <p className={lobbyStyles.notice} role="alert">
-              {tLobby(inviteNotice)}
-            </p>
-          ) : null}
-          {lobby.some((player) => player.uid !== uid) ? (
-            <div className={styles.fullWidth}>
-              <OnlinePlayers
-                players={lobbyPlayers(lobby, uid)}
-                me={uid}
-                seated={seatedUids(table)}
-                canInvite={!!name}
-                outgoing={outgoing}
-                busy={inviting}
-                onInvite={invite}
-                hideMe
-              />
-            </div>
-          ) : (
-            <p>{t('inviteOnlineEmpty')}</p>
-          )}
-        </section>
-      ) : null}
-
-      {playing && match && table ? (
-        <>
-          <div className={styles.matchStatus} aria-live="polite">
-            <strong>
-              {t('players', {
-                names: table.seats.map((seat) => seat?.name ?? '').join(' · '),
-              })}
-            </strong>
-            <TableSettingsSummary settings={table.settings} duel={duel} />
-            {awayNames.length ? (
-              <span>{t(duel ? 'duel.peerAway' : 'peerAway', { name: awayNames.join(', ') })}</span>
-            ) : null}
-          </div>
-          <GamePlayer {...props} comingSoon={false} match={match} />
-        </>
-      ) : null}
-    </div>
+        ) : null
+      }
+      onCopyLink={() => copyInvite('link')}
+      onCopyCode={() => copyInvite('code')}
+      onShare={shareInvite}
+      onOpenLeave={() => setConfirmLeave(true)}
+      onLeave={leave}
+      onStay={closeLeaveDialog}
+      onDraft={setDraft}
+      onDraftVisibility={setDraftVisibility}
+      onCreate={openNewTable}
+      onAddBot={(index) =>
+        table &&
+        hostAction(() => addBot(table.code, index, t('botName', { n: nextBotNumber(table) })))
+      }
+      onClearSeat={(index) => table && hostAction(() => clearSeat(table.code, index))}
+      onStart={() =>
+        table &&
+        hostAction(async () => {
+          await startTable(table.code, (n) => t('botName', { n }));
+        })
+      }
+      onVisibility={(isPublic) =>
+        table && hostAction(() => setTableVisibility(table.code, isPublic ? 'public' : 'private'))
+      }
+      onAutoStart={(on) => table && hostAction(() => setAutoStart(table.code, on))}
+      onSettings={(next) => table && hostAction(() => setTableSettings(table, next))}
+      onInvite={invite}
+    />
   );
 }
