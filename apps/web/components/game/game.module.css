@@ -1134,38 +1134,7 @@ a.tag:focus-visible {
   font-weight: 700;
 }
 
-/* Online room page (/games/{slug}/room/{code}): lobby with the invite link, then the game. */
-.room {
-  display: grid;
-  gap: 16px;
-  max-width: 960px;
-}
-
-.room .card {
-  justify-items: start;
-}
-
-.inviteRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 100%;
-}
-
-.inviteInput {
-  flex: 1 1 260px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-}
-
-.inviteButton,
+/* The online buttons (game page, lobby, room and table pages). */
 .friendButton {
   display: inline-flex;
   align-items: center;
@@ -1186,11 +1155,11 @@ a.tag:focus-visible {
   justify-self: start;
 }
 
-[data-theme='arcade'] :is(.inviteButton, .friendButton, .inviteInput) {
+[data-theme='arcade'] .friendButton {
   border-radius: 0;
 }
 
-[data-theme='cartoon'] :is(.inviteButton, .friendButton) {
+[data-theme='cartoon'] .friendButton {
   border-color: var(--border);
 }
 
@@ -1206,36 +1175,6 @@ a.tag:focus-visible {
   border-width: 3px;
   border-color: color-mix(in srgb, var(--text) 20%, transparent);
   border-top-color: var(--accent);
-}
-
-.matchStatus {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.matchStatus strong {
-  color: var(--text);
-}
-
-.routeBadge {
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: var(--border-width) solid var(--border);
-  font-size: 0.8rem;
-}
-
-.routeBadge[data-route='direct'],
-.routeBadge[data-route='turn'] {
-  color: var(--success);
-}
-
-[data-theme='arcade'] .routeBadge {
-  border-radius: 0;
 }
 
 /* Phones: the toolbar keeps to one line. The buttons get a little smaller, the score shows as a
@@ -1347,134 +1286,12 @@ a.tag:focus-visible {
   }
 }
 
-/* Game tables (slice 5.12): one row per seat. */
-.seats {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-  width: 100%;
-}
-
-.seat {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'num name action' 'num tags action';
-  align-items: center;
-  gap: 2px 12px;
-  min-height: 56px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--border);
-  background: var(--surface-raised);
-}
-
-.seat[data-kind='empty'] {
-  border-style: dashed;
-  background: transparent;
-}
-
-.seat[data-me] {
-  border-color: var(--accent);
-}
-
-.seatNumber {
-  grid-area: num;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--text);
-  font-weight: 800;
-}
-
-.seatName {
-  grid-area: name;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 700;
-}
-
-.seat[data-kind='empty'] .seatName {
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.seatName small {
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.seatTags {
-  grid-area: tags;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.seatTag {
-  padding: 0 8px;
-  border-radius: 999px;
-  border: var(--border-width) solid var(--border);
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
-
-.seatAction {
-  grid-area: action;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--accent);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.seatAction[data-tone='quiet'] {
-  border-color: var(--border);
-  color: var(--text-muted);
-}
-
-.seatAction:disabled,
 .friendButton:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-[data-theme='arcade'] :is(.seat, .seatAction, .seatTag, .seatNumber) {
-  border-radius: 0;
-}
-
-/* Table lobby (slice 5.18): the host's "show in the lobby" switch and the online list. */
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.toggle input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
-}
-
-.fullWidth {
-  width: 100%;
-}
-
-/* Slice 5.19: quick play next to the lobby link, the auto-start countdown and the host notice. */
+/* Slice 5.19: quick play next to the lobby link. */
 .tableActions {
   display: flex;
   flex-wrap: wrap;
@@ -1508,49 +1325,7 @@ a.tag:focus-visible {
   outline-offset: 2px;
 }
 
-.countdown {
-  justify-self: stretch;
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-}
-
-.card .countdownText {
-  color: var(--text);
-  font-size: 1.05rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.countdownBar {
-  display: block;
-  height: 6px;
-  border-radius: 999px;
-  background:
-    linear-gradient(var(--accent), var(--accent)) no-repeat left / calc(var(--countdown, 0) * 100%)
-      100%,
-    color-mix(in srgb, var(--text) 12%, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .countdownBar {
-    transition: background-size 0.5s linear;
-  }
-}
-
-.hostNotice {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-  font-weight: 600;
-}
-
-[data-theme='arcade'] :is(.secondaryButton, .countdown, .countdownBar, .hostNotice) {
+[data-theme='arcade'] .secondaryButton {
   border-radius: 0;
 }
 
@@ -1559,7 +1334,8 @@ a.tag:focus-visible {
 }
 
 /* Slice 5.48: the online buttons get the game toolbar's states (slice 5.43): a hover tint and
-   lift, a press, a focus ring. */
+   lift, a press, a focus ring. The room and table pages' own parts are in room.module.css
+   (slice 5.52). */
 .friendButton,
 .secondaryButton {
   transition:
@@ -1638,101 +1414,6 @@ a.tag:focus-visible {
 
 [data-theme='arcade'] .overlayContent .secondaryButton {
   border-color: var(--accent);
-}
-
-/* Leave table (slice 5.20): a quiet button in the table header and its confirmation dialog. */
-.meta:has(.leaveButton) {
-  align-items: center;
-}
-
-.leaveButton,
-.dangerButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--danger);
-  background: transparent;
-  color: var(--danger);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.leaveButton {
-  min-height: 36px;
-  padding: 0 12px;
-  font-size: 0.85rem;
-}
-
-.leaveButton:hover,
-.dangerButton:hover {
-  background: color-mix(in srgb, var(--danger) 10%, transparent);
-}
-
-.dangerButton:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.leaveDialog {
-  width: min(420px, calc(100vw - 32px));
-  padding: 0;
-  border-radius: var(--radius-md);
-  border: var(--border-width) solid var(--border);
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: var(--shadow-lg);
-}
-
-.leaveDialog::backdrop {
-  background: color-mix(in srgb, var(--bg) 75%, transparent);
-  backdrop-filter: blur(2px);
-}
-
-.leaveDialogBody {
-  display: grid;
-  gap: 12px;
-  padding: 20px;
-}
-
-.leaveDialogBody h2 {
-  margin: 0;
-  font-size: 1.2rem;
-}
-
-.leaveDialogBody p {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.leaveDialogBody p[role='alert'] {
-  color: var(--danger);
-  font-weight: 600;
-}
-
-.leaveDialogActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.leaveDialogActions > button {
-  min-height: 44px;
-  min-width: 96px;
-  justify-content: center;
-}
-
-[data-theme='arcade'] :is(.leaveButton, .dangerButton, .leaveDialog) {
-  border-radius: 0;
-}
-
-[data-theme='cartoon'] .leaveDialog {
-  border-color: var(--text);
 }
 
 /* Portrait games (PlayerCover): the stage is tall or square, so instead of cropping the 16:9 card

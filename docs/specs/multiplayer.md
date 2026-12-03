@@ -411,3 +411,10 @@ studio flags Tavla with `"multiplayer": 2` and ends its round when the opponent 
 lobby page was polished (a hero with live chips and actions, table cards, player rows with levels
 and presence, loading, empty and error states; UI only) in slice 5.51
 ([plan](../plan/phase-5.md#551-lobby-page-polish--code)).
+The room and table pages got their polish in slice 5.52
+([plan](../plan/phase-5.md#552-room-and-table-pages-polish--code)), UI only: a header with the
+game's art and the code as a chip, Create (or Settings) / Invite / Play steps, the code as key caps
+with Copy link / Copy code / Share, player cards with presence and level facing off with "VS" (a
+seat grid at four-seat tables), the table settings as segmented controls and the host's lobby
+switches, a match bar over the game, error cards with the way on, and a polished leave dialog. The
+flow in §2–§7e is unchanged.

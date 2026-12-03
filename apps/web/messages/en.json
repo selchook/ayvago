@@ -824,6 +824,38 @@
       "expired": "This room has expired. Rooms stay open for two hours.",
       "failed": "The room could not be opened. Check your connection and try again.",
       "unavailable": "Online play is not available right now."
+    },
+    "eyebrow": "Private room",
+    "steps": {
+      "label": "Room steps",
+      "create": "Create",
+      "invite": "Invite",
+      "play": "Play",
+      "done": "done"
+    },
+    "codeLabel": "Room code",
+    "copyCode": "Copy code",
+    "codeCopied": "Code copied",
+    "players": "Players",
+    "you": "You",
+    "host": "Host",
+    "versus": "VS",
+    "seatEmpty": "Waiting for a player…",
+    "presence": {
+      "here": "Here",
+      "joining": "On the way…",
+      "away": "Away"
+    },
+    "waitingHint": "Keep this page open: the match starts by itself when your friend opens the link.",
+    "guestHint": "You have a seat. The match starts as soon as {name} is here.",
+    "match": "Match",
+    "errorTitle": {
+      "full": "This room is full",
+      "missing": "Room not found",
+      "closed": "This room is closed",
+      "expired": "This room has expired",
+      "failed": "Something went wrong",
+      "unavailable": "Online play is off"
     }
   },
   "table": {
@@ -922,6 +954,31 @@
       "countdown": "The game starts once an opponent sits down.",
       "youAreHost": "The host left, so you are the host now: you start the game.",
       "peerAway": "{name} left the table. They can come back with the link for a new game."
+    },
+    "eyebrow": "{count, plural, other {Table for #}}",
+    "steps": {
+      "label": "Table steps",
+      "settings": "Settings",
+      "invite": "Invite",
+      "play": "Play"
+    },
+    "codeLabel": "Table code",
+    "seatsCount": "{taken}/{total} seats taken",
+    "seatLabel": "Seat {n}",
+    "seatEmpty": "Waiting for a player…",
+    "public": "Public",
+    "private": "Private",
+    "lobbyOptions": "In the lobby",
+    "backToLobby": "Back to the lobby",
+    "match": "Players at the table",
+    "errorTitle": {
+      "full": "This table is full",
+      "started": "The game has started",
+      "missing": "Table not found",
+      "closed": "This table is closed",
+      "expired": "This table has expired",
+      "failed": "Something went wrong",
+      "unavailable": "Online play is off"
     }
   },
   "lobby": {

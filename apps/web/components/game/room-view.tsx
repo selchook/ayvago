@@ -2,7 +2,7 @@
 
 import type { Locale } from '@ayvago/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ensureGuest, useAccount } from '@/lib/account/store';
 import { firebaseEnabled } from '@/lib/firebase/client';
 import type { PlatformMessage } from '@/lib/gha/bridge';
@@ -11,20 +11,19 @@ import { loadIceServers, openPeerLink, type LinkRoute, type PeerLink } from '@/l
 import { parseRoomCode } from '@/lib/netcode/room-code';
 import { createRoom, joinRoom, trackPresence, watchRoom, type Room } from '@/lib/netcode/rooms';
 import { useSiteActivity } from '@/lib/presence/use-site-presence';
-import { Link, useRouter } from '@/i18n/navigation';
-import { CopyIcon, ShareIcon, UsersIcon } from '../icons';
+import { useRouter } from '@/i18n/navigation';
 import { GamePlayer, type GamePlayerProps, type MatchBinding } from './game-player';
-import styles from './game.module.css';
+import type { Copied } from './room-parts';
+import { RoomScreen, type RoomScreenView } from './room-screen';
 
-type RoomError = 'full' | 'missing' | 'closed' | 'expired' | 'failed' | 'unavailable';
-
-type View =
-  { kind: 'loading' } | { kind: 'error'; reason: RoomError } | { kind: 'room'; isHost: boolean };
+type View = RoomScreenView;
 
 export type RoomViewProps = Omit<GamePlayerProps, 'match' | 'comingSoon'> & {
   /** null: create a new room and move to its address. */
   code: string | null;
   gamePath: string;
+  /** The game's card art for the page header (slice 5.52). */
+  thumb: ReactNode;
 };
 
 // A guest's generated name usually arrives with the profile within a moment.
@@ -34,7 +33,7 @@ const LEAVE_GRACE_MS = 4000;
 
 /** The online room: create or join, invite link, then the game for both players. */
 export function RoomView(props: RoomViewProps) {
-  const { code, gamePath, slug, gameId, title } = props;
+  const { code, gamePath, slug, gameId, title, thumb, ...playerProps } = props;
   const t = useTranslations('online');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -47,7 +46,7 @@ export function RoomView(props: RoomViewProps) {
   const [route, setRoute] = useState<LinkRoute>('connecting');
   const [nameTimedOut, setNameTimedOut] = useState(false);
   const [inviteUrl, setInviteUrl] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<Copied>(null);
   const [gameOn, setGameOn] = useState(false);
   const [peerAway, setPeerAway] = useState(false);
   const [canShare, setCanShare] = useState(false);
@@ -226,14 +225,14 @@ export function RoomView(props: RoomViewProps) {
 
   useEffect(() => {
     if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2500);
+    const timer = window.setTimeout(() => setCopied(null), 2500);
     return () => window.clearTimeout(timer);
   }, [copied]);
 
-  async function copyInvite() {
+  async function copyInvite(what: 'link' | 'code') {
     try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setCopied(true);
+      await navigator.clipboard.writeText(what === 'link' ? inviteUrl : (roomCode ?? ''));
+      setCopied(what);
     } catch {
       // Clipboard access refused; the link is still selectable in the field.
     }
@@ -248,89 +247,50 @@ export function RoomView(props: RoomViewProps) {
   }
 
   return (
-    <div className={styles.room} data-room-state={gameOn ? 'playing' : view.kind}>
-      <header className={styles.titleRow}>
-        <h1>
-          <UsersIcon /> {t('title', { title })}
-        </h1>
-        <p className={styles.meta}>
-          {roomCode && view.kind === 'room' ? (
-            <span>{t('roomCode', { code: roomCode })}</span>
-          ) : null}
-          <Link href={gamePath}>{t('backToGame', { title })}</Link>
-        </p>
-      </header>
-
-      {view.kind === 'loading' ? (
-        <section className={styles.card} aria-busy="true">
-          <span className={styles.spinner} aria-hidden="true" />
-          <p role="status">{t('preparing')}</p>
-        </section>
-      ) : null}
-
-      {view.kind === 'error' ? (
-        <section className={styles.card} role="alert">
-          <p>{t(`error.${view.reason}`)}</p>
-          <p className={styles.meta}>
-            {view.reason !== 'unavailable' ? (
-              <Link href={`${gamePath}/room`}>{t('newRoom')}</Link>
-            ) : null}
-            <Link href={gamePath}>{t('backToGame', { title })}</Link>
-          </p>
-        </section>
-      ) : null}
-
-      {view.kind === 'room' && !gameOn ? (
-        <section className={styles.card} aria-labelledby="invite-heading">
-          {isHost ? (
-            <>
-              <h2 id="invite-heading">{t('inviteTitle')}</h2>
-              <p>{t('inviteBody')}</p>
-              <div className={styles.inviteRow}>
-                <input
-                  className={styles.inviteInput}
-                  readOnly
-                  value={inviteUrl}
-                  aria-label={t('inviteLabel')}
-                  onFocus={(event) => event.currentTarget.select()}
-                />
-                <button type="button" className={styles.inviteButton} onClick={copyInvite}>
-                  <CopyIcon /> {copied ? t('copied') : t('copy')}
-                </button>
-                {canShare ? (
-                  <button type="button" className={styles.inviteButton} onClick={shareInvite}>
-                    <ShareIcon /> {t('share')}
-                  </button>
-                ) : null}
-              </div>
-              <p className={styles.waiting} role="status">
-                <span className={styles.spinner} aria-hidden="true" />
-                {room?.guestUid && room.guestName
-                  ? t('waitingFor', { name: room.guestName })
-                  : t('waitingFriend')}
-              </p>
-            </>
-          ) : (
-            <p className={styles.waiting} role="status" id="invite-heading">
-              <span className={styles.spinner} aria-hidden="true" />
-              {t('waitingFor', { name: peerName })}
-            </p>
-          )}
-        </section>
-      ) : null}
-
-      {gameOn ? (
-        <>
-          <p className={styles.matchStatus} aria-live="polite">
-            <strong>{t('opponent', { name: peerName })}</strong>
-            <span className={styles.routeBadge} data-route={route}>
-              {t(`route.${route}`)}
-            </span>
-            {peerAway ? <span>{t('peerAway', { name: peerName })}</span> : null}
-          </p>
-          <GamePlayer {...props} comingSoon={false} match={match} />
-        </>
-      ) : null}
-    </div>
+    <RoomScreen
+      view={view}
+      title={title}
+      gamePath={gamePath}
+      thumb={thumb}
+      roomCode={roomCode}
+      room={room}
+      isHost={isHost}
+      gameOn={gameOn}
+      me={
+        uid && name
+          ? {
+              uid,
+              name,
+              character: seatCharacter,
+              avatarId: account.status === 'signedIn' ? (account.profile?.avatarId ?? null) : null,
+              level: account.status === 'signedIn' ? (account.profile?.level ?? null) : null,
+            }
+          : null
+      }
+      peerUid={peerUid}
+      peerName={peerName}
+      peerCharacter={peerCharacter}
+      peerOnline={peerOnline}
+      peerAway={peerAway}
+      route={route}
+      inviteUrl={inviteUrl}
+      copied={copied}
+      canShare={canShare}
+      onCopyLink={() => copyInvite('link')}
+      onCopyCode={() => copyInvite('code')}
+      onShare={shareInvite}
+      player={
+        gameOn ? (
+          <GamePlayer
+            {...playerProps}
+            slug={slug}
+            gameId={gameId}
+            title={title}
+            comingSoon={false}
+            match={match}
+          />
+        ) : null
+      }
+    />
   );
 }
