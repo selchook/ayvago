@@ -982,8 +982,28 @@
     "howTo": "Oyun bitirerek XP kazan: 20 saniye ya da daha uzun süren her tur, her oyundaki ilk turun, yeni kişisel rekorun ve haftalık ilk 10'a girmen XP getirir. Her başarım da 30 XP kazandırır.",
     "toastXp": "+{xp} XP",
     "toastLevel": "Seviye {level}!",
-    "toastAchievement": "Başarım açıldı: {name}",
-    "toasts": "Bu turun ödülleri"
+    "toasts": "Bu turun ödülleri",
+    "badgesCount": "{target} rozetten {value} tanesi açıldı",
+    "groups": {
+      "runs": "Bitirilen oyunlar",
+      "explore": "Keşif",
+      "mastery": "Kategori ustalığı",
+      "compete": "Rekorlar ve tablolar",
+      "level": "Seviyeler",
+      "time": "Oyun süresi"
+    },
+    "rarity": {
+      "common": "Yaygın",
+      "rare": "Nadir",
+      "epic": "Destansı",
+      "legendary": "Efsanevi"
+    },
+    "rarityShare": "Oyuncuların %{share}''{ones, select, 0 {{tens, select, 1 {u} 2 {si} 3 {u} 4 {ı} 5 {si} 6 {ı} 7 {i} 8 {i} 9 {ı} other {ü}}} 1 {i} 2 {si} 3 {ü} 4 {ü} 5 {i} 6 {sı} 7 {si} 8 {i} 9 {u} other {i}}",
+    "rarityUnder": "Oyuncuların %1'inden azı",
+    "rarityNone": "Henüz kimsede yok",
+    "rarityLabel": "Nadirlik: {tier}, {share}",
+    "recent": "Yeni",
+    "newBadge": "Yeni rozet!"
   },
   "achievements": {
     "first-run": {
@@ -1002,6 +1022,10 @@
       "name": "Salon Efsanesi",
       "desc": "500 oyun bitir."
     },
+    "runs-1000": {
+      "name": "Binler Kulübü",
+      "desc": "1.000 oyun bitir."
+    },
     "explorer-5": {
       "name": "Kâşif",
       "desc": "5 farklı oyun oyna."
@@ -1018,9 +1042,53 @@
       "name": "Çok Yönlü",
       "desc": "Her kategoriden bir oyun oyna."
     },
+    "master-arcade": {
+      "name": "Arcade Ası",
+      "desc": "{target, plural, one {Bir arcade oyunu oyna.} other {# farklı arcade oyunu oyna.}}"
+    },
+    "master-action": {
+      "name": "Aksiyon Kahramanı",
+      "desc": "{target, plural, one {Bir aksiyon oyunu oyna.} other {# farklı aksiyon oyunu oyna.}}"
+    },
+    "master-casual": {
+      "name": "Keyif Ehli",
+      "desc": "{target, plural, one {Bir gündelik oyun oyna.} other {# farklı gündelik oyun oyna.}}"
+    },
+    "master-puzzle": {
+      "name": "Bulmaca Ustası",
+      "desc": "{target, plural, one {Bir bulmaca oyunu oyna.} other {# farklı bulmaca oyunu oyna.}}"
+    },
+    "master-retro": {
+      "name": "Retro Tutkunu",
+      "desc": "{target, plural, one {Bir retro oyun oyna.} other {# farklı retro oyun oyna.}}"
+    },
+    "master-sports": {
+      "name": "Spor Yıldızı",
+      "desc": "{target, plural, one {Bir spor oyunu oyna.} other {# farklı spor oyunu oyna.}}"
+    },
+    "master-strategy": {
+      "name": "Strateji Dehası",
+      "desc": "{target, plural, one {Bir strateji oyunu oyna.} other {# farklı strateji oyunu oyna.}}"
+    },
+    "master-card": {
+      "name": "Kart Kurdu",
+      "desc": "{target, plural, one {Bir kart oyunu oyna.} other {# farklı kart oyunu oyna.}}"
+    },
+    "master-word": {
+      "name": "Kelime Avcısı",
+      "desc": "{target, plural, one {Bir kelime oyunu oyna.} other {# farklı kelime oyunu oyna.}}"
+    },
     "best-10": {
       "name": "Rekor Kıran",
       "desc": "Kişisel rekorunu 10 kez geç."
+    },
+    "best-25": {
+      "name": "Rekor Avcısı",
+      "desc": "Kişisel rekorunu 25 kez geç."
+    },
+    "best-50": {
+      "name": "Yenilmez",
+      "desc": "Kişisel rekorunu 50 kez geç."
     },
     "top-10": {
       "name": "İlk On",
@@ -1030,9 +1098,29 @@
       "name": "Şampiyon",
       "desc": "Haftalık bir liderlik tablosunda birinci ol."
     },
+    "level-10": {
+      "name": "Yükselen Yıldız",
+      "desc": "10. seviyeye ulaş."
+    },
+    "level-25": {
+      "name": "Kıdemli",
+      "desc": "25. seviyeye ulaş."
+    },
+    "level-50": {
+      "name": "Elit",
+      "desc": "50. seviyeye ulaş."
+    },
     "marathon": {
       "name": "Maraton",
       "desc": "Toplam 60 dakika oyna."
+    },
+    "hours-5": {
+      "name": "Uzun Soluklu",
+      "desc": "Toplam 5 saat oyna."
+    },
+    "hours-24": {
+      "name": "Gece Gündüz",
+      "desc": "Toplam 24 saat oyna."
     }
   },
   "ads": {

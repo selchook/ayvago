@@ -1,4 +1,4 @@
-import { newlyUnlocked, type AchievementContext } from './achievements';
+import { newlyUnlocked, type AchievementContext, type AchievementId } from './achievements';
 
 // XP, levels and the progress summary (docs/adr/0016-achievements-and-xp.md). The Cloud
 // Functions award XP inside finishSession with these rules; the web app uses the level helpers
@@ -187,7 +187,7 @@ export type RunAward = {
   summary: ProgressSummary;
   xpGained: number;
   levelUp: boolean;
-  unlocked: string[];
+  unlocked: AchievementId[];
 };
 
 const inTop10 = (place: number | null) => place !== null && place <= 10;
@@ -249,20 +249,59 @@ export function applyRun(
         : gameToday,
   };
 
-  const unlocked = newlyUnlocked(counted, context);
-  const xpGained = earned + unlocked.length * XP_RULES.achievement;
-  const xp = previous.xp + xpGained;
-  const level = levelForXp(xp);
-  const summary: ProgressSummary = {
-    ...counted,
-    xp,
-    level,
-    achievements: {
-      ...previous.achievements,
-      ...Object.fromEntries(unlocked.map((id) => [id, run.now])),
-    },
+  // The session XP counts before the achievements are checked, so a run that reaches level 10
+  // unlocks level-10 at once.
+  const sessionTotal = previous.xp + earned;
+  const award = unlockAchievements(
+    { ...counted, xp: sessionTotal, level: levelForXp(sessionTotal) },
+    context,
+    run.now,
+  );
+  return {
+    summary: award.summary,
+    xpGained: earned + award.xpGained,
+    levelUp: award.summary.level > levelForXp(previous.xp),
+    unlocked: award.unlocked,
   };
-  return { summary, xpGained, levelUp: level > levelForXp(previous.xp), unlocked };
+}
+
+export type AchievementAward = {
+  summary: ProgressSummary;
+  /** XP the unlocks added (XP_RULES.achievement each, outside the daily caps). */
+  xpGained: number;
+  unlocked: AchievementId[];
+};
+
+/**
+ * Unlocks every achievement the summary meets and does not hold yet, stamped `now`, each worth
+ * XP_RULES.achievement. That XP can reach a new level and with it a level badge, so it checks
+ * again until nothing more unlocks (at most once per achievement). applyRun uses it after a run;
+ * the daily achievement-stats job uses it alone to grant badges a summary already meets (new
+ * badges, catalog changes, guest merges).
+ */
+export function unlockAchievements(
+  summary: ProgressSummary,
+  context: AchievementContext,
+  now: number,
+): AchievementAward {
+  let current = summary;
+  const unlocked: AchievementId[] = [];
+  for (;;) {
+    const next = newlyUnlocked(current, context);
+    if (next.length === 0) break;
+    unlocked.push(...next);
+    const xp = current.xp + next.length * XP_RULES.achievement;
+    current = {
+      ...current,
+      xp,
+      level: levelForXp(xp),
+      achievements: {
+        ...current.achievements,
+        ...Object.fromEntries(next.map((id) => [id, now])),
+      },
+    };
+  }
+  return { summary: current, xpGained: unlocked.length * XP_RULES.achievement, unlocked };
 }
 
 /**

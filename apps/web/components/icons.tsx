@@ -251,6 +251,33 @@ export const TrophyIcon = (p: IconProps) => (
   </Icon>
 );
 
+// Badge icons (slice 5.41): long streaks, levels, play time and records.
+export const FlameIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3c.5 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.4 1.2-4 2.5-5 .2 1.8 1 2.8 2 3.2C11 9 10.8 6 12 3Z" />
+  </Icon>
+);
+
+export const StarIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
+  </Icon>
+);
+
+export const HourglassIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9" />
+  </Icon>
+);
+
+export const MedalIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 3h8l-2.5 6h-3L8 3Z" />
+    <circle cx="12" cy="15" r="6" />
+    <path d="m12 12.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 14.3l2-.3.9-1.8Z" />
+  </Icon>
+);
+
 export const SearchIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="11" cy="11" r="7" />

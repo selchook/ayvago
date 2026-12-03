@@ -982,8 +982,28 @@
     "howTo": "Finish games to earn XP: a run of 20 seconds or more, your first run of each game, a new personal best and a place in a weekly top 10 all count. Each achievement adds 30 XP.",
     "toastXp": "+{xp} XP",
     "toastLevel": "Level {level}!",
-    "toastAchievement": "Achievement unlocked: {name}",
-    "toasts": "Rewards for this run"
+    "toasts": "Rewards for this run",
+    "badgesCount": "{value} of {target} unlocked",
+    "groups": {
+      "runs": "Games finished",
+      "explore": "Exploring",
+      "mastery": "Category mastery",
+      "compete": "Records and boards",
+      "level": "Levels",
+      "time": "Play time"
+    },
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "rarityShare": "{share}% of players",
+    "rarityUnder": "Under 1% of players",
+    "rarityNone": "No player yet",
+    "rarityLabel": "Rarity: {tier}, {share}",
+    "recent": "New",
+    "newBadge": "New badge!"
   },
   "achievements": {
     "first-run": {
@@ -1002,6 +1022,10 @@
       "name": "Arcade Legend",
       "desc": "Finish 500 games."
     },
+    "runs-1000": {
+      "name": "Thousand Club",
+      "desc": "Finish 1,000 games."
+    },
     "explorer-5": {
       "name": "Explorer",
       "desc": "Play 5 different games."
@@ -1018,9 +1042,53 @@
       "name": "All-Rounder",
       "desc": "Play a game in every category."
     },
+    "master-arcade": {
+      "name": "Arcade Ace",
+      "desc": "{target, plural, one {Play an arcade game.} other {Play # different arcade games.}}"
+    },
+    "master-action": {
+      "name": "Action Hero",
+      "desc": "{target, plural, one {Play an action game.} other {Play # different action games.}}"
+    },
+    "master-casual": {
+      "name": "Casual Connoisseur",
+      "desc": "{target, plural, one {Play a casual game.} other {Play # different casual games.}}"
+    },
+    "master-puzzle": {
+      "name": "Puzzle Master",
+      "desc": "{target, plural, one {Play a puzzle game.} other {Play # different puzzle games.}}"
+    },
+    "master-retro": {
+      "name": "Retro Fan",
+      "desc": "{target, plural, one {Play a retro game.} other {Play # different retro games.}}"
+    },
+    "master-sports": {
+      "name": "Sports Star",
+      "desc": "{target, plural, one {Play a sports game.} other {Play # different sports games.}}"
+    },
+    "master-strategy": {
+      "name": "Mastermind",
+      "desc": "{target, plural, one {Play a strategy game.} other {Play # different strategy games.}}"
+    },
+    "master-card": {
+      "name": "Card Shark",
+      "desc": "{target, plural, one {Play a card game.} other {Play # different card games.}}"
+    },
+    "master-word": {
+      "name": "Wordsmith",
+      "desc": "{target, plural, one {Play a word game.} other {Play # different word games.}}"
+    },
     "best-10": {
       "name": "Record Breaker",
       "desc": "Beat your personal best 10 times."
+    },
+    "best-25": {
+      "name": "Record Hunter",
+      "desc": "Beat your personal best 25 times."
+    },
+    "best-50": {
+      "name": "Unbeatable",
+      "desc": "Beat your personal best 50 times."
     },
     "top-10": {
       "name": "Top Ten",
@@ -1030,9 +1098,29 @@
       "name": "Champion",
       "desc": "Be #1 on a weekly leaderboard."
     },
+    "level-10": {
+      "name": "Rising Star",
+      "desc": "Reach level 10."
+    },
+    "level-25": {
+      "name": "Veteran",
+      "desc": "Reach level 25."
+    },
+    "level-50": {
+      "name": "Elite",
+      "desc": "Reach level 50."
+    },
     "marathon": {
       "name": "Marathon",
       "desc": "Play for 60 minutes in total."
+    },
+    "hours-5": {
+      "name": "Long Haul",
+      "desc": "Play for 5 hours in total."
+    },
+    "hours-24": {
+      "name": "Round the Clock",
+      "desc": "Play for 24 hours in total."
     }
   },
   "ads": {

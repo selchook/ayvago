@@ -10,6 +10,7 @@ export * from './arcade-catalog';
 export * from './ranking';
 export * from './progress';
 export * from './achievements';
+export * from './achievement-stats';
 export * from './play-report';
 export * from './lobby';
 export * from './tables';

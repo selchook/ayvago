@@ -6,7 +6,7 @@ import {
   type ProgressSummary,
 } from '../../../packages/shared/src/progress';
 import { db } from './admin';
-import { liveCategories, type LeaderboardGame } from './games';
+import { achievementContext, type LeaderboardGame } from './games';
 import type { BoardOutcome, ScoreHook } from './leaderboards';
 
 // Achievements, XP and levels (docs/adr/0016-achievements-and-xp.md). Awarded only here, inside
@@ -35,7 +35,7 @@ function toDoc(summary: ProgressSummary) {
   };
 }
 
-function write(
+export function write(
   tx: FirebaseFirestore.Transaction,
   uid: string,
   summary: ProgressSummary,
@@ -83,7 +83,7 @@ export function awardProgress(options: {
           now,
           practice,
         },
-        { categories: liveCategories() },
+        achievementContext(),
       );
       write(tx, uid, award.summary, profile.exists);
       onResult({

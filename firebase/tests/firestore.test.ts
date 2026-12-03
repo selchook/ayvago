@@ -710,6 +710,47 @@ describe('votes and rankings', () => {
   });
 });
 
+describe('stats/achievements', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'stats/achievements'), {
+        players: 40,
+        counts: { 'first-run': 40, champion: 1 },
+        updatedAt: Timestamp.now(),
+      });
+      await setDoc(doc(db, 'stats/secret'), { value: 1 });
+    });
+  });
+
+  it('can be read by anyone, including signed-out visitors', async () => {
+    await assertSucceeds(
+      getDoc(doc(env.unauthenticatedContext().firestore(), 'stats/achievements')),
+    );
+    await assertSucceeds(getDoc(doc(guest('alice'), 'stats/achievements')));
+    await assertSucceeds(getDoc(doc(google('bob'), 'stats/achievements')));
+  });
+
+  it('cannot be written from a client, by players or admins', async () => {
+    const forged = { players: 1, counts: { champion: 1 }, updatedAt: serverTimestamp() };
+    await assertFails(setDoc(doc(guest('alice'), 'stats/achievements'), forged));
+    await assertFails(updateDoc(doc(google('bob'), 'stats/achievements'), { players: 1 }));
+    await assertFails(deleteDoc(doc(google('bob'), 'stats/achievements')));
+    await assertFails(
+      setDoc(doc(env.unauthenticatedContext().firestore(), 'stats/achievements'), forged),
+    );
+    await assertFails(
+      updateDoc(doc(google('boss', { admin: true }), 'stats/achievements'), { players: 1 }),
+    );
+  });
+
+  it('keeps the rest of stats/ closed', async () => {
+    await assertFails(getDoc(doc(google('bob'), 'stats/secret')));
+    await assertFails(getDocs(collection(google('bob'), 'stats')));
+    await assertFails(setDoc(doc(google('bob'), 'stats/other'), { value: 1 }));
+  });
+});
+
 describe('admin reads', () => {
   const admin = () => google('boss', { admin: true });
 

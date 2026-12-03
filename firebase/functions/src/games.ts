@@ -1,5 +1,8 @@
+import {
+  achievementContext as buildAchievementContext,
+  type AchievementContext,
+} from '../../../packages/shared/src/achievements';
 import { calibrationEndsAt } from '../../../packages/shared/src/leaderboard';
-import { GAME_CATEGORIES } from '../../../packages/shared/src/categories';
 import {
   gameCategories,
   scoringSchema,
@@ -14,7 +17,7 @@ export type LeaderboardGame = {
   gameId: string;
   slug: string;
   scoring: GameManifest['scoring'];
-  /** Every category the game is listed under (progress: all-rounder). */
+  /** Every category the game is listed under (progress: all-rounder, category mastery). */
   categories: string[];
   /** Until this time the scoring limits only flag suspicious scores (docs/specs/leaderboards.md §7). */
   calibrationEndsAt: number;
@@ -31,7 +34,7 @@ function toGame(seed: SeedGame): LeaderboardGame {
 }
 
 let games: Map<string, LeaderboardGame> | null = null;
-let categories: string[] | null = null;
+let context: AchievementContext | null = null;
 
 function all(): Map<string, LeaderboardGame> {
   if (!games) {
@@ -55,11 +58,12 @@ export function leaderboardGames(): LeaderboardGame[] {
   return [...all().values()];
 }
 
-/** The categories the live catalog uses: all-rounder asks for one game in each. */
-export function liveCategories(): string[] {
-  if (!categories) {
-    const used = new Set(leaderboardGames().flatMap((game) => game.categories));
-    categories = GAME_CATEGORIES.filter((category) => used.has(category));
+/** What achievements are measured against: the live catalog's categories and games. */
+export function achievementContext(): AchievementContext {
+  if (!context) {
+    context = buildAchievementContext(
+      leaderboardGames().map((game) => ({ id: game.gameId, categories: game.categories })),
+    );
   }
-  return categories;
+  return context;
 }
