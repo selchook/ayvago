@@ -78,6 +78,9 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.47 | Category pages polish: a hero with the category icon, a game-count chip and a two-line intro with "Read more", the home page's category chips as a switcher with the current one marked, Popular / New / A–Z sorting and a "Multiplayer only" filter kept in the address, rank medals on the top three, a "More categories" strip under the grid, and friendly empty states (owner request) | ✅ code |
 | 5.48 | Game page polish: the categories and players, likes and plays under the toolbar as chips, the online card and the leaderboard with the home page's section header, the written guide as cards (numbered steps, key caps on the keyboard row, icon lists, the FAQ as disclosures), tags that link to their category, "You may also like" as a shelf with "See all", and a phone order of player, online, leaderboard, guide, related games (owner request) | ✅ code |
 | 5.49 | Favorites page polish: the hero's heart with a game-count chip, Recently added / A–Z / Most played sorting and a filter by the favorites' own categories kept in the address, a remove button (a filled heart) on every card with an "Undo" bar, the player's best score on the cards, "Continue playing" under the list, an empty state with three steps and popular suggestions, and the sync note as an info card with a sign-in link (owner request) | ✅ code |
+| 5.50 | Search page polish: a hero with the query as its title, a result-count chip and a large field with clear and submit buttons (phones search there too), ranked matching that ignores accents and Turkish letters across titles in both languages, tags, categories and descriptions, the query marked in the result titles, "Matching categories", a category filter with counts and Best match / Popular / New / A–Z kept in the address, "Did you mean", popular searches, and "Popular this week" under empty and short results; the top-bar suggestions became an accessible combobox (owner request) | ✅ code |
+| 5.51 | Lobby page polish: a hero with the game's card art, live chips (open tables, players online) and Quick play / Open a table / Private table in one row, the tables as cards (host face, seat faces with a 3/4 count, settings chips, a 44 px Sit down, the player's own table first with a pulsing "Waiting for players" line), players online and recent players with level tags and presence dots on their faces and an icon Invite button, skeletons while loading, a friendly empty state that opens a table, errors as an info card, a polite live region for new tables, and invite toasts with a countdown bar (owner request) | ✅ code |
+| 5.52 | Room and table pages polish: a header with the game's card art, an eyebrow, the code and visibility as chips and framed links; the waiting card with Create / Invite / Play steps, the code as key caps, Copy link / Copy code / Share with "Copied" feedback, player cards (character, level, You / Host tags, presence) facing off with "VS" or in a seat grid, a calm waiting line; table settings as segmented controls and switch rows; a match bar over the game; friendly error cards; a polished leave dialog (owner request) | ✅ code |
 | 5.53 | Mouse drag on the horizontal rows: shelves, the home spotlight and the category chip rows can be grabbed with the mouse and dragged sideways, gliding on to a snap point after release; a drag never opens the tile it ends on (owner request) | ✅ code |
 | 5.54 | Sign-in and sign-up polish: one sign-in panel in the account menu, on the signed-out profile and in a guest's "Save your progress" card (signing in creates the account; what an account brings; the terms line), full-width 48 px provider buttons with an "Opening Google…" state, failures as an alert with Retry, the same-email case as two steps, and a welcome note after signing in (owner request) | ✅ code |
 
@@ -3560,6 +3563,280 @@ page in Turkish, with no horizontal scroll.
 
 **Still open.** Undoing several removals; the player's own play counts as an order; a "Clear all"
 action.
+
+## 5.50 Search page polish ✅ code
+The owner asked to polish the search results page (`/search`) in the visual language of slices
+5.44–5.49, reusing their parts: the 5.47 list hero, sort control, grid, category cards and empty
+state, the 5.46 chips, section header and shelves, the 5.49 pressed chips and `RevealCurrentChip`,
+and the 5.44 tiles. UI and search logic only: no rules, functions or data changes and no new
+Firestore reads (the "Popular" order and the shelf come from the hourly `rankings/catalog`
+document every catalog page reads). The page stays `noindex, follow` and is rendered per request
+from its address, so the server HTML is the state the address asks for.
+
+- **Hero** (`SearchHero` in `components/search/search-view.tsx`, on the list pages' hero classes):
+  the search icon in the 76 px tile, the title "Search games" or "Results for “snake”", the result
+  count as a chip ("4 games"; left out with no results, where the empty state speaks) and a large
+  field under the title with a clear button (Escape clears too) and a Search button. It is a plain
+  GET form, so it works without JavaScript; with it the results follow the typing and submitting
+  only closes a phone's keyboard. The empty page takes the focus (the top bar's search icon leads
+  here on phones); a results page does not, so a phone's keyboard does not cover the results. The
+  browser title carries the query ("“snake”: search").
+- **Matching** (`lib/catalog/search.ts`, pure): every query word must be found, and the best place
+  it is found scores: a title word starting with it, inside a title ("ball" in "Pinball"; also
+  across words written together, "titos" for "Tito's", only from a word start), a tag or slug
+  word, a word of one of the game's category names (English and Turkish, and Multiplayer / Çok
+  oyunculu), then a description word of three letters or more (the page's language; the top bar
+  leaves descriptions out to keep its data small). An exact title adds 1000, a title starting
+  with the whole query 400. Ties keep the "Popular" order. Folding removes accents and case and
+  maps ı İ ş ğ ç ö ü to i i s g c o u, so "yilan", "YILAN" and "yılan" are the same; "game",
+  "games", "oyun", "oyunu", "oyunlar(ı)" are dropped while other words remain ("yılan oyunu").
+  Titles of both languages match on either page.
+- **Highlight**: the query is marked in the result titles with the CSS Custom Highlight API, so the
+  shared tile is unchanged; browsers without it show plain titles. CSS Modules rename a highlight
+  like a class, so it is named after the module's `.match` class.
+- **Matching categories**: when the query names a category or Multiplayer (three letters or more,
+  every word: "puzzle", "bulm", "card games", "çok oyunculu") the list pages' category cards with
+  their game counts sit above the games.
+- **Filter and order** (`lib/catalog/search-view.ts`, pure): the results' categories as the home
+  page's chips with their result counts, "All" first, toggled with `aria-pressed` (shown only when
+  a category would narrow the results), and the list pages' segmented control with Best match /
+  Popular (the category pages' rating order) / New / A–Z (`Intl.Collator` in the page's language).
+  Query, category and order are kept in the address (`?q=snake&cat=arcade&sort=new`; the defaults
+  are left out) with `history.replaceState`; a navigation to the page (a popular search, "Did you
+  mean", "Clear search", the top bar) brings the new state from the server. A status line reads
+  the count out once the typing pauses (not on every key) and when a category narrows the list.
+- **Empty query**: an intro line, "Popular searches" (eight suggested queries per language from
+  the message catalog, each tested to find games), the home page's "Popular this week" shelf (or
+  "New on Ayvago" while the ranking job has counted no plays), and "Browse by category" cards.
+- **No results**: the 5.47 empty state with the query ("No games for “zzqx”"), spelling help, a
+  "Did you mean Snake?" link when a title word, tag or category name is one edit away (two from
+  six letters on, swaps of neighbours count as one) and the corrected query finds games, every
+  category as chips, and "Clear search"; then the "Popular this week" shelf. The shelf also
+  follows a short list (fewer than ten results), so the page is never a dead end.
+- **Top bar** (`top-search.tsx`): the suggestions are now an ARIA combobox (`role="combobox"`,
+  `aria-expanded`, `aria-controls`, `aria-activedescendant`) over a labelled listbox: the arrow
+  keys move through the games and "See all results" (wrapping) while the focus stays in the field,
+  Enter opens the chosen game or the search page, Escape closes the list and then clears the
+  field, Tab closes it. It ranks with the same search, marks the query in the titles with `<mark>`
+  and announces the number of suggestions. Still hidden on phones and on the search page.
+- **Themes and phones:** semantic tokens only. Arcade keeps square corners, 3 px ink edges, hard
+  shadows and the pixel font on the button and controls; Cartoon its ink outline and offset
+  shadow. On phones (16 px gutters) the field spans the hero under the title, the four orders
+  share the width (the "Sort" label stays only as the group's accessible name) and the chips scroll
+  in their own row; no horizontal scroll at 390 px. Reduced motion turns off the new transitions.
+
+**Deviations.** The UI spec asked for instant results on titles and tags; descriptions and
+category names match too, ranked below titles. The result tiles are the shared 5.44 tiles; the
+match is marked through the Custom Highlight API instead of changing them. The "Popular searches"
+are suggested by hand in the message catalog (there are no search statistics). Old search text
+on `TileData.search` (`gameSearchText`) is left in place for the other pages' tiles but no longer
+read by the search.
+
+**Tests.** `lib/catalog/search.test.ts` (folding of accents and Turkish letters, filler words, the
+ranking order and its scores, both languages, words inside titles and written together, tags,
+category names, descriptions and their three-letter minimum, every word needed, ties in the given
+order, matching categories, edit distance and "Did you mean", highlight ranges mapped back through
+folded letters and merged; on the live catalog: every popular search in both languages finds
+games, "snake" / "yılan" / "yilan" put Retro Snake first, "tavla" Backgammon, "2048" Merge 2048,
+"bulmaca" every puzzle game); `lib/catalog/search-view.test.ts` (reading and writing `?q=` /
+`?cat=` / `?sort=` with fallbacks and a round trip, the results' categories, when the filter
+shows, each order with ties, Turkish A–Z); `components/search/search.test.tsx` (the hero's title,
+count and field, focus only on the empty page, the matches in order, the orders and the filter
+with counts, the filter left out when it would not narrow, the address's category and order, the
+matching categories above the games, the empty state with "Did you mean", the categories and the
+shelf, the empty query's popular searches and categories, the Turkish labels, and the top bar's
+combobox and listbox wiring). Web tests (487), `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Playwright: the combobox's arrow keys, wrap, Escape and
+Enter (on a game and without one), the sort and filter written to the address and restored after
+a reload, typing, "Clear search", "Did you mean" and a popular search resetting the page, the
+form without JavaScript, the `noindex` robots tag and the title, the highlight's name in the
+production CSS; screenshots before and after with the studio's card art of "ball", "space",
+"snake", "bulmaca" and "yılan" (Turkish), a query without results and the empty page in Minimal
+light and dark, Cartoon and Arcade at 1440 px and on a 390 px phone, with no horizontal scroll.
+
+**Still open.** Search statistics to pick the popular searches; typo tolerance beyond "Did you
+mean" (results while misspelled); matching the guide text; a recent-searches list.
+
+## 5.51 Lobby page polish ✅ code
+The owner asked to polish the table lobby (`/games/{slug}/lobby`, Okey and Backgammon today) in the
+visual language of slices 5.40 and 5.43–5.49, reusing their parts. UI only: the listeners
+(`watchLobbyTables`, `watchLobbyPlayers`, the remembered table, presence, recent players, the
+invite inbox), `createTable`, `invitePlayer`, quick play, the rules and the multiplayer protocol
+are unchanged, and the page stays `noindex`.
+
+- **Split of data and drawing.** `LobbyView` keeps every hook, listener and action as before and
+  hands the result to the new `LobbyScreen` (same file), which only draws (the 5.40
+  `LeaderboardPanel` / `LeaderboardView` pattern). Quick play and recent players keep their own
+  hooks and come in as slots. Static-markup tests and screenshot fixtures render `LobbyScreen`.
+- **Hero** (`ListHero` from 5.47, which gained an `art` tile and a `children` row): a "Back to
+  Okey" pill above it; the game's card art in the page's language (else its cover; Arcade keeps
+  the cover, as on tiles) in a 16:9 tile; "Okey lobby" as the `h1` with the intro; live chips with
+  the number of tables someone can sit at and the players online (a green pulse dot), from the lists
+  already loaded; then the three ways to start as one labelled group with the 5.48 online-card
+  buttons at 48 px: Quick play (`QuickPlayButton`), Open a table and Private table (both open the
+  settings form, with the visibility preselected; `aria-expanded` / `aria-controls`), and the
+  quick play hint under them. On phones Quick play takes the full width and the two table buttons
+  share the next row.
+- **Tables as cards** (main column, the home page's `ShelfHeader`): the host's face (character or
+  avatar, 48 px), name, "Host · Table CODE · opened N min ago", a status pill (free seats in the
+  success colour, "Full, about to start" in the warning colour, "Playing" muted); every seat as a
+  face (the seated player's character, a bot icon, or a dashed ring) with a "3/4" count, the spoken
+  seat summary kept for screen readers; the settings chips (`TableSettingsSummary`) and a 44 px
+  "Sit down" (labelled with the code and host) on open tables with a free seat only. The player's
+  own table comes first (`mineFirst`), with an accent edge and wash, a "Your table" tag, "Back to
+  your table" and a pulsing "Waiting for players…" ("Waiting for an opponent…" at a two-seat
+  table). A table of the player's the list cannot show (private, or not synced yet) keeps the
+  "You have a table" notice with its way back. Table order is the existing `lobbyTables` (joinable
+  first).
+- **People** (side column on wide screens, under the tables on phones): players online and recent
+  players with the 5.40 level tag ("Lv 12", spoken "Level 12"), a presence dot on the face (green
+  in the lobby or online, accent at a table, warning while playing, muted offline), a "you" tag,
+  the state pill, and Invite as an icon-and-label button with hover, press and focus states. The
+  same rows show on the table page's online list (`OnlinePlayers`) and the profile's recent players
+  (`RecentPlayers`, whose header there is unchanged; the lobby passes an icon for the section
+  header). The players count sits as a chip beside the heading.
+- **States:** while the lists load, chip and card skeletons (a soft shimmer only when motion is
+  welcome) with "Entering the lobby…" in a status line and the actions disabled; no open tables
+  shows the 5.47 `EmptyState` ("No open tables yet", a line on what happens next, and an "Open a
+  table" button: `EmptyState` gained a button action); the error states (Firebase unavailable,
+  the lobby or a table failing) are the same card as an alert with a title and the way back to the
+  game. Signed-out visitors get a guest account on the spot, as before, so they see the loading
+  state first.
+- **Accessibility:** a polite live region announces a new table someone can sit at ("Deniz opened
+  a table.", or "2 new tables in the lobby."; `newTables`, never the player's own or the first
+  list); invites keep the invite center's alert dialog or polite announcement; headings run `h1`
+  → `h2` per section → `h3` in the form; all buttons have names.
+- **Invites** (`invite-center.tsx`, site-wide): the toast and bell cards got a 48 px face, an accent
+  wash, a countdown bar under the "Expires in N seconds" line (decorative; the line says it),
+  44 px Join (with a play icon) and Decline with hover and press states. The logic is unchanged.
+- **Layout and themes:** two columns from 960 px (tables 3fr, people 2fr), one column below with
+  the order hero, tables, players online, recent players; 16 px gutters and card padding on phones;
+  no horizontal scroll at 390, 360 and 320 px (under 400 px a row's Invite moves under the name).
+  Semantic tokens only; Cartoon gets its ink outline and offset shadow, Arcade square corners, ink
+  edges, hard shadows and the pixel font on chips and buttons. Reduced motion turns off the pulses,
+  shimmer and transitions.
+
+**Deviations.** No "Cancel" on the player's own table card: closing a table is the table page's
+"Leave table" (slice 5.20), and adding it here would be a new call path in a UI-only slice; the
+card links there instead. Invites stay in the site-wide toasts and bell rather than a lobby
+section, because a second inbox listener would change the data flow. The `/multiplayer` page does
+not use the lobby components and is unchanged. `lobby.noTables` and `lobby.level` are replaced by
+the empty state's keys and the leaderboard's level tag.
+
+**Tests.** `lib/lobby/lobby-data.test.ts` (`tableStatus`, `takenSeats`, `mineFirst`, `newTables`:
+only new joinable tables, never the player's own, nothing for the first list);
+`components/lobby/lobby-screen.test.tsx` (the back link, `h1`, art, live chips, labelled action
+group; the own table first with its tag, waiting line and way back; Sit down only where a seat is
+free, with its label; seat counts and the spoken summary; the live region; the private-table
+notice; the empty state's button; skeletons, `aria-busy`, the status line and disabled actions
+while loading; the error card with no actions; the duel wording; the form's visibility and
+`aria-expanded`; Turkish; `OnlinePlayers` with level tags, presence dots, labelled and waiting
+Invite buttons and "Not taking invites"). Web tests (460), `pnpm format:check`, `pnpm typecheck`
+and `pnpm --filter @ayvago/web build` pass. Screenshots before and after with the studio's card
+art and a temporary fixture (lobby lists, a remembered table, recent players and an incoming invite
+injected into the page's state; removed before the commit): Okey with five tables including the
+player's own, Backgammon, the empty lobby, loading, Firebase unavailable, the invite toast and bell,
+and Turkish, in Minimal light and dark, Cartoon and Arcade, at 1440 px and on 390, 360 and 320 px
+phones, with no horizontal scroll.
+
+**Still open.** Cancel on the player's own card; filters by table settings; a short history of who
+sat down at the player's table.
+
+## 5.52 Room and table pages polish ✅ code
+The owner asked to polish the room pages ("oda sayfalarını da polish et"): the private room with a
+friend (`/games/{slug}/room`, `/room/{code}`) and the table pages (`/games/{slug}/table`,
+`/table/{code}`), in the visual language of slices 5.40 and 5.43–5.49. UI only: no rules,
+functions, RTDB or Firestore data, listeners, WebRTC / TURN, GHA protocol or `game-player.tsx`
+changes; the pages stay `noindex`.
+
+- **Screens apart from the logic.** `RoomView` and `TableView` keep every effect, listener and
+  callable as they were and hand their state to two new drawing components, `RoomScreen`
+  (`components/game/room-screen.tsx`) and `TableScreen` (`table-screen.tsx`), built from shared
+  parts in `room-parts.tsx` and styled by a new `room.module.css`. The room and table rules moved
+  out of `game.module.css` (the game page and the lobby keep the shared `card`, `titleRow`, `meta`,
+  `waiting`, `spinner`, `friendButton`, `secondaryButton` and `tableActions`). Pure helpers in
+  `lib/netcode/room-ui.ts`: the current step, the code's two key-cap groups, the seat count and
+  each error's ways out. The only state changes in the views: "copied" now says what was copied
+  (`'link' | 'code'`), and a "Copy code" action writes the code.
+- **Header** (`RoomHeader`): the game's card art at thumbnail size (`GameThumb`, the tiles'
+  `CoverArt`; Arcade shows the cover), an eyebrow ("Private room" / "Table for 4"), the title, the
+  room or table code and, for tables, Public / Private as chips, and the ways out as framed pills
+  like the 5.46 "See all" (back to the game, the lobby) plus the red "Leave table" pill. On phones
+  the pills run full width under the title, and during a game the art steps aside.
+- **Waiting card** (the room): one centred card with the steps Create → Invite → Play
+  (`aria-current="step"`, finished steps read as "done", only the current step's name on screens
+  under 400 px), the section header (5.46 `ShelfHeader`), the code as large key caps (the 5.48
+  key-cap look; read letter by letter to screen readers), Copy link (filled) / Copy code / Share
+  (only where the browser has a share sheet) as 48 px buttons with the 5.48 states, a check icon and
+  "Link copied" / "Code copied" on the button and in a polite status line, and the link in a
+  labelled field. Under it the two player cards facing each other with "VS".
+- **Player cards** (`SeatCard`): the player's character or avatar (the lobby's `PlayerFace`) with
+  a presence dot (here green, on the way amber, away grey), the name, "You", "Host" and the 5.40
+  level tag where the level is known (this player's from their profile; at a table the others'
+  from the game's lobby list the page already watches; a room has no level for the friend), and
+  "Here" / "On the way…" / "Away". An empty seat is a dashed placeholder, "Waiting for a player…",
+  whose ring breathes slowly. Two-seat matches (rooms, Tavla) stack the cards with "VS" between
+  them; four-seat tables list seats in a two-column grid of rows with the host's seat action (add
+  a bot, remove the bot, free the seat) at the end. A calm waiting line (three slow dots) replaces
+  the spinners; reduced motion stills the dots and the ring.
+- **Table page**: two columns on wide screens (seats and invite; settings and players online),
+  stacked on phones in that order. The seats card has the steps Settings → Invite → Play, the
+  auto-start countdown banner, a "3/4 seats taken" chip, the seats, and the host's Start button
+  with its hint (others see "Waiting for … to start the game…"). The settings card holds the
+  settings, and the host's lobby switches ("Show this table in the lobby", "Start by itself") as
+  switch rows with their hints (the 5.45 profile switches; `role="switch"`, the `data-auto-start`
+  hook kept). Players who are not the host see the settings as chips.
+- **Table settings** (`table-settings.tsx`, also used by the lobby's "Open a table" form): each
+  setting is a segmented control in the 5.47 sort control's look with equal segments; in a narrow
+  form a "Normal · 30 s" label puts its value on a second line instead of breaking it. The summary
+  tags became the 5.48 fact chips, a size smaller.
+- **During the game**: a match bar over the player with each seat's face and name (bots with the
+  bot icon, players who left dimmed), "VS" between two, the connection as a chip with a dot (rooms)
+  or the settings as chips (tables), and "… left" as a warning notice inside the bar; the bar is
+  still the polite live region it was.
+- **Errors** (full, missing, closed, expired, started, failed, unavailable): the 5.47 empty state
+  with an icon and a short title per reason ("This room has expired"), the existing sentence, and
+  the way on as its button: a new room; for tables the lobby first when the table is full or
+  started, a new table first otherwise, the other as a pill under the card; only the game page
+  when online play is off. The header keeps the way back to the game. The cards stay
+  `role="alert"`.
+- **Leave dialog** (`leave-table-dialog.tsx`): an exit icon tile in the danger colour, the title
+  and the sentence for the case, a framed "Stay" and a filled red "Leave" with the icon, 48 px, side
+  by side and full width on phones. Still a native modal dialog with the focus on "Stay", Escape and
+  a backdrop click as "Stay".
+- **Themes**: semantic tokens only. Cartoon gets its ink outline and offset shadow; Arcade square
+  corners, 3 px ink edges, hard shadows and the pixel font on the eyebrow, chips, pills, buttons,
+  steps and segments.
+- **Messages**: `online.eyebrow`, `steps.*`, `codeLabel`, `copyCode`, `codeCopied`, `players`,
+  `you`, `host`, `versus`, `seatEmpty`, `presence.*`, `waitingHint`, `guestHint`, `match`,
+  `errorTitle.*` and `table.eyebrow`, `steps.*`, `codeLabel`, `seatsCount`, `seatLabel`,
+  `seatEmpty`, `public`, `private`, `lobbyOptions`, `backToLobby`, `match`, `errorTitle.*`, in
+  English and Turkish.
+
+**Deviations.** No QR code: the web app has no QR dependency and the slice adds none. There is no
+"Cancel" that closes a private room: rooms have no close write, so the header's way back to the
+game is the way out (as before). There is no signed-out state to draw: both pages make a guest
+account on the spot, so a signed-out visitor sees the "Preparing…" card for a moment (and the
+"failed" card if that does not work). The friend's level is not shown in a room (the room record
+has no level and the slice adds no reads). The "Back to {game}" link stays in the header on error
+cards instead of being repeated in the card.
+
+**Tests.** `lib/netcode/room-ui.test.ts` (11: the room and table steps, the code groups, the seat
+count, each error's ways out); `components/game/room-pages.test.tsx` (20: the steps' current and
+done marks; the share block's hidden code, key caps, buttons, labelled link and status line; the
+player cards' tags, level, presence, empty and bot seats; the room for the host, the guest, during
+the game, expired, unavailable and loading; the table's setup, host and guest views, a duel, a full
+table's ways out, the match bar, Turkish; the leave dialog's order). Web tests (471), `pnpm
+format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Screenshots before and
+after with the studio's card art through a temporary dev-only page that rendered the two screens
+with fixture state (removed before the commit): room loading, waiting with the code, both players,
+playing, expired and unavailable; table setup, host waiting with an empty seat, a guest with the
+countdown, a Tavla duel, playing, the leave dialog and a full table; Minimal light and dark,
+Cartoon and Arcade at 1440 px and on a 390 px phone, with no horizontal scroll at 390, 360 and
+320 px.
+
+**Still open.** A QR code for the room link; levels in room cards (the room record would need
+them); "Cancel" that closes a waiting private room.
 
 ## 5.53 Mouse drag on the horizontal rows ✅ code
 The owner asked that players can click and drag the platform's carousels sideways with the mouse.

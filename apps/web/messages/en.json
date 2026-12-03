@@ -721,10 +721,25 @@
     "title": "Search games",
     "label": "Search games",
     "placeholder": "Search games…",
-    "all": "{count, plural, one {# game} other {# games}}",
     "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
     "empty": "No games match “{query}”.",
-    "seeAll": "{count, plural, =0 {Open search} one {See # result} other {See all # results}}"
+    "seeAll": "{count, plural, =0 {Open search} one {See # result} other {See all # results}}",
+    "resultsFor": "Results for “{query}”",
+    "metaTitle": "“{query}”: search",
+    "intro": "Find a game by its name, a category or a word such as “snake”, in English or Turkish.",
+    "submit": "Search",
+    "clear": "Clear search",
+    "sortRelevance": "Best match",
+    "filterLabel": "Filter by category",
+    "filterAll": "All",
+    "matchingCategories": "Matching categories",
+    "popularSearches": "Popular searches",
+    "popularTerms": ["snake", "pong", "puzzle", "zombie", "space", "2048", "sudoku", "okey"],
+    "noResultsTitle": "No games for “{query}”",
+    "noResultsText": "Check the spelling, try a shorter or more general word, or search in English or Turkish.",
+    "didYouMean": "Did you mean <link>{suggestion}</link>?",
+    "suggestions": "Suggestions",
+    "suggestionCount": "{count, plural, =0 {No suggestions} one {# suggestion} other {# suggestions}}"
   },
   "slogans": {
     "count": "{count} free games, from retro classics to word and card games",
@@ -833,6 +848,38 @@
       "expired": "This room has expired. Rooms stay open for two hours.",
       "failed": "The room could not be opened. Check your connection and try again.",
       "unavailable": "Online play is not available right now."
+    },
+    "eyebrow": "Private room",
+    "steps": {
+      "label": "Room steps",
+      "create": "Create",
+      "invite": "Invite",
+      "play": "Play",
+      "done": "done"
+    },
+    "codeLabel": "Room code",
+    "copyCode": "Copy code",
+    "codeCopied": "Code copied",
+    "players": "Players",
+    "you": "You",
+    "host": "Host",
+    "versus": "VS",
+    "seatEmpty": "Waiting for a player…",
+    "presence": {
+      "here": "Here",
+      "joining": "On the way…",
+      "away": "Away"
+    },
+    "waitingHint": "Keep this page open: the match starts by itself when your friend opens the link.",
+    "guestHint": "You have a seat. The match starts as soon as {name} is here.",
+    "match": "Match",
+    "errorTitle": {
+      "full": "This room is full",
+      "missing": "Room not found",
+      "closed": "This room is closed",
+      "expired": "This room has expired",
+      "failed": "Something went wrong",
+      "unavailable": "Online play is off"
     }
   },
   "table": {
@@ -931,6 +978,31 @@
       "countdown": "The game starts once an opponent sits down.",
       "youAreHost": "The host left, so you are the host now: you start the game.",
       "peerAway": "{name} left the table. They can come back with the link for a new game."
+    },
+    "eyebrow": "{count, plural, other {Table for #}}",
+    "steps": {
+      "label": "Table steps",
+      "settings": "Settings",
+      "invite": "Invite",
+      "play": "Play"
+    },
+    "codeLabel": "Table code",
+    "seatsCount": "{taken}/{total} seats taken",
+    "seatLabel": "Seat {n}",
+    "seatEmpty": "Waiting for a player…",
+    "public": "Public",
+    "private": "Private",
+    "lobbyOptions": "In the lobby",
+    "backToLobby": "Back to the lobby",
+    "match": "Players at the table",
+    "errorTitle": {
+      "full": "This table is full",
+      "started": "The game has started",
+      "missing": "Table not found",
+      "closed": "This table is closed",
+      "expired": "This table has expired",
+      "failed": "Something went wrong",
+      "unavailable": "Online play is off"
     }
   },
   "lobby": {
@@ -953,7 +1025,6 @@
     "openTableTitle": "Open a table",
     "openTableSubmit": "Open the table",
     "cancel": "Cancel",
-    "noTables": "No open tables right now. Open one and invite the players who are online.",
     "tableCode": "Table {code}",
     "seatsSummary": "{players, plural, one {# player} other {# players}}, {bots, plural, one {# bot} other {# bots}}, {free, plural, one {# free seat} other {# free seats}}",
     "freeSeats": "{count, plural, one {# free seat} other {# free seats}}",
@@ -975,7 +1046,6 @@
     "onlineCount": "{count, plural, one {# player} other {# players}}",
     "nobody": "Nobody else is here yet. Open a table and fill it with bots, or wait for players to come.",
     "you": "you",
-    "level": "Level {level}",
     "state": {
       "lobby": "In the lobby",
       "table": "At a table",
@@ -1005,7 +1075,26 @@
     "duel": {
       "quickPlayHint": "One tap: sit at an open table, or open one that starts as soon as an opponent sits down.",
       "nobody": "Nobody else is here yet. Open a table and invite a friend, or wait for an opponent.",
-      "seatsSummary": "{players, plural, one {# player} other {# players}}, {free, plural, one {# free seat} other {# free seats}}"
+      "seatsSummary": "{players, plural, one {# player} other {# players}}, {free, plural, one {# free seat} other {# free seats}}",
+      "waiting": "Waiting for an opponent…",
+      "emptyText": "Open one and the next player looking for a match will join you, or invite a friend who is online."
+    },
+    "glance": "The lobby right now",
+    "liveTables": "{count, plural, =0 {No open tables} one {# open table} other {# open tables}}",
+    "liveOnline": "{count, plural, one {# player online} other {# players online}}",
+    "actionsLabel": "Ways to play",
+    "privateShort": "Private table",
+    "emptyTitle": "No open tables yet",
+    "emptyText": "Open one and players who tap Quick play will join you, or invite the players who are online.",
+    "seatsFilled": "{taken}/{size}",
+    "waiting": "Waiting for players…",
+    "newTable": "{name} opened a table.",
+    "newTables": "{count, plural, one {# new table} other {# new tables}} in the lobby.",
+    "loadingTables": "Loading the tables…",
+    "errorTitle": {
+      "failed": "The lobby did not load",
+      "tableFailed": "The table did not open",
+      "unavailable": "Online play is paused"
     }
   },
   "invites": {

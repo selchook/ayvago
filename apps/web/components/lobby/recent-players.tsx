@@ -2,12 +2,14 @@
 
 import { RECENT_PLAYERS_LIMIT, type RecentPlayer, type SitePresence } from '@ayvago/shared';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { canInviteAgain } from '@/lib/lobby/lobby-data';
 import type { Outgoing } from '@/lib/lobby/outgoing';
 import { usePresenceOf, useRecentPlayers } from '@/lib/presence/recent';
 import { recentAction, timeAgo } from '@/lib/presence/recent-data';
+import { ShelfHeader } from '../catalog/shelf-header';
+import { UserPlusIcon } from '../icons';
 import { PlayerFace } from './player-face';
 import styles from './lobby.module.css';
 
@@ -22,6 +24,8 @@ export type RecentPlayersProps = {
   /** Game titles by manifest id (the shared game and what an online player is doing). */
   titles: Record<string, string>;
   headingId: string;
+  /** With an icon the heading is the home page's section header (the lobby, slice 5.51). */
+  icon?: ReactNode;
   className?: string;
   /** Whether this page can invite the player now (it has, or may open, a table for the game). */
   canInvite(player: RecentPlayer): boolean;
@@ -40,7 +44,7 @@ export type RecentPlayersProps = {
  * the rows on screen) and Invite while they are online and take invites.
  */
 export function RecentPlayers(props: RecentPlayersProps) {
-  const { uid, show, expandable, titles, headingId, className, seated = [] } = props;
+  const { uid, show, expandable, titles, headingId, icon, className, seated = [] } = props;
   const { canInvite, outgoing, busy, onInvite, hidden } = props;
   const t = useTranslations('presence');
   const tLobby = useTranslations('lobby');
@@ -63,9 +67,13 @@ export function RecentPlayers(props: RecentPlayersProps) {
 
   return (
     <section className={className} aria-labelledby={headingId} data-recent-players>
-      <div className={styles.panelHead}>
-        <h2 id={headingId}>{t('recentTitle')}</h2>
-      </div>
+      {icon ? (
+        <ShelfHeader headingId={headingId} title={t('recentTitle')} icon={icon} />
+      ) : (
+        <div className={styles.panelHead}>
+          <h2 id={headingId}>{t('recentTitle')}</h2>
+        </div>
+      )}
       {hidden ? (
         <p className={styles.hint} data-hidden-note>
           {t('hiddenNote')} <Link href="/profile">{t('settingsLink')}</Link>
@@ -98,7 +106,14 @@ export function RecentPlayers(props: RecentPlayersProps) {
                 data-recent-uid={player.uid}
                 data-online={online || undefined}
               >
-                <PlayerFace uid={player.uid} name={player.name} character={player.character} />
+                <span className={styles.faceWrap}>
+                  <PlayerFace uid={player.uid} name={player.name} character={player.character} />
+                  <span
+                    className={styles.presenceDot}
+                    data-state={online ? 'online' : 'offline'}
+                    aria-hidden="true"
+                  />
+                </span>
                 <span className={styles.playerText}>
                   <strong className={styles.playerName}>{player.name}</strong>
                   <span className={styles.playerMeta}>
@@ -106,7 +121,6 @@ export function RecentPlayers(props: RecentPlayersProps) {
                     {t(`ago.${ago.unit}`, { count: ago.count })}
                   </span>
                   <span className={styles.presence} data-online={online || undefined}>
-                    <span className={styles.dot} aria-hidden="true" />
                     {entry ? stateText(entry) : t('state.offline')}
                   </span>
                 </span>
@@ -133,6 +147,7 @@ export function RecentPlayers(props: RecentPlayersProps) {
                       }
                       onClick={() => onInvite(player)}
                     >
+                      {waiting && status ? null : <UserPlusIcon size={18} />}
                       {waiting && status ? tLobby(`inviteStatus.${status}`) : tLobby('invite')}
                     </button>
                   </span>

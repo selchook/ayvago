@@ -721,10 +721,25 @@
     "title": "Oyun ara",
     "label": "Oyun ara",
     "placeholder": "Oyun ara…",
-    "all": "{count} oyun",
     "results": "{count, plural, =0 {Sonuç yok} other {# sonuç}}",
     "empty": "“{query}” ile eşleşen oyun yok.",
-    "seeAll": "{count, plural, =0 {Aramayı aç} other {# sonucun tümünü gör}}"
+    "seeAll": "{count, plural, =0 {Aramayı aç} other {# sonucun tümünü gör}}",
+    "resultsFor": "“{query}” için sonuçlar",
+    "metaTitle": "“{query}”: arama",
+    "intro": "Bir oyunu adıyla, kategorisiyle ya da “yılan” gibi bir kelimeyle bul; Türkçe ya da İngilizce arayabilirsin.",
+    "submit": "Ara",
+    "clear": "Aramayı temizle",
+    "sortRelevance": "En uygun",
+    "filterLabel": "Kategoriye göre filtrele",
+    "filterAll": "Tümü",
+    "matchingCategories": "Eşleşen kategoriler",
+    "popularSearches": "Popüler aramalar",
+    "popularTerms": ["yılan", "okey", "tavla", "bulmaca", "zombi", "uzay", "kelime", "sudoku"],
+    "noResultsTitle": "“{query}” için oyun bulunamadı",
+    "noResultsText": "Yazımı kontrol et, daha kısa ya da daha genel bir kelime dene veya Türkçe ya da İngilizce ara.",
+    "didYouMean": "Bunu mu demek istedin: <link>{suggestion}</link>?",
+    "suggestions": "Öneriler",
+    "suggestionCount": "{count, plural, =0 {Öneri yok} other {# öneri}}"
   },
   "slogans": {
     "count": "Retro klasiklerden kelime ve kart oyunlarına {count} ücretsiz oyun",
@@ -833,6 +848,38 @@
       "expired": "Bu odanın süresi doldu. Odalar iki saat açık kalır.",
       "failed": "Oda açılamadı. Bağlantını kontrol edip tekrar dene.",
       "unavailable": "Çevrimiçi oyun şu anda kullanılamıyor."
+    },
+    "eyebrow": "Özel oda",
+    "steps": {
+      "label": "Oda adımları",
+      "create": "Oluştur",
+      "invite": "Davet et",
+      "play": "Oyna",
+      "done": "tamamlandı"
+    },
+    "codeLabel": "Oda kodu",
+    "copyCode": "Kodu kopyala",
+    "codeCopied": "Kod kopyalandı",
+    "players": "Oyuncular",
+    "you": "Sen",
+    "host": "Oda sahibi",
+    "versus": "VS",
+    "seatEmpty": "Oyuncu bekleniyor…",
+    "presence": {
+      "here": "Burada",
+      "joining": "Geliyor…",
+      "away": "Ayrıldı"
+    },
+    "waitingHint": "Bu sayfayı açık tut: arkadaşın linki açınca maç kendiliğinden başlar.",
+    "guestHint": "Yerin hazır. {name} gelir gelmez maç başlar.",
+    "match": "Maç",
+    "errorTitle": {
+      "full": "Bu oda dolu",
+      "missing": "Oda bulunamadı",
+      "closed": "Bu oda kapandı",
+      "expired": "Bu odanın süresi doldu",
+      "failed": "Bir sorun oluştu",
+      "unavailable": "Çevrimiçi oyun kapalı"
     }
   },
   "table": {
@@ -931,6 +978,31 @@
       "countdown": "Bir rakip oturunca oyun başlar.",
       "youAreHost": "Masa sahibi ayrıldı, artık masanın sahibi sensin: oyunu sen başlatırsın.",
       "peerAway": "{name} masadan ayrıldı. Yeni bir oyun için linkle geri dönebilir."
+    },
+    "eyebrow": "{count} kişilik masa",
+    "steps": {
+      "label": "Masa adımları",
+      "settings": "Ayarlar",
+      "invite": "Davet et",
+      "play": "Oyna"
+    },
+    "codeLabel": "Masa kodu",
+    "seatsCount": "{taken}/{total} koltuk dolu",
+    "seatLabel": "{n}. koltuk",
+    "seatEmpty": "Oyuncu bekleniyor…",
+    "public": "Herkese açık",
+    "private": "Özel",
+    "lobbyOptions": "Lobide",
+    "backToLobby": "Lobiye dön",
+    "match": "Masadaki oyuncular",
+    "errorTitle": {
+      "full": "Bu masa dolu",
+      "started": "Oyun başladı",
+      "missing": "Masa bulunamadı",
+      "closed": "Bu masa kapandı",
+      "expired": "Bu masanın süresi doldu",
+      "failed": "Bir sorun oluştu",
+      "unavailable": "Çevrimiçi oyun kapalı"
     }
   },
   "lobby": {
@@ -953,7 +1025,6 @@
     "openTableTitle": "Masa aç",
     "openTableSubmit": "Masayı aç",
     "cancel": "Vazgeç",
-    "noTables": "Şu an açık masa yok. Bir masa aç ve çevrimiçi oyuncuları davet et.",
     "tableCode": "Masa {code}",
     "seatsSummary": "{players} oyuncu, {bots} bot, {free} boş koltuk",
     "freeSeats": "{count} boş koltuk",
@@ -975,7 +1046,6 @@
     "onlineCount": "{count} oyuncu",
     "nobody": "Henüz burada başka kimse yok. Bir masa açıp botlarla doldurabilir ya da oyuncuların gelmesini bekleyebilirsin.",
     "you": "sen",
-    "level": "Seviye {level}",
     "state": {
       "lobby": "Lobide",
       "table": "Masada",
@@ -1005,7 +1075,26 @@
     "duel": {
       "quickPlayHint": "Tek dokunuşla açık bir masaya otur ya da bir rakip oturur oturmaz başlayan yeni bir masa aç.",
       "nobody": "Henüz burada başka kimse yok. Bir masa açıp bir arkadaşını davet edebilir ya da bir rakibin gelmesini bekleyebilirsin.",
-      "seatsSummary": "{players} oyuncu, {free} boş koltuk"
+      "seatsSummary": "{players} oyuncu, {free} boş koltuk",
+      "waiting": "Rakip bekleniyor…",
+      "emptyText": "Bir masa aç; maç arayan ilk oyuncu sana katılsın ya da çevrimiçi bir arkadaşını davet et."
+    },
+    "glance": "Lobide şu an",
+    "liveTables": "{count, plural, =0 {Açık masa yok} other {# açık masa}}",
+    "liveOnline": "{count} oyuncu çevrimiçi",
+    "actionsLabel": "Oynama yolları",
+    "privateShort": "Özel masa",
+    "emptyTitle": "Henüz açık masa yok",
+    "emptyText": "Bir masa aç; Hızlı oyna'ya dokunan oyuncular sana katılsın ya da çevrimiçi oyuncuları davet et.",
+    "seatsFilled": "{taken}/{size}",
+    "waiting": "Oyuncular bekleniyor…",
+    "newTable": "{name} bir masa açtı.",
+    "newTables": "Lobide {count} yeni masa var.",
+    "loadingTables": "Masalar yükleniyor…",
+    "errorTitle": {
+      "failed": "Lobi yüklenemedi",
+      "tableFailed": "Masa açılamadı",
+      "unavailable": "Çevrimiçi oyun şu an kapalı"
     }
   },
   "invites": {

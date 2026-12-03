@@ -8,7 +8,8 @@ const CLAMP_FROM = 120;
 /**
  * The header of a list page (slice 5.47): the page's icon in a large tile, the title, the game
  * count as a chip and the intro on a soft accent backdrop. Hook-free, so the server list pages and
- * the favorites page share it.
+ * the favorites page share it. The game lobby (slice 5.51) shows the game's card art in the tile
+ * (`art`) and its live chips and actions under the intro (`children`).
  */
 export function ListHero({
   title,
@@ -17,9 +18,15 @@ export function ListHero({
   intro,
   readMore,
   readLess,
+  art = false,
+  children,
 }: {
   title: string;
   icon: ReactNode;
+  /** The tile holds 16:9 art (a game's card) rather than an icon. */
+  art?: boolean;
+  /** A row under the intro: chips, actions. */
+  children?: ReactNode;
   /** "38 games"; left out where the count is only known in the browser. */
   count?: string;
   intro?: string;
@@ -27,8 +34,8 @@ export function ListHero({
   readLess?: string;
 }) {
   return (
-    <header className={styles.hero}>
-      <span className={styles.heroIcon} aria-hidden="true">
+    <header className={styles.hero} data-extra={children ? '' : undefined}>
+      <span className={styles.heroIcon} data-art={art ? '' : undefined} aria-hidden="true">
         {icon}
       </span>
       <div className={styles.heroHead}>
@@ -46,6 +53,7 @@ export function ListHero({
           </div>
         )
       ) : null}
+      {children ? <div className={styles.heroExtra}>{children}</div> : null}
     </header>
   );
 }

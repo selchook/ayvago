@@ -1,4 +1,5 @@
-/* Table invites (slice 5.18): the bell in the top bar and the toasts in the bottom corner. */
+/* Table invites (slice 5.18; polished in slice 5.51): the bell in the top bar and the toasts in the
+   bottom corner. */
 .bell {
   position: relative;
 }
@@ -62,8 +63,30 @@
 
 .card[data-mode='toast'] {
   border-color: var(--accent);
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 60%
+    ),
+    var(--surface-raised);
   box-shadow: var(--shadow-lg);
-  padding-inline-end: 40px;
+  padding: 14px 44px 14px 14px;
+}
+
+/* The time left: a thin bar that empties over the invite's two minutes. */
+.timer {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) no-repeat left / calc(var(--left, 1) * 100%) 100%,
+    color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.card[data-quiet] .timer {
+  display: none;
 }
 
 .card[data-quiet] {
@@ -108,8 +131,11 @@
 
 .join,
 .decline {
-  min-height: 40px;
-  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: var(--radius-sm);
   border: var(--border-width) solid transparent;
   font: inherit;
@@ -127,6 +153,19 @@
   background: transparent;
   border-color: var(--border);
   color: var(--text);
+}
+
+.join:hover {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+}
+
+.decline:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.join:active,
+.decline:active {
+  transform: scale(0.97);
 }
 
 .card[data-quiet] :is(.join, .decline) {
@@ -164,7 +203,7 @@
   border-color: var(--border);
 }
 
-[data-theme='arcade'] :is(.card, .join, .decline, .close, .badge) {
+[data-theme='arcade'] :is(.card, .join, .decline, .close, .badge, .timer) {
   border-radius: 0;
 }
 
@@ -181,6 +220,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .card[data-mode='toast'] {
     animation: invite-in 220ms var(--easing, ease-out);
+  }
+
+  .timer {
+    transition: background-size 1s linear;
+  }
+
+  .join,
+  .decline {
+    transition:
+      background var(--motion-fast) var(--easing),
+      transform var(--motion-fast) var(--easing);
   }
 }
 

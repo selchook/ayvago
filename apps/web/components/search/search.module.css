@@ -1,19 +1,54 @@
-/* Game search: the top-bar field with suggestions and the search page's large field. */
+/* Game search: the search page (slice 5.50: the hero with its large field, popular searches,
+   the results toolbar and the empty state's extras) and the top bar's field with suggestions.
+   The hero, the sort control, the chips, the grid and the empty state come from the list pages
+   (slice 5.47) and the home page (slice 5.46). Semantic tokens only; Arcade keeps square
+   corners, ink edges and hard shadows, Cartoon its ink outline and offset shadow. */
+
+/* The hero: the list pages' hero with the field under the title. */
+.hero {
+  margin-bottom: 28px;
+}
+
+.heroTitle {
+  overflow-wrap: anywhere;
+}
+
+.intro {
+  grid-column: 2;
+  margin: 0;
+  max-width: 70ch;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.form {
+  grid-column: 2;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 6px;
+}
 
 .field {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
-  padding: 0 14px;
+  min-width: 0;
+  padding: 0 6px 0 16px;
   border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: var(--surface);
   color: var(--text-muted);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--motion-fast) var(--easing),
+    box-shadow var(--motion-fast) var(--easing);
 }
 
 .field:focus-within {
-  border-color: var(--focus-ring);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--text);
 }
 
@@ -34,9 +69,221 @@
   outline: none;
 }
 
+/* The page draws its own clear button. */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .input {
-  min-height: 52px;
+  min-height: 54px;
   font-size: 1.1rem;
+}
+
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--easing);
+}
+
+.clear:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+}
+
+.clear:focus-visible,
+.submit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.submit {
+  flex: none;
+  min-height: 56px;
+  padding: 0 26px;
+  border: var(--border-width) solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: filter var(--motion-fast) var(--easing);
+}
+
+.submit:hover {
+  filter: brightness(1.08);
+}
+
+/* Popular searches: the home page's section header and chips. */
+.popular {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.terms {
+  flex-wrap: wrap;
+  overflow: visible;
+  mask-image: none;
+  animation: none;
+}
+
+.term {
+  padding-inline-end: 18px;
+}
+
+/* Matching categories: the list pages' category cards, right under the hero. */
+.matching > section {
+  margin: 0 0 26px;
+}
+
+/* The results toolbar: the order, the count while a category is chosen, the chips under them. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  margin-bottom: 18px;
+}
+
+.categories {
+  flex: 1 1 100%;
+  min-width: 0;
+  order: 3;
+}
+
+.chips {
+  padding: 4px 2px 6px;
+}
+
+.chipCount {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+[aria-pressed='true'] > .chipCount {
+  background: color-mix(in srgb, var(--accent-contrast) 22%, transparent);
+  color: var(--accent-contrast);
+}
+
+/* The query marked in the result titles (the CSS Custom Highlight API). CSS Modules rename the
+   highlight like a class, so it is named after .match, which the script reads its name from. */
+.grid ::highlight(match) {
+  background-color: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+/* No results: "Did you mean", the categories as chips, then the popular games. */
+.suggestion {
+  margin: 0;
+  font-weight: 700;
+}
+
+.suggestion a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.emptyChips {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 760px;
+  overflow: visible;
+  mask-image: none;
+  animation: none;
+}
+
+.after {
+  margin-top: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field,
+  .clear,
+  .submit {
+    transition: none;
+  }
+}
+
+/* Phones: the field across the hero's full width, the submit button an icon-sized pill, the
+   orders across the width (long names take two short lines). */
+@media (max-width: 639px) {
+  .hero {
+    margin-bottom: 20px;
+  }
+
+  .intro,
+  .form {
+    grid-column: 1 / -1;
+  }
+
+  .intro {
+    font-size: 0.95rem;
+  }
+
+  .input {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+
+  .submit {
+    min-height: 50px;
+    padding: 0 18px;
+  }
+
+  .popular {
+    margin-bottom: 28px;
+  }
+
+  .toolbar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  /* The four orders get the whole width; "Sort" stays the group's name for screen readers. */
+  .sortLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Each order as wide as its name, so "Best match" keeps one line. */
+  .toolbar .segment {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 4px 8px;
+    white-space: normal;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .after {
+    margin-top: 32px;
+  }
+}
+
+[data-theme='cartoon'] :is(.field, .submit) {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
 }
 
 .top {
@@ -77,6 +324,10 @@
   box-shadow: var(--shadow-lg);
 }
 
+.suggestions[hidden] {
+  display: none;
+}
+
 .suggestions ul {
   list-style: none;
   margin: 0;
@@ -85,27 +336,42 @@
   gap: 2px;
 }
 
-.suggestions a {
+.option {
   display: grid;
   gap: 2px;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   color: var(--text);
-  text-decoration: none;
+  cursor: pointer;
 }
 
-.suggestions a:hover,
-.suggestions a:focus-visible {
+.option:hover,
+.option[aria-selected='true'] {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
-  outline: none;
 }
 
-.suggestions a span {
+/* The chosen option (arrow keys) also gets an edge, as the focus stays in the field. */
+.option[aria-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.option strong {
+  font-weight: 700;
+}
+
+.match {
+  padding: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: inherit;
+}
+
+.option span {
   font-size: 0.75rem;
   color: var(--text-muted);
 }
 
-.suggestions .all {
+.option.all {
   margin-top: 4px;
   border-top: var(--border-width) solid var(--border);
   border-radius: 0;
@@ -121,12 +387,32 @@
   color: var(--text-muted);
 }
 
-/* Pixel themes: square corners, the portal's search field (dark well, cyan focus). */
-[data-theme='arcade'] :is(.field, .top, .suggestions, .suggestions a) {
+/* Arcade: square shapes, ink edges, hard shadows and the pixel font on the button; the
+   portal's search field (dark well, cyan focus) in the top bar. */
+[data-theme='arcade'] :is(.field, .submit, .clear, .top, .suggestions, .option, .chipCount) {
   border-radius: 0;
 }
 
-[data-theme='arcade'] :is(.field, .top) {
+[data-theme='arcade'] :is(.field, .submit) {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] .field:focus-within {
+  border-color: #000;
+  box-shadow:
+    0 4px 0 #000,
+    0 0 0 3px var(--accent);
+}
+
+[data-theme='arcade'] .submit {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] .top {
   background: #151312;
   border-width: 2px;
 }

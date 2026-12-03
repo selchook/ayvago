@@ -1,0 +1,1442 @@
+/* Room and table pages (slice 5.52): the header with the game's art, the waiting card with its
+   steps, the room code as key caps and the share buttons, the player cards, the table's settings
+   and switches, the match bar over the game, the error cards and the leave dialog. Semantic
+   tokens only; Arcade keeps square corners, ink edges, hard shadows and the pixel font on the
+   controls, Cartoon its ink outline and offset shadow. */
+
+.page {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+/* A table waits in two columns; the game takes the player's width. */
+.page[data-wide],
+.page[data-room-state='playing'] {
+  max-width: 1120px;
+}
+
+/* ---- Header ----------------------------------------------------------------------------------
+   The game's card art, an eyebrow, the title and chips (code, visibility, connection), and the
+   ways out, on the list pages' accent wash (slice 5.47). */
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 60%
+    ),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.thumb {
+  display: block;
+  width: 128px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.thumb > * {
+  border-radius: 0;
+}
+
+.headText {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.headTitle {
+  margin: 0;
+  min-width: 0;
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.chipCode {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+/* The connection: a dot that pulses while connecting, green once connected. */
+.chip[data-route]::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--text-muted);
+}
+
+.chip[data-route='direct']::before,
+.chip[data-route='turn']::before {
+  background: var(--success);
+}
+
+.chip[data-route='relay']::before {
+  background: var(--warning);
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* The header's links: framed pills like the home page's "See all" (slice 5.46). */
+.pill,
+.leave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.pill > svg {
+  color: var(--accent);
+}
+
+.pill:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.leave {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+  color: var(--danger);
+}
+
+.leave:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+.leave:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:is(.pill, .leave):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:is(.pill, .leave):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Cards ---------------------------------------------------------------------------------- */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel h2 {
+  font-size: 1.15rem;
+}
+
+/* The waiting card: everything centred, the share block and the players under the steps. */
+.focus {
+  justify-items: center;
+  text-align: center;
+}
+
+.focus > * {
+  max-width: 100%;
+}
+
+.text {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.divider {
+  width: 100%;
+  height: 0;
+  margin: 2px 0;
+  border: 0;
+  border-top: var(--border-width) dashed var(--border);
+}
+
+.columns {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+/* A card's section header with a chip at its end (the table's seat count). */
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* ---- Steps: create (or settings), invite, play ---------------------------------------------- */
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The line between two steps, in the accent once the step before is done. */
+.step + .step::before {
+  content: '';
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.step[data-state='done'] + .step::before {
+  background: var(--accent);
+}
+
+.stepDot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.step[data-state='done'] .stepDot {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+}
+
+.step[data-state='current'] {
+  color: var(--text);
+}
+
+.step[data-state='current'] .stepDot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* ---- Share: the code as key caps, the buttons and the link --------------------------------- */
+.share {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.codeLabel {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.code {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+}
+
+.codeGroup {
+  display: flex;
+  gap: 6px;
+}
+
+/* The game page's key caps (slice 5.48), large. */
+.cap {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 56px;
+  border-radius: 10px;
+  border: var(--border-width) solid var(--border);
+  border-bottom-width: 4px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: var(--shadow-sm);
+}
+
+.shareButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* The card's buttons: the game page's online buttons (slice 5.48), 48 px with rounded corners. */
+.action {
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.link {
+  width: 100%;
+  max-width: 520px;
+}
+
+.link input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: var(--border-width) solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+.link input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  color: var(--text);
+}
+
+/* ---- Players -------------------------------------------------------------------------------- */
+.versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vs {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  box-shadow:
+    0 0 0 4px var(--surface),
+    var(--shadow-sm);
+}
+
+.seatGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seat {
+  position: relative;
+  min-width: 0;
+  border-radius: 16px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+}
+
+.seat[data-me] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background:
+    radial-gradient(
+      120% 120% at 50% 0%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 70%
+    ),
+    var(--surface-raised);
+}
+
+.seat[data-kind='empty'] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: transparent;
+}
+
+/* A player card of a two-player match: the face on top, the name and tags under it. */
+.seat[data-layout='versus'] {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 196px;
+  padding: 18px 12px;
+  text-align: center;
+}
+
+/* A seat of a larger table: one row, the face, the name and tags, the host's action. */
+.seat[data-layout='row'] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 76px;
+  padding: 12px 14px;
+}
+
+.face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  border-radius: 999px;
+}
+
+.seat[data-me] .face {
+  box-shadow:
+    0 0 0 3px var(--surface-raised),
+    0 0 0 5px var(--accent);
+}
+
+/* Here (green), on the way (amber) or away (grey). */
+.dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--surface-raised);
+  background: var(--text-muted);
+}
+
+.dot[data-presence='here'] {
+  background: var(--success);
+}
+
+.dot[data-presence='joining'] {
+  background: var(--warning);
+}
+
+.botFace,
+.emptyFace {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--accent);
+}
+
+.botFace {
+  border: var(--border-width) solid var(--border);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.emptyFace {
+  border: 2px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+.seatText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.seat[data-layout='versus'] .seatText {
+  justify-items: center;
+  width: 100%;
+}
+
+.seatName {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat[data-kind='empty'] .seatName {
+  overflow: visible;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.seat[data-layout='versus'] .tags {
+  justify-content: center;
+}
+
+.tag {
+  padding: 0 8px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+.tag[data-tone='accent'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+}
+
+.presence {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* The host's seat action: a small framed button. */
+.seatAction {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: var(--border-width) solid var(--accent);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.seat[data-layout='versus'] .seatAction {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.seatAction[data-tone='quiet'] {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.seatAction:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--text);
+}
+
+.seatAction:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.seatAction:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.seatAction:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---- Waiting ------------------------------------------------------------------------------- */
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.dots > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dots > span {
+    animation: dot 1.4s ease-in-out infinite;
+  }
+
+  .dots > span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .dots > span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  .seat[data-kind='empty'] .emptyFace {
+    animation: breathe 2.6s ease-in-out infinite;
+  }
+
+  .spinner {
+    animation: spin 0.9s linear infinite;
+  }
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading {
+  justify-items: center;
+  padding-block: 40px;
+  text-align: center;
+}
+
+/* ---- Notices: the host change, a player away ------------------------------------------------ */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--text);
+  font-weight: 600;
+}
+
+.notice > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.notice[data-tone='warning'] {
+  border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+}
+
+.notice[data-tone='warning'] > svg {
+  color: var(--warning);
+}
+
+/* ---- Auto start ----------------------------------------------------------------------------- */
+.countdown {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.countdownText {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownText > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.countdownBar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) no-repeat left / calc(var(--countdown, 0) * 100%)
+      100%,
+    color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .countdownBar {
+    transition: background-size 0.5s linear;
+  }
+}
+
+/* ---- Host tools: start, and the lobby switches ---------------------------------------------- */
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.startRow > p {
+  flex: 1 1 220px;
+}
+
+.switches {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.switchesTitle {
+  padding: 0;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* One switch per row, the hint under its label (the profile page's switches, slice 5.45). */
+.switchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.switchRow:first-of-type {
+  border-top: 0;
+}
+
+.switchLabel {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.switchHint {
+  grid-column: 1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.switch {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-block;
+  width: 50px;
+  height: 30px;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch input:disabled {
+  cursor: default;
+}
+
+.switchTrack {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing);
+}
+
+.switchTrack::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transform: translateY(-50%);
+  transition:
+    inset-inline-start var(--motion-base) var(--easing),
+    background var(--motion-fast) var(--easing);
+}
+
+.switch input:checked + .switchTrack {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.switch input:checked + .switchTrack::after {
+  inset-inline-start: calc(100% - 23px);
+  background: var(--accent-contrast);
+}
+
+.switch input:hover:not(:disabled) + .switchTrack {
+  border-color: var(--accent);
+}
+
+.switch input:focus-visible + .switchTrack {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.switch input:disabled + .switchTrack {
+  opacity: 0.6;
+}
+
+/* ---- During the game: the match bar over the player ----------------------------------------- */
+.match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.match > .notice {
+  flex-basis: 100%;
+}
+
+.matchPlayers {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.matchPlayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 700;
+}
+
+.matchPlayer > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matchPlayer[data-away] {
+  opacity: 0.55;
+}
+
+.matchPlayer small {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.matchVs {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.matchBot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+}
+
+/* ---- Errors: the list pages' empty state with more ways out under it ------------------------ */
+.problem {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.problem > :first-child {
+  width: 100%;
+}
+
+.problemLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Leave dialog (slice 5.20) -------------------------------------------------------------- */
+.dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.dialogBody {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  padding: 22px;
+}
+
+.dialogIcon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: var(--border-width) solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}
+
+.dialogBody h2 {
+  align-self: center;
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.dialogBody p {
+  grid-column: 2;
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.dialogBody p[role='alert'] {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.dialogActions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.dialogActions > button {
+  min-width: 112px;
+}
+
+/* The secondary "Stay" and the destructive "Leave", filled in the danger colour. */
+.stay,
+.confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    filter var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.stay:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.confirm {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.confirm:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+:is(.stay, .confirm):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:is(.stay, .confirm):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+:is(.stay, .confirm):disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .leave,
+  .seatAction,
+  .stay,
+  .confirm,
+  .switchTrack,
+  .switchTrack::after {
+    transition: none;
+  }
+
+  :is(.pill, .leave, .seatAction, .stay, .confirm):active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ---- Phones --------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .page {
+    gap: 12px;
+  }
+
+  .head {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 14px;
+    padding: 14px 16px;
+  }
+
+  .thumb {
+    width: 88px;
+  }
+
+  .headActions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .pill,
+  .leave {
+    flex: 1 1 auto;
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* During the game the header keeps to the title and the ways out. */
+  .page[data-room-state='playing'] .thumb {
+    display: none;
+  }
+
+  .page[data-room-state='playing'] .head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    gap: 14px;
+    padding: 18px 16px;
+  }
+
+  .shareButtons {
+    width: 100%;
+  }
+
+  .shareButtons > * {
+    flex: 1 1 140px;
+  }
+
+  .cap {
+    width: 38px;
+    height: 48px;
+    font-size: 1.3rem;
+  }
+
+  .code {
+    gap: 10px;
+  }
+
+  .codeGroup {
+    gap: 5px;
+  }
+
+  .versus {
+    gap: 8px;
+  }
+
+  .vs {
+    width: 36px;
+    height: 36px;
+    font-size: 0.75rem;
+  }
+
+  .seat[data-layout='versus'] {
+    min-height: 176px;
+    padding: 16px 8px;
+  }
+
+  .seat[data-layout='row'] {
+    padding: 10px 12px;
+  }
+
+  .startRow > button {
+    flex: 1 1 100%;
+  }
+
+  .dialogBody {
+    padding: 20px 18px;
+  }
+
+  .dialogActions > button {
+    flex: 1 1 0;
+  }
+}
+
+/* Narrow phones: only the current step keeps its name on screen (the others keep it for screen
+   readers), and the key caps get a little smaller. */
+@media (max-width: 400px) {
+  .step:not([data-state='current']) .stepName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .step + .step::before {
+    width: 18px;
+  }
+
+  .cap {
+    width: 34px;
+    height: 44px;
+    font-size: 1.15rem;
+  }
+
+  /* A long code chip in the pixel font may break after "code:". */
+  .chip {
+    white-space: normal;
+  }
+
+  .code {
+    gap: 8px;
+  }
+
+  .codeGroup {
+    gap: 4px;
+  }
+}
+
+/* ---- Cartoon: the theme's ink outline and offset shadow ------------------------------------- */
+[data-theme='cartoon'] :is(.head, .panel, .match, .seat:not([data-kind='empty']), .countdown) {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='cartoon'] :is(.pill, .leave, .action, .stay, .confirm, .cap, .vs, .thumb) {
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='cartoon'] :is(.action, .stay, .vs, .cap) {
+  border-color: var(--border);
+}
+
+[data-theme='cartoon'] .dialog {
+  border-color: var(--text);
+}
+
+/* ---- Arcade: square shapes, ink edges, hard shadows and the pixel font ---------------------- */
+[data-theme='arcade']
+  :is(
+    .head,
+    .thumb,
+    .chip,
+    .pill,
+    .leave,
+    .panel,
+    .stepDot,
+    .cap,
+    .action,
+    .link input,
+    .vs,
+    .seat,
+    .face,
+    .botFace,
+    .emptyFace,
+    .dot,
+    .tag,
+    .seatAction,
+    .notice,
+    .countdown,
+    .countdownBar,
+    .switchTrack,
+    .switchTrack::after,
+    .match,
+    .matchBot,
+    .dialog,
+    .dialogIcon,
+    .stay,
+    .confirm,
+    .spinner
+  ) {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] :is(.head, .panel, .match, .dialog) {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] .seat:not([data-kind='empty']) {
+  border: 3px solid #000;
+}
+
+[data-theme='arcade'] .seat[data-me] {
+  outline: 3px solid var(--accent);
+  outline-offset: -6px;
+}
+
+[data-theme='arcade'] .seat[data-me] .face {
+  box-shadow: none;
+}
+
+[data-theme='arcade'] :is(.action, .stay, .confirm, .cap, .vs) {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+}
+
+[data-theme='arcade'] :is(.headTitle) {
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  line-height: 1.4;
+}
+
+[data-theme='arcade']
+  :is(
+    .eyebrow,
+    .chip,
+    .pill,
+    .leave,
+    .action,
+    .stay,
+    .confirm,
+    .seatAction,
+    .step,
+    .codeLabel,
+    .vs,
+    .matchVs,
+    .switchesTitle
+  ) {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] .cap {
+  font-size: 1.2rem;
+}
+
+[data-theme='arcade'] :is(.panel h2, .dialogBody h2) {
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+[data-theme='arcade'] :is(.pill, .leave, .seatAction):hover:not(:disabled) {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+}
+
+[data-theme='arcade'] .spinner {
+  animation-timing-function: steps(4);
+}
+
+@media (max-width: 640px) {
+  [data-theme='arcade'] .cap {
+    font-size: 1rem;
+  }
+}

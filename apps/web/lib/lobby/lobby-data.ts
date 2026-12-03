@@ -48,6 +48,41 @@ export function lobbyTables(tables: LobbyTable[], now: number, keep: string | nu
   );
 }
 
+/** How a table card reads (slice 5.51): seats free, full and about to start, or in play. */
+export type TableStatus = 'open' | 'full' | 'playing';
+
+export function tableStatus(table: LobbyTable): TableStatus {
+  if (table.status === 'playing') return 'playing';
+  return freeSeatCount(table) > 0 ? 'open' : 'full';
+}
+
+/** Seats taken by players and bots ("2/4" on a table card). */
+export function takenSeats(table: LobbyTable): number {
+  return table.seats.length - freeSeatCount(table);
+}
+
+/** The player's own table first (it carries the "waiting" line), the rest in lobby order. */
+export function mineFirst(tables: LobbyTable[], mine: string | null): LobbyTable[] {
+  if (!mine) return tables;
+  const own = tables.find((table) => table.code === mine);
+  return own ? [own, ...tables.filter((table) => table !== own)] : tables;
+}
+
+/**
+ * Tables that appeared since the last list and someone can sit at, for the lobby's polite live
+ * region. `seen` is null before the first list (nothing is new then); the player's own table is
+ * never news to them.
+ */
+export function newTables(
+  seen: readonly string[] | null,
+  tables: LobbyTable[],
+  mine: string | null,
+): LobbyTable[] {
+  if (!seen) return [];
+  const known = new Set(seen);
+  return tables.filter((table) => !known.has(table.code) && table.code !== mine && canSit(table));
+}
+
 const STATE_ORDER: Record<PresenceState, number> = { lobby: 0, table: 1, playing: 2 };
 
 /** This player first, then the others: in the lobby, at a table, playing; then by name. */
