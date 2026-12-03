@@ -66,6 +66,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.36 | Catalog sync from a private studio: the "Sync arcade catalog" workflow reads `selchook/ayvago-games` with the `STUDIO_READ_TOKEN` secret, falling back to the workflow's own token while the studio is public | ✅ code · ⏳ secret only while the studio is private |
 | 5.37 | Sitemap dates: every game page carries `lastmod` (the day the game joined the catalog), every list page (home, new, most played, multiplayer, a category) the day its newest live game joined; the info pages carry none (owner request after Search Console showed most pages "Discovered – currently not indexed") | ✅ code |
 | 5.38 | Desktop menu as an icon rail: the side menu rests as a 76 px column of icons and opens over the page on hover or keyboard focus; the toggle pins it open; the page and a game's stage get the width, and the player is never wider than a 16:9 stage of the screen's height (owner request, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-desktop-icon-rail-slice-538)) | ✅ code |
+| 5.39 | The menu's look on tablets and phones: the tablet rail opens over the page (no longer pushing it) and closes on a tap outside, a chosen page or Esc; the tablet rail, the desktop rail and the phone drawer share one look (76 px rail, 44 px items, the accent bar at the current page) (owner request, [ADR 0025, amendment](../adr/0025-phone-menu-drawer.md#amendment-one-menu-look-slice-539)) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -2936,4 +2937,29 @@ screen. `pnpm format:check`, `pnpm typecheck` and the web tests (321) pass, and 
 
 Still open: the rail's hover delay and widths are fixed numbers; the owner may tune them after
 playing with it.
+
+## 5.39 One menu look on tablets and phones ✅ code
+The owner asked for the mobile menu to follow the new desktop menu (slice 5.38). Asked how, the
+owner chose to keep the phone drawer with the desktop look, and to open the tablet rail over the
+page like the desktop one.
+
+- **Phone (< 640 px):** the ☰ drawer stays (a fixed icon rail would take about 15% of a 360–390 px
+  screen from the games). Its items now look like the desktop menu's: 44 px rows, the same icon
+  lane and spacing, and the accent bar at the menu's edge beside the current page.
+- **Tablet (640–1023 px):** the rail is the desktop's 76 px rail. Its toggle now opens the full
+  248 px menu **over** the page, with the same shadow (Arcade: a hard black edge), instead of
+  pushing the page. A tap outside the menu, a chosen page, Esc, or the screen changing shape
+  closes it, and it is not remembered (`data-rail-open` on `<html>`). The label tips beside the
+  resting rail stay.
+- **Desktop:** unchanged from 5.38 (hover opens it; the toggle pins it, remembered).
+- Code: the rail CSS is one section for tablets and desktops (`@media (min-width: 640px)`) plus a
+  desktop-only part (hover and pinning), and one shared block for the look of rail and drawer
+  items (`components/shell/shell.module.css`). `rail-toggle.tsx` pins on desktops and opens for
+  the moment on tablets; `lib/shell/rail.ts` adds `PIN_WIDTHS` and `RAIL_OPEN_ATTRIBUTE`. A
+  tablet player's old remembered "expanded" choice no longer applies on tablets.
+
+Checks (Playwright): tablet at rest (76 px), opened (248 px, over the page), closed by a tap outside
+and by choosing a page; the phone drawer; desktop hover, a click followed by leaving (closes),
+pinned, and keyboard focus; Minimal, Cartoon and Arcade. `pnpm format:check`, `pnpm typecheck`, the
+web tests and `pnpm --filter @ayvago/web build` pass.
 
