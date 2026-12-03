@@ -635,3 +635,5 @@ without a filter, which needs no index.
   ayvago.com **Profile and settings** → **Badges** shows the groups, the rarity chips and the
   shares.
 
+## 5.42 Menu button in the top bar
+**Nothing to set up.** Merging deploys the web app.

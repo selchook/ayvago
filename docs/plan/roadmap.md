@@ -588,6 +588,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] One menu look on tablets and phones: the tablet rail opens over the page, the drawer and both rails share one item style (slice 5.39)
 - [x] Leaderboard polish: level and character on every row, a medal podium for the top three, a "Your standing" card with the gap to the next rank (slice 5.40, [ADR 0013, amendment](../adr/0013-player-characters.md#amendment-2026-12-03-level-and-character-on-board-rows-slice-540))
 - [x] Badges: rarity (share of players and a Common / Rare / Epic / Legendary tier from the daily `computeAchievementStats`), 17 more achievements with a daily backfill, a grouped badge page and a new-badge card after a run (slice 5.41, [ADR 0030](../adr/0030-badge-rarity-and-backfill.md))
+- [x] Menu button in the top bar left of the logo on tablets and desktops; larger menu items and icons (slice 5.42)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator
