@@ -6,7 +6,16 @@
 }
 
 .panel {
-  width: min(300px, calc(100vw - 32px));
+  width: min(360px, calc(100vw - 32px));
+  /* A long panel (guest, an error, the same-email step) scrolls inside on short screens. */
+  max-height: calc(100dvh - var(--topbar-h, 60px) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menuHint {
+  padding-top: 12px;
+  border-top: var(--border-width) solid var(--border);
 }
 
 .wideOnly {
@@ -96,8 +105,6 @@
   color: var(--text-muted);
 }
 
-.googleButton,
-.facebookButton,
 .secondaryButton {
   display: inline-flex;
   align-items: center;
@@ -112,21 +119,104 @@
   cursor: pointer;
 }
 
-/* Google's sign-in button guidelines: white surface, dark text, the multicolor logo. */
+/* ---------- Provider buttons (slice 5.54) ---------- */
+
+/* Full width and 48 px tall. The brand buttons keep a neutral sans-serif in every theme (the
+   providers' guidelines); only the corners follow the theme. */
+.providerButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family:
+    Roboto,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    opacity var(--motion-fast) ease;
+}
+
+.providerButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The logo sits at the start edge, the label stays centred. */
+.providerLogo {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+}
+
+.providerLabel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.labelShort {
+  display: none;
+}
+
+/* The narrowest stacks (a guest's menu on a small phone) say "Save with Google". Only one label
+   is displayed, so a screen reader hears one name. */
+@container sign-in-buttons (max-width: 289px) {
+  .labelLong {
+    display: none;
+  }
+
+  .labelShort {
+    display: inline;
+  }
+}
+
+/* Inside the same-email steps the button is narrower: the logo and label centre together. */
+.linkSteps .providerButton {
+  padding-inline: 12px;
+}
+
+.linkSteps .providerLogo {
+  position: static;
+  transform: none;
+}
+
+.linkSteps .spinner {
+  position: static;
+  margin-top: 0;
+}
+
+/* Google's sign-in button guidelines: white surface, #1F1F1F text in a medium weight, a
+   #747775 outline and the four-colour G. */
 .googleButton {
   background: #fff;
   color: #1f1f1f;
   border-color: #747775;
+  font-weight: 500;
 }
 
-.googleButton:hover {
+.googleButton:hover:not(:disabled) {
   background: #f2f2f2;
-}
-
-.googleButton:disabled,
-.facebookButton:disabled {
-  cursor: progress;
-  opacity: 0.75;
+  box-shadow: 0 1px 3px rgb(60 64 67 / 0.3);
 }
 
 /* Meta's brand guidelines: Facebook blue (#1877F2), white text, the white "f" logo. */
@@ -134,33 +224,516 @@
   background: #1877f2;
   color: #fff;
   border-color: #1877f2;
+  font-weight: 600;
 }
 
-.facebookButton:hover {
+.facebookButton:hover:not(:disabled) {
   background: #166fe5;
   border-color: #166fe5;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
 
-/* The provider buttons share one width, so they line up as a stack. */
+/* While one popup is open the others wait, dimmed; the busy one stays solid. */
+.providerButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.providerButton[aria-busy='true'] {
+  cursor: progress;
+  opacity: 1;
+}
+
+.spinner {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: sign-in-spin 0.8s linear infinite;
+}
+
+@keyframes sign-in-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The provider buttons share one width, so they line up as a stack. The stack measures itself:
+   a narrow one (the account menu, a phone) centres the logo with the label to leave the label
+   room. */
 .signInButtons {
+  container: sign-in-buttons / inline-size;
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
-/* "This email already has an account …": the next step with the other provider. */
-.notice {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
+@container sign-in-buttons (max-width: 340px) {
+  .providerButton {
+    padding-inline: 12px;
+    font-size: 0.9rem;
+  }
+
+  .providerLogo,
+  .spinner {
+    position: static;
+    margin-top: 0;
+    transform: none;
+  }
+}
+
+/* A failed attempt: what happened, the Firebase code for support, Retry and dismiss. */
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+  padding: 10px 10px 10px 12px;
   border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.alertIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+  color: var(--danger);
+}
+
+.alertText {
+  flex: 1 1 160px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alertText strong {
+  color: var(--danger);
+}
+
+.alertActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.retryButton {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retryButton:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.dismissButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.dismissButton:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+:is(.retryButton, .dismissButton):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* "You already have an account": continue with the provider that has the email (step 1), which
+   then connects the one the player tried (step 2). */
+.linkStep {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.linkHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.linkHead strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+[data-theme='arcade'] .linkHead strong {
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.linkIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+
+.linkBody {
+  margin: 0;
   font-size: 0.88rem;
 }
 
-.notice p {
+.linkSteps {
+  display: grid;
+  gap: 10px;
   margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: sign-in-step;
+}
+
+.linkSteps li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  counter-increment: sign-in-step;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.linkSteps li::before {
+  content: counter(sign-in-step);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.linkSteps li + li::before {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--text);
+}
+
+/* ---------- Sign-in panel (slice 5.54) ---------- */
+
+.signInPanel {
+  display: grid;
+  gap: 16px;
+}
+
+.signInPanel[data-compact] {
+  gap: 12px;
+}
+
+.panelHead {
+  display: grid;
+  gap: 4px;
+}
+
+/* Scoped to the panels so a page's own heading styles (the profile card's small caps h3) do not
+   apply to the panel's title. */
+:is(.signInPanel, .guestSave) .panelTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+:is(.signInPanel, .guestSave)[data-compact] .panelTitle {
+  font-size: 1.05rem;
+}
+
+[data-theme='arcade'] :is(.signInPanel, .guestSave) .panelTitle {
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.panelLead {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.benefits {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benefits li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.benefits[data-compact] {
+  gap: 6px;
+}
+
+.benefits[data-compact] li {
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.benefitIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+
+.benefits[data-compact] .benefitIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.legal {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.legal a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal a:hover {
+  color: var(--accent);
+}
+
+/* A guest's "save your progress": the risk in a warning tint, then the save buttons. */
+.guestSave {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--warning) 40%, var(--border));
+  background: color-mix(in srgb, var(--warning) 6%, var(--surface));
+}
+
+.guestSave[data-compact] {
+  gap: 12px;
+  padding: 12px;
+}
+
+.guestSaveInfo,
+.guestSaveAction {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* On the profile page (its container is named `profile`) the risk and what an account brings
+   sit beside the buttons. */
+@container profile (min-width: 720px) {
+  .guestSave:not([data-compact]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+    gap: 28px;
+    padding: 20px;
+  }
+}
+
+.guestSaveHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.guestSaveHead > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.guestSaveIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--warning) 30%, var(--border));
+}
+
+.guestSave[data-compact] .guestSaveIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.stake {
+  justify-self: start;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--warning) 30%, var(--border));
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.saveLead {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* "Welcome, <name>!" under the top bar after a sign-in. */
+.welcomeToast {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--topbar-h, 60px) + 12px);
+  inset-inline-end: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 12px 8px 12px 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--success) 45%, var(--border));
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  animation: welcome-in var(--motion-slow) ease-out;
+}
+
+.welcomeIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 16%, var(--surface));
+}
+
+.welcomeText {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.welcomeText strong {
+  font-family: var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+[data-theme='arcade'] .welcomeText strong {
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.welcomeText span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    border-right-color: currentColor;
+    border-style: dotted;
+  }
+
+  .welcomeToast {
+    animation: none;
+  }
+
+  .providerButton {
+    transition: none;
+  }
+}
+
+/* Arcade: square corners and hard black edges on the panel's own parts; the brand buttons keep
+   their colours and outlines and only get the theme's hard shadow. */
+[data-theme='arcade']
+  :is(
+    .benefitIcon,
+    .linkIcon,
+    .guestSaveIcon,
+    .alert,
+    .linkStep,
+    .guestSave,
+    .welcomeToast,
+    .stake,
+    .retryButton,
+    .welcomeIcon
+  ),
+[data-theme='arcade'] .linkSteps li::before {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] :is(.linkStep, .guestSave, .welcomeToast) {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] .providerButton {
+  box-shadow: 0 3px 0 #000;
 }
 
 .linkButton {

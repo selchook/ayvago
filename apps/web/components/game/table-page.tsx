@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PlayerCover } from '@/components/game/player-cover';
 import { gamePath, gameTitle, getGameBySlug, isTableGame, tableSize } from '@/lib/catalog';
+import { GameThumb } from './room-page';
 import { TableView } from './table-view';
 
 // Shared by /games/{slug}/table (opens a table) and /games/{slug}/table/{code} (joins one).
@@ -50,6 +51,7 @@ export function TablePage({
       scoreOrder={manifest.scoring.order}
       scoreFormat={manifest.scoring.format}
       cover={<PlayerCover game={game} title={title} locale={locale} />}
+      thumb={<GameThumb game={game} title={title} locale={locale} />}
     />
   );
 }

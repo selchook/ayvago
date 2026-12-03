@@ -1052,12 +1052,15 @@
   border: 3px solid #000;
 }
 
-/* ---------- Signed out ---------- */
+/* ---------- Signed out (slices 5.45, 5.54) ---------- */
 
+/* The five characters over a card: the welcome and what an account brings beside the sign-in
+   panel on wide screens, one column on phones. The card measures itself (container query). */
 .welcome {
+  container: welcome / inline-size;
   display: grid;
   overflow: hidden;
-  max-width: 760px;
+  max-width: 980px;
   border-radius: var(--radius-lg);
   border: var(--border-width) solid var(--border);
   background: var(--surface);
@@ -1087,46 +1090,49 @@
   object-fit: contain;
 }
 
-.welcomeBody {
+.welcomeMain {
   display: grid;
-  gap: 14px;
-  padding: 22px 24px 24px;
+  gap: 20px;
+  padding: 24px;
 }
 
-.welcomeBody h2 {
+.welcomeIntro {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.welcomeIntro h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: 1.8rem;
+  line-height: 1.2;
   text-transform: var(--display-transform);
 }
 
-[data-theme='arcade'] .welcomeBody h2 {
+[data-theme='arcade'] .welcomeIntro h2 {
   font-size: 1rem;
   line-height: 1.5;
 }
 
-.welcomeBody p {
+.welcomeIntro p {
   margin: 0;
+  font-size: 1rem;
 }
 
-.perks {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* The sign-in panel in its own framed box, so the buttons read as the page's action. */
+.welcomeAuth {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+  box-shadow: var(--shadow-sm);
 }
 
-.perks li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-}
-
-.perks svg {
-  flex: none;
-  color: var(--accent);
+[data-theme='arcade'] .welcomeAuth {
+  border-radius: 0;
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
 }
 
 .welcomeGuest {
@@ -1135,12 +1141,63 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
-  padding-top: 14px;
+  padding: 16px 24px;
   border-top: var(--border-width) solid var(--border);
 }
 
 .welcomeGuest p {
   flex: 1 1 260px;
+  margin: 0;
+}
+
+@container welcome (min-width: 760px) {
+  .welcomeMain {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    align-items: start;
+    gap: 32px;
+    padding: 32px;
+  }
+
+  .welcomeIntro {
+    padding-top: 8px;
+  }
+
+  .welcomeGuest {
+    padding-inline: 32px;
+  }
+}
+
+@container welcome (max-width: 520px) {
+  .welcomeCast img {
+    height: 76px;
+  }
+
+  .welcomeMain {
+    padding: 20px 16px;
+  }
+
+  .welcomeIntro h2 {
+    font-size: 1.45rem;
+  }
+
+  [data-theme='arcade'] .welcomeIntro h2 {
+    font-size: 0.85rem;
+  }
+
+  /* Phones: the panel sits flush in the card (no box in a box), under a rule. */
+  .welcomeAuth,
+  [data-theme='arcade'] .welcomeAuth {
+    padding: 20px 0 0;
+    border: 0;
+    border-top: var(--border-width) solid var(--border);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .welcomeGuest {
+    padding-inline: 16px;
+  }
 }
 
 /* ---------- Sizes ---------- */
@@ -1288,13 +1345,5 @@
 
   .bestLink {
     grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .welcomeCast img {
-    height: 76px;
-  }
-
-  .welcomeBody {
-    padding: 18px 16px 20px;
   }
 }

@@ -154,6 +154,7 @@
     "you": "Sen",
     "continued": "Devam hakkı kullandı",
     "claimAsGuest": "Liderlik tablosundaki yerini korumak için giriş yap.",
+    "claimLink": "İlerlemeni kaydet",
     "seeAll": "Tüm liderlik tablosunu gör",
     "pageTitle": "{title} liderlik tablosu",
     "pageIntro": "{title} oyunundaki doğrulanmış en iyi skorlar. Haftalık sezonlar her pazartesi 12:00'de (TSİ) sıfırlanır.",
@@ -273,18 +274,34 @@
   "account": {
     "menuLabel": "Hesap",
     "signIn": "Giriş yap",
-    "signedOutTitle": "Ayvago'ya giriş yap",
-    "signedOutBody": "Skorların ve favorilerin her cihazda seninle olsun.",
     "guestHint": "Oynamak için hesap gerekmez; misafir olarak başlarsın.",
+    "panel": {
+      "title": "Ayvago'ya giriş yap",
+      "pageTitle": "Giriş yap veya hesabını oluştur",
+      "newHere": "Yeni misin? Giriş yaptığında ücretsiz hesabın açılır. Form yok, şifre yok.",
+      "benefitsLabel": "Hesabın sana neler kazandırır",
+      "benefitScores": "En iyi skorların ve XP'n her cihazda kayıtlı",
+      "benefitBoards": "Karakterinle liderlik tablolarında yerin",
+      "benefitFavorites": "Favorilerin oynadığın her yerde seninle",
+      "legal": "Devam ederek <terms>Kullanım koşullarını</terms> ve <privacy>Gizlilik politikasını</privacy> kabul etmiş olursun."
+    },
     "providers": {
       "google": "Google",
       "facebook": "Facebook"
     },
     "continueWith": "{provider} ile devam et",
-    "working": "Giriş yapılıyor…",
+    "opening": "{provider} açılıyor…",
     "guestBadge": "Misafir",
-    "guestBody": "İlerlemen bu tarayıcıya bağlı. Her cihazda korumak için giriş yap.",
     "saveWith": "İlerlemeni {provider} ile kaydet",
+    "saveWithShort": "{provider} ile kaydet",
+    "save": {
+      "title": "İlerlemeni kaydet",
+      "lead": "{providers} hesabını bağla: misafir olarak kazandığın her şey seninle gelir."
+    },
+    "guest": {
+      "risk": "Misafir olarak oynuyorsun. İlerlemen yalnızca bu tarayıcıda duruyor; tarayıcı verilerini silersen ya da cihaz değiştirirsen kaybolur.",
+      "atStake": "Risk altında: {level}. seviye ve {xp} XP"
+    },
     "signedInWith": "{providers} ile giriş yapıldı",
     "signOut": "Çıkış yap",
     "errors": {
@@ -294,12 +311,23 @@
       "network": "Bağlantı sorunu. İnternet bağlantını kontrol edip tekrar dene.",
       "code": "Hata kodu: {code}"
     },
+    "errorTitle": "Giriş tamamlanmadı",
+    "retry": "Tekrar dene",
+    "dismiss": "Kapat",
     "existingAccount": {
-      "body": "Bu e-posta adresiyle {existing} ile giriş yapılan bir Ayvago hesabı zaten var. {attempted} hesabını o hesaba bağlamak için {existing} ile devam et.",
+      "title": "Zaten bir hesabın var",
+      "body": "Bu e-posta adresiyle {existing} ile giriş yapılan bir Ayvago hesabı zaten var.",
+      "then": "Ardından {attempted} bu hesaba bağlanır; ikisiyle de giriş yapabilirsin.",
       "cancel": "Vazgeç"
     },
     "profileLink": "Profil ve ayarlar",
-    "adminLink": "Yönetim paneli"
+    "adminLink": "Yönetim paneli",
+    "welcome": {
+      "named": "Hoş geldin, {name}!",
+      "plain": "Ayvago'ya hoş geldin!",
+      "body": "Giriş yaptın. İlerlemen artık her cihazda seninle.",
+      "close": "Kapat"
+    }
   },
   "profile": {
     "title": "Profil ve ayarlar",
@@ -429,15 +457,11 @@
     "languageHint": "Sitenin ve oyunların dili.",
     "usernameTitle": "Liderlik tablolarında ve masalarda görünen adın.",
     "sessionTitle": "Giriş yapıldı",
-    "guestSaveTitle": "İlerlemeni kaydet",
     "exportTitle": "Verilerimi indir",
     "dangerTitle": "Tehlikeli bölge",
     "signedOut": {
       "title": "Ayvago'yu kendine göre yap",
       "body": "Skorların, seviyen ve rozetlerin her cihazda seninle olsun diye giriş yap.",
-      "perkProgress": "XP kazan, seviye atla, rozet topla",
-      "perkBests": "Kişisel rekorların her yerde seninle",
-      "perkCharacter": "Oynadığın karakteri seç",
       "keepPlaying": "Oyunlara göz at"
     }
   },
@@ -872,6 +896,38 @@
       "expired": "Bu odanın süresi doldu. Odalar iki saat açık kalır.",
       "failed": "Oda açılamadı. Bağlantını kontrol edip tekrar dene.",
       "unavailable": "Çevrimiçi oyun şu anda kullanılamıyor."
+    },
+    "eyebrow": "Özel oda",
+    "steps": {
+      "label": "Oda adımları",
+      "create": "Oluştur",
+      "invite": "Davet et",
+      "play": "Oyna",
+      "done": "tamamlandı"
+    },
+    "codeLabel": "Oda kodu",
+    "copyCode": "Kodu kopyala",
+    "codeCopied": "Kod kopyalandı",
+    "players": "Oyuncular",
+    "you": "Sen",
+    "host": "Oda sahibi",
+    "versus": "VS",
+    "seatEmpty": "Oyuncu bekleniyor…",
+    "presence": {
+      "here": "Burada",
+      "joining": "Geliyor…",
+      "away": "Ayrıldı"
+    },
+    "waitingHint": "Bu sayfayı açık tut: arkadaşın linki açınca maç kendiliğinden başlar.",
+    "guestHint": "Yerin hazır. {name} gelir gelmez maç başlar.",
+    "match": "Maç",
+    "errorTitle": {
+      "full": "Bu oda dolu",
+      "missing": "Oda bulunamadı",
+      "closed": "Bu oda kapandı",
+      "expired": "Bu odanın süresi doldu",
+      "failed": "Bir sorun oluştu",
+      "unavailable": "Çevrimiçi oyun kapalı"
     }
   },
   "table": {
@@ -970,6 +1026,31 @@
       "countdown": "Bir rakip oturunca oyun başlar.",
       "youAreHost": "Masa sahibi ayrıldı, artık masanın sahibi sensin: oyunu sen başlatırsın.",
       "peerAway": "{name} masadan ayrıldı. Yeni bir oyun için linkle geri dönebilir."
+    },
+    "eyebrow": "{count} kişilik masa",
+    "steps": {
+      "label": "Masa adımları",
+      "settings": "Ayarlar",
+      "invite": "Davet et",
+      "play": "Oyna"
+    },
+    "codeLabel": "Masa kodu",
+    "seatsCount": "{taken}/{total} koltuk dolu",
+    "seatLabel": "{n}. koltuk",
+    "seatEmpty": "Oyuncu bekleniyor…",
+    "public": "Herkese açık",
+    "private": "Özel",
+    "lobbyOptions": "Lobide",
+    "backToLobby": "Lobiye dön",
+    "match": "Masadaki oyuncular",
+    "errorTitle": {
+      "full": "Bu masa dolu",
+      "started": "Oyun başladı",
+      "missing": "Masa bulunamadı",
+      "closed": "Bu masa kapandı",
+      "expired": "Bu masanın süresi doldu",
+      "failed": "Bir sorun oluştu",
+      "unavailable": "Çevrimiçi oyun kapalı"
     }
   },
   "lobby": {

@@ -80,7 +80,9 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.49 | Favorites page polish: the hero's heart with a game-count chip, Recently added / A–Z / Most played sorting and a filter by the favorites' own categories kept in the address, a remove button (a filled heart) on every card with an "Undo" bar, the player's best score on the cards, "Continue playing" under the list, an empty state with three steps and popular suggestions, and the sync note as an info card with a sign-in link (owner request) | ✅ code |
 | 5.50 | Search page polish: a hero with the query as its title, a result-count chip and a large field with clear and submit buttons (phones search there too), ranked matching that ignores accents and Turkish letters across titles in both languages, tags, categories and descriptions, the query marked in the result titles, "Matching categories", a category filter with counts and Best match / Popular / New / A–Z kept in the address, "Did you mean", popular searches, and "Popular this week" under empty and short results; the top-bar suggestions became an accessible combobox (owner request) | ✅ code |
 | 5.51 | Lobby page polish: a hero with the game's card art, live chips (open tables, players online) and Quick play / Open a table / Private table in one row, the tables as cards (host face, seat faces with a 3/4 count, settings chips, a 44 px Sit down, the player's own table first with a pulsing "Waiting for players" line), players online and recent players with level tags and presence dots on their faces and an icon Invite button, skeletons while loading, a friendly empty state that opens a table, errors as an info card, a polite live region for new tables, and invite toasts with a countdown bar (owner request) | ✅ code |
+| 5.52 | Room and table pages polish: a header with the game's card art, an eyebrow, the code and visibility as chips and framed links; the waiting card with Create / Invite / Play steps, the code as key caps, Copy link / Copy code / Share with "Copied" feedback, player cards (character, level, You / Host tags, presence) facing off with "VS" or in a seat grid, a calm waiting line; table settings as segmented controls and switch rows; a match bar over the game; friendly error cards; a polished leave dialog (owner request) | ✅ code |
 | 5.53 | Mouse drag on the horizontal rows: shelves, the home spotlight and the category chip rows can be grabbed with the mouse and dragged sideways, gliding on to a snap point after release; a drag never opens the tile it ends on (owner request) | ✅ code |
+| 5.54 | Sign-in and sign-up polish: one sign-in panel in the account menu, on the signed-out profile and in a guest's "Save your progress" card (signing in creates the account; what an account brings; the terms line), full-width 48 px provider buttons with an "Opening Google…" state, failures as an alert with Retry, the same-email case as two steps, and a welcome note after signing in (owner request) | ✅ code |
 | 5.55 | Admin panel polish: a hero with an overview of the numbers the panel already has, an accessible tab strip with icons, a count badge and the tab kept in the address, flagged scores as review cards with game art, reason chips and Approve / Reject / Ban (asked in a dialog), a filter, thumbnails, vote icons and a sticky header on the games table, player rows with chips and a ban confirmation, App Check and ads as setting cards with status pills, skeletons, error cards with Retry, toasts and a tidy not-admin state (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
@@ -3741,6 +3743,102 @@ phones, with no horizontal scroll.
 **Still open.** Cancel on the player's own card; filters by table settings; a short history of who
 sat down at the player's table.
 
+## 5.52 Room and table pages polish ✅ code
+The owner asked to polish the room pages ("oda sayfalarını da polish et"): the private room with a
+friend (`/games/{slug}/room`, `/room/{code}`) and the table pages (`/games/{slug}/table`,
+`/table/{code}`), in the visual language of slices 5.40 and 5.43–5.49. UI only: no rules,
+functions, RTDB or Firestore data, listeners, WebRTC / TURN, GHA protocol or `game-player.tsx`
+changes; the pages stay `noindex`.
+
+- **Screens apart from the logic.** `RoomView` and `TableView` keep every effect, listener and
+  callable as they were and hand their state to two new drawing components, `RoomScreen`
+  (`components/game/room-screen.tsx`) and `TableScreen` (`table-screen.tsx`), built from shared
+  parts in `room-parts.tsx` and styled by a new `room.module.css`. The room and table rules moved
+  out of `game.module.css` (the game page and the lobby keep the shared `card`, `titleRow`, `meta`,
+  `waiting`, `spinner`, `friendButton`, `secondaryButton` and `tableActions`). Pure helpers in
+  `lib/netcode/room-ui.ts`: the current step, the code's two key-cap groups, the seat count and
+  each error's ways out. The only state changes in the views: "copied" now says what was copied
+  (`'link' | 'code'`), and a "Copy code" action writes the code.
+- **Header** (`RoomHeader`): the game's card art at thumbnail size (`GameThumb`, the tiles'
+  `CoverArt`; Arcade shows the cover), an eyebrow ("Private room" / "Table for 4"), the title, the
+  room or table code and, for tables, Public / Private as chips, and the ways out as framed pills
+  like the 5.46 "See all" (back to the game, the lobby) plus the red "Leave table" pill. On phones
+  the pills run full width under the title, and during a game the art steps aside.
+- **Waiting card** (the room): one centred card with the steps Create → Invite → Play
+  (`aria-current="step"`, finished steps read as "done", only the current step's name on screens
+  under 400 px), the section header (5.46 `ShelfHeader`), the code as large key caps (the 5.48
+  key-cap look; read letter by letter to screen readers), Copy link (filled) / Copy code / Share
+  (only where the browser has a share sheet) as 48 px buttons with the 5.48 states, a check icon and
+  "Link copied" / "Code copied" on the button and in a polite status line, and the link in a
+  labelled field. Under it the two player cards facing each other with "VS".
+- **Player cards** (`SeatCard`): the player's character or avatar (the lobby's `PlayerFace`) with
+  a presence dot (here green, on the way amber, away grey), the name, "You", "Host" and the 5.40
+  level tag where the level is known (this player's from their profile; at a table the others'
+  from the game's lobby list the page already watches; a room has no level for the friend), and
+  "Here" / "On the way…" / "Away". An empty seat is a dashed placeholder, "Waiting for a player…",
+  whose ring breathes slowly. Two-seat matches (rooms, Tavla) stack the cards with "VS" between
+  them; four-seat tables list seats in a two-column grid of rows with the host's seat action (add
+  a bot, remove the bot, free the seat) at the end. A calm waiting line (three slow dots) replaces
+  the spinners; reduced motion stills the dots and the ring.
+- **Table page**: two columns on wide screens (seats and invite; settings and players online),
+  stacked on phones in that order. The seats card has the steps Settings → Invite → Play, the
+  auto-start countdown banner, a "3/4 seats taken" chip, the seats, and the host's Start button
+  with its hint (others see "Waiting for … to start the game…"). The settings card holds the
+  settings, and the host's lobby switches ("Show this table in the lobby", "Start by itself") as
+  switch rows with their hints (the 5.45 profile switches; `role="switch"`, the `data-auto-start`
+  hook kept). Players who are not the host see the settings as chips.
+- **Table settings** (`table-settings.tsx`, also used by the lobby's "Open a table" form): each
+  setting is a segmented control in the 5.47 sort control's look with equal segments; in a narrow
+  form a "Normal · 30 s" label puts its value on a second line instead of breaking it. The summary
+  tags became the 5.48 fact chips, a size smaller.
+- **During the game**: a match bar over the player with each seat's face and name (bots with the
+  bot icon, players who left dimmed), "VS" between two, the connection as a chip with a dot (rooms)
+  or the settings as chips (tables), and "… left" as a warning notice inside the bar; the bar is
+  still the polite live region it was.
+- **Errors** (full, missing, closed, expired, started, failed, unavailable): the 5.47 empty state
+  with an icon and a short title per reason ("This room has expired"), the existing sentence, and
+  the way on as its button: a new room; for tables the lobby first when the table is full or
+  started, a new table first otherwise, the other as a pill under the card; only the game page
+  when online play is off. The header keeps the way back to the game. The cards stay
+  `role="alert"`.
+- **Leave dialog** (`leave-table-dialog.tsx`): an exit icon tile in the danger colour, the title
+  and the sentence for the case, a framed "Stay" and a filled red "Leave" with the icon, 48 px, side
+  by side and full width on phones. Still a native modal dialog with the focus on "Stay", Escape and
+  a backdrop click as "Stay".
+- **Themes**: semantic tokens only. Cartoon gets its ink outline and offset shadow; Arcade square
+  corners, 3 px ink edges, hard shadows and the pixel font on the eyebrow, chips, pills, buttons,
+  steps and segments.
+- **Messages**: `online.eyebrow`, `steps.*`, `codeLabel`, `copyCode`, `codeCopied`, `players`,
+  `you`, `host`, `versus`, `seatEmpty`, `presence.*`, `waitingHint`, `guestHint`, `match`,
+  `errorTitle.*` and `table.eyebrow`, `steps.*`, `codeLabel`, `seatsCount`, `seatLabel`,
+  `seatEmpty`, `public`, `private`, `lobbyOptions`, `backToLobby`, `match`, `errorTitle.*`, in
+  English and Turkish.
+
+**Deviations.** No QR code: the web app has no QR dependency and the slice adds none. There is no
+"Cancel" that closes a private room: rooms have no close write, so the header's way back to the
+game is the way out (as before). There is no signed-out state to draw: both pages make a guest
+account on the spot, so a signed-out visitor sees the "Preparing…" card for a moment (and the
+"failed" card if that does not work). The friend's level is not shown in a room (the room record
+has no level and the slice adds no reads). The "Back to {game}" link stays in the header on error
+cards instead of being repeated in the card.
+
+**Tests.** `lib/netcode/room-ui.test.ts` (11: the room and table steps, the code groups, the seat
+count, each error's ways out); `components/game/room-pages.test.tsx` (20: the steps' current and
+done marks; the share block's hidden code, key caps, buttons, labelled link and status line; the
+player cards' tags, level, presence, empty and bot seats; the room for the host, the guest, during
+the game, expired, unavailable and loading; the table's setup, host and guest views, a duel, a full
+table's ways out, the match bar, Turkish; the leave dialog's order). Web tests (471), `pnpm
+format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Screenshots before and
+after with the studio's card art through a temporary dev-only page that rendered the two screens
+with fixture state (removed before the commit): room loading, waiting with the code, both players,
+playing, expired and unavailable; table setup, host waiting with an empty seat, a guest with the
+countdown, a Tavla duel, playing, the leave dialog and a full table; Minimal light and dark,
+Cartoon and Arcade at 1440 px and on a 390 px phone, with no horizontal scroll at 390, 360 and
+320 px.
+
+**Still open.** A QR code for the room link; levels in room cards (the room record would need
+them); "Cancel" that closes a waiting private room.
+
 ## 5.53 Mouse drag on the horizontal rows ✅ code
 The owner asked that players can click and drag the platform's carousels sideways with the mouse.
 Touch screens and trackpads already scrolled these rows natively; a mouse could only use the arrow
@@ -3772,6 +3870,84 @@ clamping). Playwright on the dev server at 1440 px: dragging a shelf moves it an
 snap point, a plain click still opens the game, a drag's release does not navigate, the spotlight
 moves one slide per drag and stays after a short drag, the chip row drags at 800 px, and the cursor
 is `grabbing` mid-drag. `pnpm typecheck`, the web tests and the web build pass.
+
+**Open.** Nothing.
+
+## 5.54 Sign-in and sign-up polish ✅ code
+The owner asked to polish the sign-in and sign-up screens. Ayvago has no email and password form:
+players sign in with Google or Facebook ([ADR 0028](../adr/0028-social-sign-in-providers.md)), and
+a guest saves their progress by linking one. So signing in and signing up are one action, and the
+screens now say so. UI only: the sign-in flow (`lib/account/store.ts`, `sign-in-flow.ts`), the
+Firebase Auth calls, the provider switch, account linking and merging, the data and the rules are
+unchanged.
+
+- **One panel** (`components/account/sign-in-panel.tsx`): `SignInPanel` for a player who is not
+  signed in: a title ("Sign in to Ayvago" in the menu, "Sign in or create your account" on the
+  page), "New here? Signing in creates your free account. No forms, no password.", three benefits
+  with icon tiles (best scores and XP on every device, a place on the leaderboards with your
+  character, favorites wherever you play), the provider buttons and a line linking the Terms of use
+  and the Privacy policy. `GuestSavePanel` for a guest: "Save your progress", why the progress is at
+  risk (it lives only in this browser), "At stake: level 3 and 420 XP" from the profile, the
+  benefits, "Link your Google or Facebook account" (the offered providers, joined with "or"), the
+  save buttons and the terms line. Both are used by the account menu (a compact version) and the
+  profile page.
+- **Provider buttons** (`sign-in-buttons.tsx`, state in `lib/account/sign-in-ui.ts`): full width,
+  48 px, the logo at the start edge and the label centred, a neutral sans-serif in every theme;
+  Google's white button with the #747775 outline and the four-colour G, Facebook's #1877F2 with the
+  white "f" (only the corners follow the theme; Arcade adds its hard shadow). While a popup is
+  open its button reads "Opening Google…" with a spinner (a dotted ring without motion under
+  reduced motion), `aria-busy`, and a status line for screen readers; the other buttons wait,
+  dimmed. A narrow stack (a menu, a phone) centres the logo with the label, and the narrowest
+  ones say "Save with Google".
+- **Failures** are an inline alert: "Sign-in did not finish", the reason (the existing messages:
+  pop-up blocked, network, not available, generic), the Firebase code for support, **Try again**
+  (repeats the same attempt, a new click so the popup is not blocked; left out for "not
+  available") and a dismiss button. A closed popup still counts as cancelled and shows nothing.
+- **Same email, other provider:** a card "You already have an account": "This email already has
+  an Ayvago account that signs in with Google.", then two numbered steps: 1, the "Continue with
+  Google" button; 2, "Then Facebook is connected to it, so both sign you in." A failed second
+  step stays on the card with its alert and Retry; Cancel goes back to the buttons.
+- **Account menu** (`account-menu.tsx`): signed out, the compact panel and the "No account needed
+  to play" note under a rule; a guest, the name with the Guest badge, the level, the compact save
+  card, then Profile and settings. The menu is 360 px wide (never wider than the screen less
+  32 px) and scrolls inside on short screens; Escape and the outside click still close it.
+- **Profile page, signed out:** the five characters over a welcome card; "Make Ayvago yours" with
+  the benefits beside the sign-in panel in its own box on wide screens, one column on phones (the
+  panel flush under a rule there), and "Browse games" at the bottom. **Guest:** the hero's callout
+  is unchanged and jumps to the Account section, which now holds the save card (risk, stake and
+  benefits beside the buttons from 720 px).
+- **Welcome:** when the account becomes a registered one within two minutes of a press on a
+  sign-in button on the page (signed out or a guest before), a note under the top bar says
+  "Welcome, PixelKnight!" (or "Welcome to Ayvago!" until the profile loads) and "Your progress
+  now follows you on every device" for six seconds, with a close button; it is a `role="status"`.
+  A guest who saved from the menu sees the note instead of the open menu (the menu closes, focus
+  returns to its trigger). It is read from the account state, so the sign-in flow is untouched;
+  a page load with an existing session never greets.
+- **Leaderboard:** the guest's note under a board ("Sign in to keep your place on the
+  leaderboard.") links "Save your progress" to the profile's save card (`/profile#account`).
+- **Messages:** new `account.*` keys in English and Turkish (`panel`, `save`, `guest`,
+  `welcome`, `opening`, `errorTitle`, `retry`, `dismiss`, `saveWithShort`,
+  `existingAccount.title` / `then`, `leaderboard.claimLink`); the retired `account.signedOutTitle`,
+  `signedOutBody`, `working`, `guestBody`, `profile.guestSaveTitle` and the three
+  `profile.signedOut.perk*` keys are gone.
+
+**Deviations.** The provider buttons keep one white Google button in every theme and mode (Google
+allows the light button on dark backgrounds); Roboto is named first in the font stack but not
+loaded, so the device's sans-serif draws the labels. A closed popup still shows nothing (the flow
+reports it as cancelled, and the slice does not change the flow).
+
+**Tests.** `lib/account/sign-in-ui.test.ts` (10: the busy provider, a failure kept with its attempt
+for Retry, the same-email step and its retried second step, dismiss and cancel, the welcome rule:
+only after a recent press, never on a page load, a sign out or a new guest) and
+`components/account/sign-in-panel.test.tsx` (14: the panel's title, "creates your account" line,
+benefits and terms links, the compact version, Turkish; the guest card's risk, stake and labels;
+the buttons idle, busy, failed with and without Retry, the two-step card and a failed second
+step; the welcome note). Web tests, `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Screenshots on the dev server with a temporary account
+override (removed before the commit): the menu signed out and as a guest, the profile signed out
+and the guest's save card, a busy button, an error with Retry, the same-email step and the welcome
+note, in Minimal light and dark, Cartoon and Arcade, at 1440 px and 390 px, plus 360 px and 320 px
+phones and Turkish, with no horizontal scroll and the menu inside the screen.
 
 **Open.** Nothing.
 

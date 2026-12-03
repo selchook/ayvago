@@ -19,6 +19,24 @@ const TURN_KEY: Record<TableTurnSeconds, 'turnFast' | 'turnNormal' | 'turnRelaxe
   60: 'turnRelaxed',
 };
 
+/**
+ * "Normal · 30 s": the value after the dot moves to its own line in a narrow form (slice 5.52),
+ * so a phone never breaks it in the middle.
+ */
+function OptionLabel({ label }: { label: string }) {
+  const at = label.indexOf(' · ');
+  if (at < 0) return <span>{label}</span>;
+  return (
+    <span>
+      {label.slice(0, at)}
+      <span className={styles.optionSub}>
+        <span className={styles.optionDot}> · </span>
+        {label.slice(at + 3)}
+      </span>
+    </span>
+  );
+}
+
 function Choice<T extends string | number | boolean>({
   name,
   legend,
@@ -46,7 +64,7 @@ function Choice<T extends string | number | boolean>({
               checked={option.value === value}
               onChange={() => onChange(option.value)}
             />
-            <span>{option.label}</span>
+            <OptionLabel label={option.label} />
           </label>
         ))}
       </div>

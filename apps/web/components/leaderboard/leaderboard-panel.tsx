@@ -161,7 +161,12 @@ export function LeaderboardView(
       ) : null}
 
       {account.status === 'signedIn' && account.isGuest && rows.some((row) => row.uid === uid) ? (
-        <p className={styles.note}>{t('claimAsGuest')}</p>
+        <p className={styles.note}>
+          {t('claimAsGuest')}{' '}
+          <Link href="/profile#account" className={styles.noteLink}>
+            {t('claimLink')}
+          </Link>
+        </p>
       ) : null}
 
       {compact ? (
