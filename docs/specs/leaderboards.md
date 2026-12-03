@@ -94,7 +94,7 @@ A scheduled function runs every Monday at 09:00 UTC:
 
 | Path | Content |
 |---|---|
-| `leaderboards/{gameId}/boards/{boardKey}` | `boardKey` = `season` or `all`; `periodKey`, `top: [{ uid, username, avatarId, country, score, achievedAt, continued }]` (100), `updatedAt` |
+| `leaderboards/{gameId}/boards/{boardKey}` | `boardKey` = `season` or `all`; `periodKey`, `top: [{ uid, username, avatarId, isGuest, level, characterId, score, achievedAt, continued }]` (100; `level` and `characterId` since slice 5.40), `updatedAt` |
 | `leaderboards/{gameId}/boards/{boardKey}/entries/{uid}` | `score`, `achievedAt`, `country`, `sessionId`, `continued`, `flagged`, `periodKey` |
 | `leaderboards/{gameId}/seasons/{seasonKey}` | Archived top 100 per scope + reward list |
 
@@ -168,3 +168,8 @@ Shipped in Phase 2 slice 2.1 ([plan](../plan/phase-2.md)):
   - `cleanupSessions` marks sessions still `open` after 6 hours `expired`; nothing is counted for them.
   - Online matches are counted by the table and room triggers as `onlinePlays` (per human seat) and the day's `onlineStarted`, once per match, never ranked. Their play time is not counted.
   - `playSeconds` stays the time of finished runs, so vote eligibility and the catalog ranking are unchanged.
+- **Leaderboard polish (Phase 5 slice 5.40, [ADR 0013, amendment](../adr/0013-player-characters.md#amendment-2026-12-03-level-and-character-on-board-rows-slice-540)):**
+  - **Rows carry the level and the character.** The functions copy `level` (from the profile's server-written `xp`) and `characterId` (a listed id or `null`) from `users/{uid}` into each row with the name and avatar: in `applyScore`, the guest merge and `syncLeaderboardProfile`. Board rows are the only place they are public; `users/{uid}` stays owner-only.
+  - **Kept fresh.** A level-up in `finishSession` (ranked or practice) refreshes every row the player holds on every game (`refreshPlayerRows`), as does a guest merge; the web app calls `syncLeaderboardProfile` after an avatar or character change. A level rises at most 98 times per player, so this stays rare and bounded; a failed refresh is logged and the run stands.
+  - **Old rows are not backfilled.** A row written before the slice has no `level` and no `characterId`: it shows no level tag and the avatar, until the player's next improved score, level-up or profile change rewrites it. The weekly boards renew every Monday anyway.
+  - **UI.** Each row shows the player's character portrait (else the avatar) and a "Lv 12" / "Sv 12" tag. Ranks 1–3 get gold, silver and bronze in the game page panel, the full page and last week's list; the full page opens with a podium of the top three. A "Your standing" card under the board shows the player's rank, best score and the gap to the next rank up ("3,211 points to #11"; "faster" / "lower" for lower-is-better games), "You hold first place!" at the top, or a nudge to play when they have no score there. The gap comes from the cached top list; a player beyond it costs one extra query for the nearest better score (index `periodKey` + `score` descending added for lower-is-better games). Pure logic: `apps/web/lib/leaderboard/standing.ts`.

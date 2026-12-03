@@ -602,3 +602,16 @@ public; when it can't read the studio, the run fails with an error that points h
 
 ## 5.39 One menu look on tablets and phones
 **Nothing to set up.** No secrets, env vars, functions or rules; merging deploys the web app.
+
+## 5.40 Leaderboard polish
+**Nothing to set up by hand.** No secrets, env vars or rule changes.
+
+- Merging deploys everything: the web app (Vercel), the functions (`finishSession`,
+  `syncLeaderboardProfile`, `mergeGuestAccount`; the "Deploy functions" workflow) and one new
+  Firestore index (`entries`: `periodKey` + `score` descending; the "Deploy Firebase rules"
+  workflow). The index builds in a few minutes; until then a player ranked beyond the top 100 on a
+  lower-is-better game sees their rank and best without the gap line.
+- Optional check after the deploy: play a ranked run on any game. Your row shows your level and
+  your character (pick one on the profile page first); rows of players who have not played since
+  show no level until they do. The full leaderboard page opens with the podium.
+

@@ -4,6 +4,7 @@ import { periodKey, type BoardDoc, type BoardKey, type BoardRow } from '@ayvago/
 import { useEffect, useState } from 'react';
 import { firebaseEnabled, loadFirestore } from '@/lib/firebase/client';
 import { SCORE_RECORDED_EVENT } from './session';
+import type { PlayerStanding } from './standing';
 
 // Reading leaderboards: the board document holds the cached top 100, so a view costs one read;
 // a player outside the list sees their own rank from one count query.
@@ -48,19 +49,18 @@ export function useBoard(gameId: string, board: BoardKey): BoardView {
   return view;
 }
 
-export type PlayerStanding = { rank: number; score: number; continued: boolean };
-
 /**
- * The signed-in player's rank and best score on a board in the current period, or null when they
- * have no score there. Refreshes after the player records a new score in this game.
+ * The signed-in player's rank and best score on a board in the current period: `undefined` while
+ * it loads, null when they have no score there (or nobody is signed in). Refreshes after the
+ * player records a new score in this game.
  */
 export function usePlayerStanding(
   gameId: string,
   board: BoardKey,
   uid: string | null,
   order: 'asc' | 'desc',
-): PlayerStanding | null {
-  const [standing, setStanding] = useState<PlayerStanding | null>(null);
+): PlayerStanding | null | undefined {
+  const [standing, setStanding] = useState<PlayerStanding | null | undefined>(undefined);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -74,8 +74,11 @@ export function usePlayerStanding(
   }, [gameId]);
 
   useEffect(() => {
-    setStanding(null);
-    if (!uid || !firebaseEnabled()) return;
+    if (!uid || !firebaseEnabled()) {
+      setStanding(null);
+      return;
+    }
+    setStanding(undefined);
     let cancelled = false;
     (async () => {
       const db = await loadFirestore();
@@ -91,7 +94,10 @@ export function usePlayerStanding(
           }
         | undefined;
       const period = periodKey(board, Date.now());
-      if (!data || data.periodKey !== period) return;
+      if (!data || data.periodKey !== period) {
+        if (!cancelled) setStanding(null);
+        return;
+      }
       const entries = collection(db, 'leaderboards', gameId, 'boards', board, 'entries');
       const inPeriod = where('periodKey', '==', period);
       const [better, tied] = await Promise.all([
@@ -112,14 +118,62 @@ export function usePlayerStanding(
         rank: better.data().count + tied.data().count + 1,
         score: data.score,
         continued: data.continued === true,
+        tiedAbove: tied.data().count,
       });
-    })().catch((error) => console.warn('[leaderboard] rank unavailable', error));
+    })().catch((error) => {
+      console.warn('[leaderboard] rank unavailable', error);
+      if (!cancelled) setStanding(null);
+    });
     return () => {
       cancelled = true;
     };
   }, [gameId, board, uid, order, version]);
 
   return standing;
+}
+
+/**
+ * The nearest better score than `score` in the board's current period: one query for a player
+ * whose next rank up lies beyond the cached top list (slice 5.40). Null until known, or when
+ * `enabled` is false or the query fails (the card then leaves the gap out).
+ */
+export function useScoreAbove(
+  gameId: string,
+  board: BoardKey,
+  score: number | null,
+  order: 'asc' | 'desc',
+  enabled: boolean,
+): number | null {
+  const [above, setAbove] = useState<number | null>(null);
+
+  useEffect(() => {
+    setAbove(null);
+    if (!enabled || score === null || !firebaseEnabled()) return;
+    let cancelled = false;
+    (async () => {
+      const db = await loadFirestore();
+      const { collection, getDocs, limit, orderBy, query, where } =
+        await import('firebase/firestore');
+      const entries = collection(db, 'leaderboards', gameId, 'boards', board, 'entries');
+      // Index: periodKey + score, ascending and descending (firebase/firestore.indexes.json).
+      const snapshot = await getDocs(
+        query(
+          entries,
+          where('periodKey', '==', periodKey(board, Date.now())),
+          where('score', order === 'desc' ? '>' : '<', score),
+          orderBy('score', order === 'desc' ? 'asc' : 'desc'),
+          limit(1),
+        ),
+      );
+      const value = snapshot.docs[0]?.get('score');
+      if (!cancelled && typeof value === 'number') setAbove(value);
+    })().catch((error) => console.warn('[leaderboard] next rank unavailable', error));
+    return () => {
+      cancelled = true;
+    };
+  }, [gameId, board, score, order, enabled]);
+
+  return above;
 }
 
 /** Time left in the current weekly season, refreshed every minute. */

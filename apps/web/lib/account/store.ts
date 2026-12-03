@@ -578,8 +578,8 @@ export async function updateProfile(changes: ProfileChanges): Promise<void> {
     ...(characterId === undefined ? {} : { characterId: characterId ?? deleteField() }),
     updatedAt: serverTimestamp(),
   });
-  // Leaderboard rows show the avatar; the server copies the new one into them.
-  if (changes.avatarId !== undefined) {
+  // Leaderboard rows show the avatar and the character; the server copies them into the rows.
+  if (changes.avatarId !== undefined || changes.characterId !== undefined) {
     callFunction('syncLeaderboardProfile').catch((error) =>
       console.warn('[account] leaderboard rows not updated', error),
     );

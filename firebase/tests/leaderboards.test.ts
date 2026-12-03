@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase/firestore';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { previousSeasonKey, seasonKey } from '@ayvago/shared';
+import { previousSeasonKey, SEED_GAMES, seasonKey } from '@ayvago/shared';
 import { closeSeasons } from '../functions/src/leaderboards';
 import { judgeRun, SESSIONS_PER_HOUR } from '../functions/src/sessions';
 import type { LeaderboardGame } from '../functions/src/games';
@@ -88,6 +88,9 @@ describe('finishSession', () => {
           isGuest: true,
           score: 5000,
           continued: false,
+          // The run's level-up (to 2) reached the rows it wrote; no character chosen.
+          level: 2,
+          characterId: null,
         }),
       ]);
     }
@@ -466,6 +469,64 @@ describe('player rows', () => {
     ]);
     expect(await read(`${SEASON}/entries/${ayla.uid}`)).toMatchObject({ score: 800 });
     expect(await read(`${SEASON}/entries/${player.uid}`)).toBeUndefined();
+  });
+});
+
+describe('player rows: level and character (slice 5.40)', () => {
+  // A live catalog game the player also holds a row on: the level-up must reach it too.
+  const OTHER = SEED_GAMES.find((seed) => seed.status === 'live')!.manifest.id;
+  const OTHER_ALL = `leaderboards/${OTHER}/boards/all`;
+
+  async function seedOtherRow(uid: string, row: Record<string, unknown> = {}) {
+    await write(OTHER_ALL, {
+      periodKey: 'all',
+      order: 'desc',
+      top: [
+        { uid: 'someone', username: 'Someone', avatarId: null, isGuest: false, score: 900 },
+        { uid, username: 'Ayla', avatarId: null, isGuest: true, score: 100, ...row },
+      ],
+    });
+    await write(`${OTHER_ALL}/entries/${uid}`, {
+      score: 100,
+      achievedAt: Timestamp.now(),
+      periodKey: 'all',
+    });
+  }
+
+  it("carry the player's level and character, and a level-up refreshes every board", async () => {
+    // 50 XP: level 1. Their row on another game predates slice 5.40 (no level, no character).
+    const ayla = await guest({ username: 'Ayla', xp: 50, level: 1, characterId: 'zombie' });
+    await seedOtherRow(ayla.uid);
+    const result = await play(ayla, 5000);
+    expect(result).toMatchObject({ progress: { level: 2, levelUp: true } });
+    expect((await top(ALL))[0]).toMatchObject({ level: 2, characterId: 'zombie' });
+    const other = (await read(OTHER_ALL))?.top as Record<string, unknown>[];
+    expect(other[1]).toMatchObject({ uid: ayla.uid, score: 100, level: 2, characterId: 'zombie' });
+    // Other players' rows are left alone.
+    expect(other[0]).not.toHaveProperty('level');
+  });
+
+  it('are not rewritten on other boards without a level-up', async () => {
+    const ayla = await guest({ username: 'Ayla' });
+    await play(ayla, 500);
+    await seedOtherRow(ayla.uid, { level: 1 });
+    const second = await play(ayla, 600);
+    expect(second).toMatchObject({ progress: { levelUp: false } });
+    const other = (await read(OTHER_ALL))?.top as Record<string, unknown>[];
+    expect(other[1]).toMatchObject({ level: 1 });
+    expect(other[1]).not.toHaveProperty('characterId');
+  });
+
+  it('follow a character change through syncLeaderboardProfile', async () => {
+    const ayla = await guest({ username: 'Ayla' });
+    await play(ayla, 400);
+    await write(`users/${ayla.uid}`, { characterId: 'soldier' }, true);
+    await expect(ayla.call('syncLeaderboardProfile', {})).resolves.toEqual({ boards: 2 });
+    expect((await top(ALL))[0]).toMatchObject({ characterId: 'soldier', level: 2 });
+    // A retired character id reads as no choice.
+    await write(`users/${ayla.uid}`, { characterId: 'alien-green' }, true);
+    await ayla.call('syncLeaderboardProfile', {});
+    expect((await top(SEASON))[0]).toMatchObject({ characterId: null });
   });
 });
 
