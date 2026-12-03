@@ -8,6 +8,7 @@ import type { FavoriteSort, FavoritesState } from '@/lib/catalog/favorites-view'
 import { CategoryIcon } from '../category-icon';
 import { CheckIcon, CloseIcon, HeartIcon, InfoIcon, PlayIcon, TrophyIcon } from '../icons';
 import { GameTile, type TileData, type TileLabels } from './game-tile';
+import { DragScrollList } from './drag-scroll-list';
 import { RevealCurrentChip } from './reveal-current-chip';
 import catalog from './catalog.module.css';
 import styles from './favorites.module.css';
@@ -78,7 +79,7 @@ export function FavoritesToolbar({
           <span id={categoryId} className="visually-hidden">
             {t('categoryLabel')}
           </span>
-          <ul className={`${catalog.chips} ${styles.chips}`}>
+          <DragScrollList className={`${catalog.chips} ${styles.chips}`}>
             <li>
               <button
                 type="button"
@@ -107,7 +108,7 @@ export function FavoritesToolbar({
                 </button>
               </li>
             ))}
-          </ul>
+          </DragScrollList>
           <RevealCurrentChip selector='[aria-pressed="true"]' watch={state.category} />
         </div>
       ) : null}

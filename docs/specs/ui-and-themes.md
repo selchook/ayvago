@@ -1,6 +1,6 @@
 # Spec — UI Components and Theme System
 
-- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38; one menu look on tablets and phones: slice 5.39; menu button in the top bar: slice 5.42; home page polish: slice 5.46; category pages polish: slice 5.47; game page polish: slice 5.48; favorites page polish: slice 5.49)
+- Status: Draft (2026-10-18); implementation notes per section (app shell footer: slice 5.23; tile card art: slice 5.24; phone drawer and tablet rail: slice 5.26; Most played page, ten-slide spotlight, ticker quotes: slice 5.27; game logos on the player overlay: slice 5.30; card art per language: slice 5.32; desktop icon rail: slice 5.38; one menu look on tablets and phones: slice 5.39; menu button in the top bar: slice 5.42; home page polish: slice 5.46; category pages polish: slice 5.47; game page polish: slice 5.48; favorites page polish: slice 5.49; mouse drag on the horizontal rows: slice 5.53)
 - Related: [Roadmap §3–4](../plan/roadmap.md), [ADR 0005](../adr/0005-internationalization.md), [Accounts](accounts.md), [Leaderboards](leaderboards.md), [Voting](voting.md)
 
 ## 1. Goals
@@ -82,6 +82,8 @@ three), New on Ayvago, one shelf per category and Multiplayer. Top rated is not 
 section has the same header: an icon tile, the title and a "See all" pill. Rows fade at the side
 where more tiles follow and have framed arrow buttons on desktop. Continue playing and Popular this
 week are left out when empty.
+
+*Implementation status (slice 5.53, [plan](../plan/phase-5.md#553-mouse-drag-on-the-horizontal-rows--code)):* a mouse can grab the shelves, the spotlight (one slide per drag) and the category chip rows and drag them sideways; they glide on to a snap point after release, and a drag never opens the tile it ends on. Touch and trackpads keep their native scrolling.
 
 ### 3.2 Category / list pages
 Grid of `GameTile`s with sort (Popular, New, Top rated) and tag filters; infinite scroll with a real "Load more" fallback; SEO-friendly paginated URLs.
