@@ -658,3 +658,6 @@ without a filter, which needs no index.
 
 ## 5.49 Favorites page polish
 **Nothing to set up.** Merging deploys the web app.
+
+## 5.53 Mouse drag on the horizontal rows
+**Nothing to set up.** Merging deploys the web app.

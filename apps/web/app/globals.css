@@ -119,3 +119,28 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* Mouse drag-to-scroll on the horizontal rows (slice 5.53, lib/drag-scroll.ts). While a row is
+   dragged, and while it glides on after release, snapping is off so the row follows the pointer;
+   the glide itself ends on a snap point. */
+[data-drag-scroll][data-dragging],
+[data-drag-scroll][data-gliding] {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto;
+}
+
+[data-drag-scroll][data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* The pointer is captured by the row; tiles under it should not flash their hover state. */
+[data-drag-scroll][data-dragging] * {
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-drag-scroll] {
+    cursor: grab;
+  }
+}
