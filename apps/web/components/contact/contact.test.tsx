@@ -10,6 +10,7 @@ import en from '../../messages/en.json';
 import tr from '../../messages/tr.json';
 import { ContactView } from './contact-view';
 import { CopyAddress } from './copy-address';
+import { PRIVACY_SECTIONS } from '@/lib/legal/sections';
 
 // The contact page (slice 5.60): email card, topic mailto links, tips and self-service links.
 
@@ -199,11 +200,11 @@ describe('self-service anchors', () => {
 
   it('exist on their target pages', () => {
     const profile = read('../account/profile-view.tsx');
-    const privacy = read('../../app/[locale]/privacy/page.tsx');
+    const privacyIds: string[] = PRIVACY_SECTIONS.map((section) => section.id);
     for (const item of SELF_SERVICE) {
       if (!('anchor' in item)) continue;
       if (item.path === '/profile') expect(profile).toContain(`id="${item.anchor}"`);
-      else expect(privacy).toContain(`id: '${item.anchor}'`);
+      else expect(privacyIds).toContain(item.anchor);
     }
   });
 
