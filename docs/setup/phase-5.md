@@ -681,3 +681,6 @@ without a filter, which needs no index.
 
 ## 5.56 Account menu and settings polish
 **Nothing to set up.** Merging deploys the web app; no rules, functions or indexes change.
+
+## 5.60 Contact page polish
+**Nothing to set up.** Merging deploys the web app.

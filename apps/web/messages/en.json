@@ -1531,17 +1531,75 @@
   "contact": {
     "title": "Contact",
     "description": "How to reach the Ayvago team: bug reports, game ideas, account and privacy questions.",
-    "intro": "Ayvago is made by Ayvago Games. The best way to reach us is email; write in English or Turkish.",
-    "email": "Email: <link>{email}</link>",
-    "topicsTitle": "What you can write to us about",
-    "topics": {
-      "bug": "A bug, or a game that does not load. Please tell us the game, your device and your browser.",
-      "idea": "Ideas for new games or features.",
-      "account": "Your account, your username or a score.",
-      "privacy": "Privacy and data requests.",
-      "business": "Business and partnership enquiries."
+    "intro": "Found a bug, have an idea for a game or a question about your account? Email is the best way to reach us.",
+    "email": {
+      "label": "Email us",
+      "copy": "Copy address",
+      "copied": "Copied",
+      "copiedStatus": "Email address copied.",
+      "manualStatus": "Copying is blocked here. The address is selected so you can copy it yourself.",
+      "reply": "We usually reply within a few days",
+      "languages": "Write in English or Turkish"
     },
-    "selfServiceTitle": "Things you can do yourself",
-    "selfService": "You can download or delete your data on your <profile>Profile page</profile>, and change your ad and cookie choices on the <privacy>privacy page</privacy>."
+    "topics": {
+      "title": "What can we help with?",
+      "intro": "Pick a topic and your mail app opens with the subject filled in.",
+      "action": "Write to us",
+      "bug": {
+        "title": "Report a bug",
+        "text": "A game that does not load, freezes or acts strangely.",
+        "subject": "Bug report",
+        "body": "Game:\nDevice:\nBrowser:\nWhat happened:\n"
+      },
+      "idea": {
+        "title": "Suggest a game or feature",
+        "text": "Games you would like to play, or something that would make Ayvago better.",
+        "subject": "Idea for Ayvago"
+      },
+      "account": {
+        "title": "Account, username or a score",
+        "text": "Trouble signing in, your username or a score that looks wrong.",
+        "subject": "Account question"
+      },
+      "privacy": {
+        "title": "Privacy and data",
+        "text": "Questions about your data, or a privacy request.",
+        "subject": "Privacy request"
+      },
+      "business": {
+        "title": "Business and partnerships",
+        "text": "Partnerships and other business enquiries.",
+        "subject": "Business enquiry"
+      }
+    },
+    "tips": {
+      "title": "Tips for a good bug report",
+      "intro": "The more we know, the faster we can fix it.",
+      "game": "The game's name",
+      "device": "Your device, such as a phone model or a laptop",
+      "browser": "Your browser and its version",
+      "what": "What you did and what happened",
+      "screenshot": "A screenshot, if you can"
+    },
+    "self": {
+      "title": "Do it yourself",
+      "intro": "Some things are quicker without an email.",
+      "data": {
+        "title": "Download or delete your data",
+        "text": "Get a copy of your data or delete it, on your profile."
+      },
+      "ads": {
+        "title": "Ad and cookie choices",
+        "text": "Change your ad and cookie choices at any time."
+      },
+      "settings": {
+        "title": "Theme and language",
+        "text": "Pick a theme, light or dark, and a language. Also under Settings at the top."
+      },
+      "about": {
+        "title": "About Ayvago",
+        "text": "Who makes Ayvago and how the games are made."
+      }
+    }
   }
 }

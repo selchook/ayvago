@@ -371,6 +371,9 @@ gone.
 - **Contact**: the same address as the footer and the privacy page (`PRIVACY_CONTACT`,
   `NEXT_PUBLIC_PRIVACY_CONTACT` or `ayvagogames@gmail.com`), what to write about, and what players
   can do themselves (the profile page, the privacy page).
+  Polished in [slice 5.60](phase-5.md#560-contact-page-polish--code): an email card with Copy
+  address, topic cards that open the mail app with a subject, a bug report checklist and
+  do-it-yourself links; still email only.
 
 ### Home page
 An **About Ayvago** block near the bottom (about 100 words, the live game count, a link to

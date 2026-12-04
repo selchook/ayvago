@@ -1,0 +1,594 @@
+/* The contact page (slice 5.60): the list pages' hero with the email card, topic cards, the bug
+   report checklist and the do-it-yourself links. Semantic tokens only; Cartoon keeps its ink
+   outline and offset shadow, Arcade square corners, 3 px ink edges, hard shadows and the pixel
+   font on headings and controls. The privacy and terms pages keep `legal.module.css`. */
+
+.page {
+  display: grid;
+  gap: 40px;
+  min-width: 0;
+  container: contact / inline-size;
+}
+
+/* The email card inside the hero: envelope, label, the address and "Copy address". */
+.emailCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  max-width: 640px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.emailIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+.emailText {
+  display: grid;
+  min-width: 0;
+}
+
+.emailCard .emailLabel {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+.address {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--text);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.address:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  border: var(--border-width) solid transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: filter var(--motion-fast) var(--easing);
+}
+
+.copy:hover {
+  filter: brightness(1.08);
+}
+
+.copyIcon {
+  display: grid;
+}
+
+/* Both labels in one cell: the button keeps the width of the longer one. */
+.copyLabels {
+  display: grid;
+}
+
+.copyLabels > span {
+  grid-area: 1 / 1;
+  text-align: start;
+}
+
+.copyLabels > [aria-hidden] {
+  visibility: hidden;
+}
+
+/* The live region: unseen while it only repeats the button, shown when the player must copy. */
+.copyStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.copyStatus[data-state='manual'] {
+  position: static;
+  grid-column: 1 / -1;
+  width: auto;
+  height: auto;
+  margin: 6px 0 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* "We usually reply within a few days" and the languages, as quiet chips. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.chip > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* Sections: a heading with one line under it. */
+.section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  scroll-margin-top: calc(var(--topbar-h, 60px) + 16px);
+}
+
+.sectionHead {
+  display: grid;
+  gap: 4px;
+}
+
+.sectionTitle {
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.sectionIntro {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Topic cards: icon, title, one line and "Write to us" at the bottom. */
+.topics,
+.selfList {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One column on phones, two from 560 px of page (an odd last card across both), all five in a
+   row from 1060 px. Container queries, so a pinned menu narrowing the page counts too. */
+.topics {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container contact (min-width: 560px) {
+  .topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .topic:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container contact (min-width: 1060px) {
+  .topics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .topic:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+/* A narrower page: the label beside the envelope, the address on its own row, the copy button
+   under it. */
+@container contact (max-width: 759px) {
+  .emailCard {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 14px;
+  }
+
+  .emailText {
+    display: contents;
+  }
+
+  .address {
+    grid-column: 1 / -1;
+  }
+
+  .copy {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+.topic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  height: 100%;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.topicIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border-radius: 14px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+
+.topic .topicTitle {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.topicText {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.topicAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing);
+}
+
+.topicAction > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.topicAction:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+}
+
+/* Tips for a bug report: one framed checklist. */
+.tips {
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) dashed color-mix(in srgb, var(--accent) 40%, var(--border));
+  background:
+    radial-gradient(
+      80% 140% at 0% 0%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 70%
+    ),
+    var(--surface);
+}
+
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.45;
+}
+
+.check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+/* Do it yourself: whole-card links with an icon tile and a chevron. */
+.selfList {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.self {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  min-height: 72px;
+  padding: 14px 12px 14px 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing),
+    transform var(--motion-fast) var(--easing);
+}
+
+.self:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  transform: translateY(-2px);
+}
+
+.selfIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+
+.selfText {
+  flex: 1 1 auto;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.selfTitle {
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.selfLine {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.selfArrow {
+  flex: none;
+  display: grid;
+  color: var(--accent);
+  transition: transform var(--motion-fast) var(--easing);
+}
+
+.self:hover > .selfArrow {
+  transform: translateX(2px);
+}
+
+.address:focus-visible,
+.copy:focus-visible,
+.topicAction:focus-visible,
+.self:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy,
+  .topicAction,
+  .self,
+  .selfArrow {
+    transition: none;
+  }
+
+  .self:hover,
+  .self:hover > .selfArrow {
+    transform: none;
+  }
+}
+
+/* Phones: the copy button across the card, topic cards with the icon beside the title, smaller
+   gaps. */
+@media (max-width: 639px) {
+  .page {
+    gap: 32px;
+  }
+
+  .emailCard {
+    gap: 10px 12px;
+    padding: 12px;
+  }
+
+  .emailIcon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .address {
+    font-size: 1.15rem;
+  }
+
+  .copy {
+    justify-self: stretch;
+  }
+
+  .sectionTitle {
+    font-size: 1.15rem;
+  }
+
+  .topics {
+    gap: 10px;
+  }
+
+  .topic {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 12px;
+    padding: 14px;
+  }
+
+  .topicIcon {
+    grid-row: 1 / span 2;
+    align-self: start;
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    border-radius: 12px;
+  }
+
+  .topicText {
+    grid-column: 2;
+  }
+
+  .topicAction {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  .tips {
+    padding: 16px;
+  }
+
+  .selfList {
+    gap: 10px;
+  }
+}
+
+/* Cartoon: ink outlines and the offset shadow on the framed parts. */
+[data-theme='cartoon'] :is(.emailCard, .topic, .self, .copy, .tips) {
+  border-color: var(--border);
+}
+
+[data-theme='cartoon'] :is(.emailCard, .topic, .self, .copy) {
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='cartoon'] :is(.emailIcon, .topicIcon, .selfIcon, .topicAction, .chip) {
+  border: var(--border-width) solid var(--border);
+}
+
+/* Arcade: square shapes, ink edges, hard shadows and the pixel font on headings and controls. */
+[data-theme='arcade']
+  :is(
+    .emailCard,
+    .emailIcon,
+    .copy,
+    .chip,
+    .topic,
+    .topicIcon,
+    .topicAction,
+    .tips,
+    .check,
+    .self,
+    .selfIcon
+  ) {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] :is(.emailCard, .topic, .self, .tips, .copy) {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] :is(.emailIcon, .topicIcon, .selfIcon, .topicAction, .chip) {
+  border: 2px solid #000;
+}
+
+[data-theme='arcade'] :is(.copy, .topicAction, .chip) {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] .emailCard .emailLabel {
+  font-size: 0.85rem;
+}
+
+[data-theme='arcade'] .address {
+  font-size: 1.1rem;
+}
+
+[data-theme='arcade'] .topic .topicTitle {
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+[data-theme='arcade'] :is(.self, .topicAction):hover {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+}
+
+@media (max-width: 639px) {
+  [data-theme='arcade'] .address {
+    font-size: 1rem;
+  }
+}

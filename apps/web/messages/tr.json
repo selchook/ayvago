@@ -1531,17 +1531,75 @@
   "contact": {
     "title": "İletişim",
     "description": "Ayvago ekibine nasıl ulaşırsın: hata bildirimleri, oyun fikirleri, hesap ve gizlilik soruları.",
-    "intro": "Ayvago'yu Ayvago Games yapıyor. Bize ulaşmanın en iyi yolu e-posta; Türkçe ya da İngilizce yazabilirsin.",
-    "email": "E-posta: <link>{email}</link>",
-    "topicsTitle": "Bize hangi konularda yazabilirsin",
-    "topics": {
-      "bug": "Bir hata ya da açılmayan bir oyun. Lütfen oyunu, cihazını ve tarayıcını belirt.",
-      "idea": "Yeni oyun ya da özellik fikirleri.",
-      "account": "Hesabın, kullanıcı adın ya da bir skor.",
-      "privacy": "Gizlilik ve veri talepleri.",
-      "business": "İş birliği ve ticari teklifler."
+    "intro": "Bir hata mı buldun, bir oyun fikrin ya da hesabınla ilgili bir sorun mu var? Bize en kolay e-postayla ulaşırsın.",
+    "email": {
+      "label": "Bize e-posta gönder",
+      "copy": "Adresi kopyala",
+      "copied": "Kopyalandı",
+      "copiedStatus": "E-posta adresi kopyalandı.",
+      "manualStatus": "Burada kopyalama engelli. Adres seçili, kendin kopyalayabilirsin.",
+      "reply": "Genellikle birkaç gün içinde yanıtlıyoruz",
+      "languages": "Türkçe ya da İngilizce yazabilirsin"
     },
-    "selfServiceTitle": "Kendin yapabileceklerin",
-    "selfService": "Verilerini <profile>Profil sayfandan</profile> indirebilir ya da silebilir, reklam ve çerez tercihlerini <privacy>gizlilik sayfasından</privacy> değiştirebilirsin."
+    "topics": {
+      "title": "Nasıl yardımcı olabiliriz?",
+      "intro": "Bir konu seç, e-posta uygulaman konu satırı doldurulmuş olarak açılsın.",
+      "action": "Bize yaz",
+      "bug": {
+        "title": "Hata bildir",
+        "text": "Açılmayan, donan ya da tuhaf davranan bir oyun.",
+        "subject": "Hata bildirimi",
+        "body": "Oyun:\nCihaz:\nTarayıcı:\nNe oldu:\n"
+      },
+      "idea": {
+        "title": "Oyun ya da özellik öner",
+        "text": "Oynamak istediğin oyunlar ya da Ayvago'yu daha iyi yapacak bir şey.",
+        "subject": "Ayvago için bir fikir"
+      },
+      "account": {
+        "title": "Hesap, kullanıcı adı ya da skor",
+        "text": "Giriş sorunları, kullanıcı adın ya da yanlış görünen bir skor.",
+        "subject": "Hesap sorusu"
+      },
+      "privacy": {
+        "title": "Gizlilik ve veriler",
+        "text": "Verilerinle ilgili sorular ya da bir gizlilik talebi.",
+        "subject": "Gizlilik talebi"
+      },
+      "business": {
+        "title": "İş birlikleri",
+        "text": "İş birliği ve diğer ticari teklifler.",
+        "subject": "İş birliği teklifi"
+      }
+    },
+    "tips": {
+      "title": "İyi bir hata bildirimi için ipuçları",
+      "intro": "Ne kadar çok şey bilirsek o kadar hızlı düzeltiriz.",
+      "game": "Oyunun adı",
+      "device": "Cihazın, örneğin telefon modelin ya da bir dizüstü",
+      "browser": "Tarayıcın ve sürümü",
+      "what": "Ne yaptığın ve ne olduğu",
+      "screenshot": "Yapabilirsen bir ekran görüntüsü"
+    },
+    "self": {
+      "title": "Kendin yapabileceklerin",
+      "intro": "Bazı işler e-posta beklemeden daha hızlı halledilir.",
+      "data": {
+        "title": "Verilerini indir ya da sil",
+        "text": "Verilerinin bir kopyasını al ya da onları profilinden sil."
+      },
+      "ads": {
+        "title": "Reklam ve çerez tercihleri",
+        "text": "Reklam ve çerez tercihlerini istediğin zaman değiştir."
+      },
+      "settings": {
+        "title": "Tema ve dil",
+        "text": "Bir tema, açık ya da koyu renkler ve bir dil seç. Üstteki Ayarlar'da da var."
+      },
+      "about": {
+        "title": "Ayvago hakkında",
+        "text": "Ayvago'yu kimin yaptığı ve oyunların nasıl yapıldığı."
+      }
+    }
   }
 }
