@@ -22,13 +22,19 @@
     "collapseMenu": "Collapse menu"
   },
   "footer": {
-    "label": "Legal and contact",
+    "label": "Site links",
     "copyright": "<sign>©</sign> {years} Ayvago Games. All rights reserved.",
     "about": "About",
     "privacy": "Privacy",
     "terms": "Terms of use",
     "cookies": "Cookie preferences",
-    "contact": "Contact"
+    "contact": "Contact",
+    "homeLabel": "Ayvago Games home page",
+    "tagline": "{count, plural, one {# free game} other {# free games}} to play right in your browser, on any device. No download, no install.",
+    "language": "Language",
+    "play": "Play",
+    "ayvago": "Ayvago",
+    "backToTop": "Back to top"
   },
   "categories": {
     "arcade": "Arcade",

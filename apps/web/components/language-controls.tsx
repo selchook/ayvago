@@ -26,24 +26,35 @@ function OptionLabel({ locale }: { locale: Locale }) {
 }
 
 /**
- * The top bar's Settings popover: real links to the same page in each language, so crawlers
- * find every language version and a switch keeps the player on the page they are reading.
+ * The props of a real link to the current page in each language: crawlers find every language
+ * version and a switch keeps the player on the page they are reading. `aria-current="true"`
+ * marks the language the page is in (both links lead to the same page). Shared by the Settings
+ * popover and the site footer (slice 5.57).
  */
-export function LanguageLinks({ labelledBy }: { labelledBy: string }) {
+export function useLanguageLinks() {
   const active = useLocale();
   const pathname = usePathname();
+  return routing.locales.map((locale) => ({
+    locale,
+    name: LOCALE_NATIVE_NAMES[locale],
+    props: {
+      href: pathname,
+      locale,
+      hrefLang: locale,
+      lang: locale,
+      'aria-current': locale === active ? ('true' as const) : undefined,
+    },
+  }));
+}
+
+/** The top bar's Settings popover: the language links in the segmented look. */
+export function LanguageLinks({ labelledBy }: { labelledBy: string }) {
+  const links = useLanguageLinks();
   return (
     <ul className={styles.segmented} aria-labelledby={labelledBy} data-testid="language-links">
-      {routing.locales.map((locale) => (
+      {links.map(({ locale, props }) => (
         <li key={locale}>
-          <Link
-            href={pathname}
-            locale={locale}
-            hrefLang={locale}
-            lang={locale}
-            className={styles.segment}
-            aria-current={locale === active ? 'true' : undefined}
-          >
+          <Link {...props} className={styles.segment}>
             <OptionLabel locale={locale} />
           </Link>
         </li>
