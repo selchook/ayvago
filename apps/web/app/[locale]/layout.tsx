@@ -1,4 +1,4 @@
-import { buildThemeCss, DEFAULT_THEME, themeBootstrapScript } from '@ayvago/themes';
+import { buildThemeCss, DEFAULT_MODE, DEFAULT_THEME, themeBootstrapScript } from '@ayvago/themes';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
@@ -62,7 +62,12 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     // The bootstrap script may change data-theme/data-mode before hydration.
-    <html lang={locale} data-theme={DEFAULT_THEME} suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-theme={DEFAULT_THEME}
+      data-mode={DEFAULT_MODE}
+      suppressHydrationWarning
+    >
       <head>
         <style id="ayvago-themes" dangerouslySetInnerHTML={{ __html: themeCss }} />
         <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />

@@ -604,6 +604,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] Admin panel polish: an overview hero, an accessible tab strip kept in the address, review cards for flagged scores with a ban confirmation, a filterable games table, player rows, App Check and ads as setting cards, skeletons, error cards and toasts (slice 5.55)
 - [x] Account menu and settings polish: the account pill with a chevron and a header card with the XP bar, menu rows with icons (Profile, Badges, Settings, Admin, Sign out), and one Settings popover for theme and language in the top bar instead of the palette and globe buttons (slice 5.56)
 - [x] Site footer polish: the lockup with the live game count and English · Türkçe links, Play, Categories and Ayvago link columns, the copyright line and "Back to top", compact grids with 44 px targets on phones, Cartoon and Arcade looks (slice 5.57)
+- [x] Cartoon in light colours as the default theme for new visitors; saved choices, "system" included, still win (slice 5.59, ADR 0031)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator

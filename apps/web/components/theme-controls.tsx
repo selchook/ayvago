@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  DEFAULT_MODE,
   DEFAULT_THEME,
   THEMES,
   THEME_IDS,
@@ -35,8 +36,8 @@ export function ThemeControls({ name }: { name: string }) {
   // Matches the server render; the real value is read from <html> after mount.
   const [state, setState] = useState<ThemeState>({
     theme: DEFAULT_THEME,
-    preference: 'system',
-    mode: THEMES[DEFAULT_THEME].modes[0] ?? 'dark',
+    preference: DEFAULT_MODE,
+    mode: DEFAULT_MODE,
   });
 
   useEffect(() => {

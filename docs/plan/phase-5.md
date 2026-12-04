@@ -86,6 +86,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.55 | Admin panel polish: a hero with an overview of the numbers the panel already has, an accessible tab strip with icons, a count badge and the tab kept in the address, flagged scores as review cards with game art, reason chips and Approve / Reject / Ban (asked in a dialog), a filter, thumbnails, vote icons and a sticky header on the games table, player rows with chips and a ban confirmation, App Check and ads as setting cards with status pills, skeletons, error cards with Retry, toasts and a tidy not-admin state (owner request) | ✅ code |
 | 5.56 | Account menu and settings polish: the top-right account box as a pill (avatar ring, name, level ring, chevron; a soft-accent "Sign in" pill signed out) opening a header card with the XP bar and menu rows with icons (Profile, Badges, Settings, Admin, Sign out); the palette and globe buttons became one Settings popover with the theme and the language (links with `aria-current`, native names, no flags) and "All settings"; the profile's language row in the same segmented look (owner request) | ✅ code |
 | 5.57 | Site footer polish: a band across the content column with the lockup, a line about Ayvago with the live game count and "English · Türkçe" as same-page links; Play, Categories and Ayvago link columns under small headings; the copyright line and "Back to top" under a thin rule; compact grids with 44 px targets on phones; Cartoon and Arcade looks (owner request) | ✅ code |
+| 5.59 | Cartoon in light colours is the default theme for new visitors (no saved choice): the server renders `data-theme="cartoon" data-mode="light"`, a saved "system" still follows the OS, every saved choice wins ([ADR 0031](../adr/0031-cartoon-light-default.md); owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -4207,3 +4208,33 @@ Cartoon and Arcade at 1440 px, a tablet at 820 px, phones at 390 px and 360 px (
 Arcade), Turkish, the privacy page (current link) and a game page; no horizontal scroll.
 
 **Open.** Nothing.
+
+## 5.59 Cartoon light is the default theme ✅ code
+The owner asked for the Cartoon theme in its light colours to be the default. Until now a visitor
+without a saved choice saw Minimal in the system's light or dark colours (slice 5.11, ADR 0014).
+Decision: [ADR 0031](../adr/0031-cartoon-light-default.md).
+
+- **Tokens** (`packages/themes/src/tokens.ts`): `DEFAULT_THEME` is `cartoon` and the new
+  `DEFAULT_MODE` is `light`. `buildThemeCss` puts the default theme on `:root` as before, so
+  Cartoon's light colours are the base block.
+- **First paint:** the `[locale]` layout renders `<html data-theme="cartoon" data-mode="light">`.
+  The head script (`themeBootstrapScript`) applies a saved theme and a saved light or dark mode as
+  before, and now removes `data-mode` for a saved `system`, so that choice keeps following the OS.
+  Without a mode cookie the server's light mode stays, whatever the OS prefers.
+- **Client** (`lib/theme-client.ts`): `restoreThemeFromCookies` (after a language switch re-renders
+  `<html>`) does the same: a saved mode, `system` → follow the OS, nothing → `DEFAULT_MODE`.
+  `ThemeControls` starts from Cartoon / Light before it reads `<html>`, matching the server.
+- **Who sees the change:** only visitors who never picked a theme in this browser. A theme picked in
+  the Settings popover or on the profile sets both cookies (`ayvago-theme`, `ayvago-mode`) and wins.
+  A signed-in player whose profile holds a theme gets that theme (`reconcilePreferences`); a
+  profile without one stores the browser's current theme, now Cartoon / Light.
+- Games receive the active theme and mode in `GHA_START` as before; the PWA manifest and the
+  theme-colour script read `<html>`, so they follow the new default without changes.
+
+**Tests:** `packages/themes` checks the new default and runs the head script against cookie
+cases (none → cartoon light; minimal + system → no mode; arcade + dark; a retired retro cookie
+→ arcade). Web tests unchanged and passing. Playwright on the built app: a new visitor gets
+Cartoon light with the OS in light and in dark, on desktop and phone; a saved Minimal + System
+follows a dark OS; a saved Arcade stays Arcade.
+
+**Open:** none.
