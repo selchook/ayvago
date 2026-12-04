@@ -1384,6 +1384,12 @@
       "googleButton": "Gizlilik ve çerez ayarları"
     }
   },
+  "legal": {
+    "atAGlance": "Kısaca",
+    "onThisPage": "Bu sayfada",
+    "backToTop": "Başa dön",
+    "contactPage": "İletişim sayfası"
+  },
   "privacy": {
     "title": "Gizlilik, çerezler ve KVKK",
     "description": "Ayvago'nun verilerinizi, çerezleri ve reklamları nasıl ele aldığı; KVKK kapsamındaki haklarınız.",
@@ -1427,7 +1433,35 @@
     "contact": {
       "title": "İletişim",
       "withEmail": "Sorularınız ve KVKK başvurularınız için <link>{email}</link> adresine yazabilirsiniz.",
-      "withoutEmail": "Verilerinizi Profil sayfanızdan indirebilir veya silebilirsiniz."
+      "withoutEmail": "Verilerinizi Profil sayfanızdan indirebilir veya silebilirsiniz.",
+      "emailButton": "Bize e-posta gönderin"
+    },
+    "openProfile": "Profil sayfanızı açın",
+    "glance": {
+      "store": {
+        "title": "Sakladığımız veriler",
+        "text": "Kullanıcı adınız, ayarlarınız, kitaplığınız, skorlarınız ve oylarınız; AB'de tutulur."
+      },
+      "guest": {
+        "title": "Misafir olarak oynayın",
+        "text": "Size bir misafir hesabı açılır; Google ya da Facebook ile giriş yapmak isteğe bağlıdır."
+      },
+      "sandbox": {
+        "title": "Oyunlar hesabınızı görmez",
+        "text": "Oyunlar korumalı bir alanda çalışır ve hesap verilerinizi hiçbir zaman almaz."
+      },
+      "delete": {
+        "title": "İndirin ya da silin",
+        "text": "Profil sayfanızdan istediğiniz zaman verilerinizi indirebilir ya da hesabınızı silebilirsiniz."
+      },
+      "ads": {
+        "title": "Reklamlar ve çerezler",
+        "text": "Analiz çerezi kullanmıyoruz. Reklam çerezleri ve kişiselleştirilmiş reklamlar yalnızca izninizle."
+      },
+      "rights": {
+        "title": "KVKK haklarınız",
+        "text": "Verileriniz hakkında bilgi isteyebilir, düzeltilmesini ya da silinmesini talep edebilir, açık rızanızı istediğiniz zaman geri alabilirsiniz."
+      }
     }
   },
   "guide": {
@@ -1525,7 +1559,35 @@
     },
     "contact": {
       "title": "İletişim",
-      "p1": "Bu koşullarla ilgili soruların için <link>{email}</link> adresine yaz."
+      "p1": "Bu koşullarla ilgili soruların için <link>{email}</link> adresine yaz.",
+      "emailButton": "Bize e-posta gönder"
+    },
+    "privacyAds": "Gizlilik sayfasında reklamlar ve çerezler",
+    "glance": {
+      "free": {
+        "title": "Ücretsiz",
+        "text": "Ayvago'yu kullanmak ücretsizdir."
+      },
+      "guest": {
+        "title": "Misafir ya da hesapla",
+        "text": "Sana bir misafir hesabı açılır; ilerlemeni her cihazda korumak için giriş yapabilirsin."
+      },
+      "fairPlay": {
+        "title": "Adil oyun",
+        "text": "Her skor sunucularımızda kontrol edilir. Bot, betik ya da değiştirilmiş oyun kullanma."
+      },
+      "names": {
+        "title": "Adlar ve saygı",
+        "text": "Saldırgan olmayan bir kullanıcı adı seç ve diğer oyunculara saygılı ol."
+      },
+      "ads": {
+        "title": "Oyun sırasında asla",
+        "text": "Reklamlar hizmetin masraflarını karşılar; oyun sırasında ve çevrim içi maçlarda asla çıkmaz."
+      },
+      "removeAds": {
+        "title": "Reklamları kaldır",
+        "text": "Sunulduğunda oyunlar arasındaki reklamları ve banner'ı kapatır; ödüllü reklamlar isteğe bağlı kalır."
+      }
     }
   },
   "contact": {

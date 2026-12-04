@@ -1384,6 +1384,12 @@
       "googleButton": "Privacy and cookie settings"
     }
   },
+  "legal": {
+    "atAGlance": "At a glance",
+    "onThisPage": "On this page",
+    "backToTop": "Back to top",
+    "contactPage": "Contact page"
+  },
   "privacy": {
     "title": "Privacy and cookies",
     "description": "How Ayvago handles your data, cookies and ads, and your rights under the GDPR.",
@@ -1427,7 +1433,35 @@
     "contact": {
       "title": "Contact",
       "withEmail": "For questions and privacy requests, write to <link>{email}</link>.",
-      "withoutEmail": "You can download or delete your data on your Profile page."
+      "withoutEmail": "You can download or delete your data on your Profile page.",
+      "emailButton": "Send us an email"
+    },
+    "openProfile": "Open your Profile page",
+    "glance": {
+      "store": {
+        "title": "What we store",
+        "text": "Your username, settings, library, scores and votes, kept in the EU."
+      },
+      "guest": {
+        "title": "Play as a guest",
+        "text": "You get a guest account; signing in with Google or Facebook is optional."
+      },
+      "sandbox": {
+        "title": "Games never get your account",
+        "text": "Games run in a sandbox and never receive your account data."
+      },
+      "delete": {
+        "title": "Download or delete",
+        "text": "Download your data or delete your account on your Profile page at any time."
+      },
+      "ads": {
+        "title": "Ads and cookies",
+        "text": "No analytics cookies. Ad cookies and personalised ads only with your consent."
+      },
+      "rights": {
+        "title": "Your rights",
+        "text": "Access, correct or erase your data, and withdraw your consent at any time."
+      }
     }
   },
   "guide": {
@@ -1525,7 +1559,35 @@
     },
     "contact": {
       "title": "Contact",
-      "p1": "Questions about these terms: write to <link>{email}</link>."
+      "p1": "Questions about these terms: write to <link>{email}</link>.",
+      "emailButton": "Send us an email"
+    },
+    "privacyAds": "Ads and cookies on the privacy page",
+    "glance": {
+      "free": {
+        "title": "Free to play",
+        "text": "Ayvago is free to use."
+      },
+      "guest": {
+        "title": "Guest or account",
+        "text": "You get a guest account; sign in to keep your progress on every device."
+      },
+      "fairPlay": {
+        "title": "Fair play",
+        "text": "Every score is checked on our servers. No bots, scripts or modified games."
+      },
+      "names": {
+        "title": "Names and respect",
+        "text": "Pick a username that is not offensive, and be respectful to other players."
+      },
+      "ads": {
+        "title": "Never during play",
+        "text": "Ads pay for the service and never appear during play or in online matches."
+      },
+      "removeAds": {
+        "title": "Remove ads",
+        "text": "When offered, it turns off the ads between games and the banner; rewarded ads stay optional."
+      }
     }
   },
   "contact": {
