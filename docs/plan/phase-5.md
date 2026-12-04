@@ -88,6 +88,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.57 | Site footer polish: a band across the content column with the lockup, a line about Ayvago with the live game count and "English · Türkçe" as same-page links; Play, Categories and Ayvago link columns under small headings; the copyright line and "Back to top" under a thin rule; compact grids with 44 px targets on phones; Cartoon and Arcade looks (owner request) | ✅ code |
 | 5.58 | About page polish: a hero with the live count, fact chips, Play now and Contact us and a collage of game card art; a stats strip from the catalog (games, categories, games to play together, characters); the sections as feature cards with icons and checked highlights; the category chips; a "Turkish favourites" shelf of the live table classics; a contact card (owner request) | ✅ code |
 | 5.59 | Cartoon in light colours is the default theme for new visitors (no saved choice): the server renders `data-theme="cartoon" data-mode="light"`, a saved "system" still follows the OS, every saved choice wins ([ADR 0031](../adr/0031-cartoon-light-default.md); owner request) | ✅ code |
+| 5.60 | Contact page polish: the list pages' hero with a large email card (the `PRIVACY_CONTACT` address as a `mailto:` link, a "Copy address" button with "Copied" feedback, a selection fallback and a polite live region) and "reply within a few days" / "English or Turkish" chips; five topic cards whose "Write to us" opens the mail app with a localized subject (and a short template for bugs); a bug report checklist; do-it-yourself cards for data, ad and cookie choices, theme and language, and About; still email only (owner request) | ✅ code |
 | 5.61 | Privacy and terms pages polish: one shared legal layout for Privacy and Terms of use, with a hero (icon tile, title, the "Last updated" date as a chip, the intro), "At a glance" cards that restate the text and link to its sections, an "On this page" table of contents (a sticky column with the current section marked on desktops, a `<details>` list on smaller screens), the sections as cards with icon tiles, a button to the profile's "Your data", the ad choice in a settings card, a link from the terms' ads section to `/privacy#ads`, and a contact card with a mailto button and the contact page; the legal text, the anchors and the dates are unchanged (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
@@ -4306,6 +4307,79 @@ Cartoon light with the OS in light and in dark, on desktop and phone; a saved Mi
 follows a dark OS; a saved Arcade stays Arcade.
 
 **Open:** none.
+
+## 5.60 Contact page polish ✅ code
+The owner asked to polish the Contact page (`/contact`) in the visual language of slices 5.45–5.56.
+UI only: still email only, with no contact form, no Firestore, no functions and no new routes; the
+address is still `PRIVACY_CONTACT` (`NEXT_PUBLIC_PRIVACY_CONTACT` or the owner's default), the same
+as the footer and the privacy page. The page stays a statically generated server component; only
+the copy button runs in the browser. The privacy and terms pages keep `legal.module.css` unchanged;
+Contact has its own `components/contact/contact.module.css`.
+
+- **Hero** (`ListHero`, slice 5.47): a chat-bubbles icon, "Contact" and a one-line intro. Under it
+  the **email card**: an envelope tile, "Email us" (an `h2`), the address as a `mailto:` link (a
+  line-break chance after the "@", so a narrow phone never splits a word) and **Copy address**.
+  The button copies through the Clipboard API, then the old `execCommand('copy')`
+  (`lib/contact/copy.ts`); it says "Copied" with a check for 2.5 s. Where both are refused it
+  selects the address on the page and shows "Copying is blocked here. The address is selected so
+  you can copy it yourself." A polite `role="status"` region that stays in the page announces
+  either result. Both labels share one grid cell, so the button never changes width. Two chips
+  follow: "We usually reply within a few days" and "Write in English or Turkish" (no firmer
+  promise than the old page's).
+- **What can we help with?** Five cards (Report a bug; Suggest a game or feature; Account,
+  username or a score; Privacy and data; Business and partnerships), each with an icon tile, a
+  title (`h3`), one line and a **Write to us** link to `mailto:` with a localized subject ("Bug
+  report" / "Hata bildirimi" ...). The bug card's email starts with a short template (Game,
+  Device, Browser, What happened). `mailtoHref` (`lib/contact/mailto.ts`) percent-encodes both
+  fields (spaces as `%20`, never `+`; line breaks as CRLF, RFC 6068). Each link is described by
+  its card's title (`aria-describedby`). Five in a row when the page is wide, two (the odd last
+  card across both) from 560 px of page, one on phones, by container queries, so a pinned menu
+  narrowing the page counts too.
+- **Tips for a good bug report**: a dashed checklist card (the game's name, the device, the
+  browser and its version, what happened, a screenshot).
+- **Do it yourself**: whole-card links with an icon tile and a chevron, like the list pages'
+  "More categories": download or delete your data (`/profile#data`), ad and cookie choices
+  (`/privacy#ads`), theme and language (`/profile#settings`; the line also points at the top bar's
+  Settings button, since the signed-out profile has no settings) and About Ayvago (`/about`).
+- **Accessibility**: headings in order (`h1`, then `h2` per section and `h3` per topic), each
+  section `aria-labelledby` its heading, every link and button at least 44 px tall, no sideways
+  scroll at 360 px, focus rings on every control, and reduced motion turns off the hover lifts and
+  transitions. No layout shift: everything is in the server HTML.
+- **Themes**: semantic tokens only. Cartoon keeps ink outlines and the offset shadow on the email
+  card, the topic and self cards and the copy button; Arcade square corners, 3 px black edges,
+  hard shadows and the pixel font on the controls and chips.
+- **Icons**: the contact-only icons (chat, mail, bug, shield, briefcase, cookie, paper plane) live
+  in `components/contact/contact-icons.tsx`, drawn like `components/icons.tsx`, so the shared icon
+  file is untouched.
+- **Messages**: the `contact` namespace is rewritten in English and Turkish (`email.*`,
+  `topics.*` with titles, lines and subjects, `tips.*`, `self.*`); the retired `email` sentence,
+  `topicsTitle`, `selfServiceTitle`, `selfService` and the old one-line topics are gone.
+
+**Deviations.** No `ContactPage` JSON-LD: `lib/seo` has no JSON-LD helper. The tips section comes
+before "Do it yourself", so the bug checklist sits next to the topic cards it helps with. The
+profile page does not scroll to `#data` or `#settings` when those sections render after the
+account loads; that is unchanged (the account menu's Settings row links there too).
+
+**Tests.** `lib/contact/contact-lib.test.ts` (10: `mailtoHref` with no fields, `%20` spaces and
+encoded punctuation, Turkish letters as UTF-8, a CRLF body after the subject, empty fields left
+out; `copyText` through the Clipboard API, the `execCommand` fallback when the API is refused or
+missing with the text area removed, failure when neither works or outside a browser) and
+`components/contact/contact.test.tsx` (18: the address link and copy button with a live region,
+every topic's encoded subject in English and Turkish and the bug template, only bugs with a body,
+the links described by their titles, the self-service hrefs, headings in order and labelled
+sections, the tips, the copy button's reserved label in both languages, the page passing
+`PRIVACY_CONTACT` and following `NEXT_PUBLIC_PRIVACY_CONTACT` with no hard-coded address, the
+metadata, the anchors `data`, `settings` and `ads` existing on their pages, both locales' keys and
+no retired keys). Web tests, `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Playwright on `next start`: Enter on the focused button
+copies the address and announces it, the button returns to "Copy address" after 2.5 s, a page
+without the Clipboard API and with `execCommand` refused selects the address and shows the
+message, and a refused Clipboard API falls back to `execCommand` without leaving a text area
+behind; screenshots before and after in Minimal light and dark, Cartoon light and dark and
+Arcade at 1440 px, 820 px, 390 px and 360 px, Turkish, and the copied and fallback states, with no
+horizontal scroll and no target under 44 px.
+
+**Open.** Nothing.
 
 ## 5.61 Privacy and terms pages polish ✅ code
 The owner asked to polish the privacy page, then the Terms of use page too. UI only: **the legal

@@ -174,6 +174,10 @@ highlights; the category chips; a "Turkish favourites" shelf of the live table c
 Backgammon, Mangala, Turkish Draughts; a missing one is skipped); and a contact card. No player
 counts, testimonials or flags. Semantic tokens only; Arcade square and inked, Cartoon outlined.
 
+### 3.7 Contact
+
+*Implementation status (slice 3.5; polished in slice 5.60, [plan](../plan/phase-5.md#560-contact-page-polish--code)):* `/contact` is email only (no form). The list pages' hero holds an email card: the privacy contact (`PRIVACY_CONTACT`) as a `mailto:` link and a "Copy address" button (Clipboard API, then `execCommand`, else the address is selected for the player; a polite live region says which), with "We usually reply within a few days" and "Write in English or Turkish" chips. Five topic cards (bug, idea, account, privacy, business) open the mail app with a localized, percent-encoded subject; the bug email starts with a Game / Device / Browser / What happened template. A bug report checklist and do-it-yourself cards follow (`/profile#data`, `/privacy#ads`, `/profile#settings`, `/about`). Server-rendered; only the copy button is a client component.
+
 ## 4. Components (`packages/ui`)
 
 | Group | Components |

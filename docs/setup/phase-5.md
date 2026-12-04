@@ -691,5 +691,8 @@ without a filter, which needs no index.
 ## 5.59 Cartoon light is the default theme
 **Nothing to set up.** Merging deploys the web app. Visitors who already picked a theme keep it.
 
+## 5.60 Contact page polish
+**Nothing to set up.** Merging deploys the web app.
+
 ## 5.61 Privacy and terms pages polish
 **Nothing to set up.** Merging deploys the web app. The privacy and terms texts are unchanged.
