@@ -522,12 +522,6 @@ export const CopyrightIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const ArrowUpIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M12 19V5M6 11l6-6 6 6" />
-  </Icon>
-);
-
 export const UserPlusIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="9" cy="8" r="3.5" />
