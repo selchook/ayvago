@@ -85,6 +85,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.54 | Sign-in and sign-up polish: one sign-in panel in the account menu, on the signed-out profile and in a guest's "Save your progress" card (signing in creates the account; what an account brings; the terms line), full-width 48 px provider buttons with an "Opening Google…" state, failures as an alert with Retry, the same-email case as two steps, and a welcome note after signing in (owner request) | ✅ code |
 | 5.55 | Admin panel polish: a hero with an overview of the numbers the panel already has, an accessible tab strip with icons, a count badge and the tab kept in the address, flagged scores as review cards with game art, reason chips and Approve / Reject / Ban (asked in a dialog), a filter, thumbnails, vote icons and a sticky header on the games table, player rows with chips and a ban confirmation, App Check and ads as setting cards with status pills, skeletons, error cards with Retry, toasts and a tidy not-admin state (owner request) | ✅ code |
 | 5.56 | Account menu and settings polish: the top-right account box as a pill (avatar ring, name, level ring, chevron; a soft-accent "Sign in" pill signed out) opening a header card with the XP bar and menu rows with icons (Profile, Badges, Settings, Admin, Sign out); the palette and globe buttons became one Settings popover with the theme and the language (links with `aria-current`, native names, no flags) and "All settings"; the profile's language row in the same segmented look (owner request) | ✅ code |
+| 5.58 | About page polish: a hero with the live count, fact chips, Play now and Contact us and a collage of game card art; a stats strip from the catalog (games, categories, games to play together, characters); the sections as feature cards with icons and checked highlights; the category chips; a "Turkish favourites" shelf of the live table classics; a contact card (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -4130,5 +4131,71 @@ top bar signed in, signed out and loading, the account menu as admin, registered
 out, the Settings popover signed in and out, the profile's Settings card, in Minimal light and dark,
 Cartoon and Arcade, at 1440 px and on 390 px and 360 px phones, and Turkish; no horizontal scroll
 and every panel inside the screen.
+
+**Open.** Nothing.
+
+## 5.58 About page polish ✅ code
+The owner asked to polish the About page. UI and copy only: no rules, functions or data changes.
+The page reads the catalog the build already has, so it stays statically rendered (the favourites
+tiles read the hourly rankings like every shelf).
+
+- **Hero** (`components/about/about-sections.tsx`, `about.module.css`): the `h1`, the intro with
+  the live count (now an ICU plural), four fact chips in a labelled list ("Free to play", "Nothing
+  to install", "English and Türkçe", "Phone, tablet and computer"), a 48 px "Play now" to `/` and a
+  framed "Contact us". On the right, a collage of up to four games' card art in the page's
+  language (`pickHeroArt`: featured games first, then the newest; live, with a card, and not in the
+  favourites shelf): a staggered two-by-two grid on wide screens, a fan below 960 px (four cards on
+  tablets, three on phones), each card over the one on its left so every logo stays in view.
+  Decorative (`aria-hidden`, `alt=""`), 640/1280 w `srcset` with `sizes`, fixed 16:9 boxes (no
+  layout shift), the only eager images on the page (the fourth, hidden on phones, stays lazy).
+  The collage is a client component (`hero-collage.tsx`) for the reason `CoverArt` is one: a
+  server component would put a preload hint for each eager image into the RSC payload, and the
+  footer's About link on every page would make Next's viewport prefetch download the art
+  site-wide.
+- **Stats strip**: four cards with an icon tile, a big number and a plural label, built only from
+  the catalog (`lib/about/about.ts`, `aboutStats`): live games, categories with games (the
+  navigation's rule), live games for two or more players, and the five characters. No player
+  counts. A visually hidden `h2` ("Ayvago in numbers") names the section.
+- **What you get**: the four old sections as cards under the home page's section header (studio,
+  progress and leaderboards, playing together, one site your way), each with an icon tile, an
+  `h3`, a short text and three or four highlights with a check. The facts are kept: in-house
+  studio, one shared runtime, touch and keyboard, CC0 art and sound from libraries such as
+  Kenney's, the Turkish classics, guest play and sign-in to sync, the library, weekly and all-time
+  boards with server-checked scores, XP, levels, badges and five characters, rooms with invite
+  links, the table lobby with quick play and bots, three looks, two languages, and ads never during
+  play or online, with the privacy page link. Two columns from 600 px.
+- **Browse by category**: `CategoryChips` for the categories that have games (`aboutCategories`)
+  and Multiplayer when there are multiplayer games; the chips are 44 px tall on this page.
+- **Turkish favourites**: the shared `Shelf` with real `GameTile`s for the first live game of each
+  slot in `TURKISH_FAVOURITES` (Okey; Backgammon, else the older Tavla entry; Mangala; Turkish
+  Draughts); a slot without a live game is skipped and an empty shelf is left out.
+- **Contact card**: "Found a bug or have an idea?", one line and a "Contact us" button to
+  `/contact` (full width on narrow screens).
+- **Themes and motion**: semantic tokens only (`--accent2` in the hero wash). Cartoon gets its ink
+  outlines and offset shadows; Arcade square corners, 3 px ink edges, hard shadows and the pixel
+  font on the chips, buttons and headings. The only transitions (button hover) are off under
+  reduced motion; the collage tilt is static.
+- **Messages**: the `about` namespace is rebuilt in English and Turkish (`intro`, `facts.*`,
+  `playNow`, `contactUs`, `stats.*`, `features.*`, `categories.*`, `favourites.title`,
+  `contact.title` and `contact.text`); the retired `studio`, `play`, `online`, `site` and
+  `contact.p1` keys are gone from both. Metadata (title, description, alternates) is unchanged.
+
+**Deviations.** The hero is the page's own rather than `ListHero`: its single 76 px icon tile (160 px
+for art) has no room for a collage. No Organization JSON-LD, since `lib/seo` has no helper for it.
+The category chips keep the shared single scrolling row, so on narrower desktops the last chips sit
+behind the row's fade.
+
+**Tests.** `lib/about/about.test.ts` (9: the stats from fixtures and against the real catalog and
+`getLiveGameCount`, categories limited to those with games, the favourites skipping missing and
+coming-soon games and falling back within a slot, the hero art order, exclusions, language and
+limit) and `components/about/about-sections.test.tsx` (11: the hero count in English, the
+singular and Turkish, one `h1`, the chips and both actions, the collage images' `alt`, `sizes`,
+`srcSet` and eager/lazy split, the stats and their plurals, four `h3` cards with the kept facts and
+the privacy link, the chips' links with and without Multiplayer, the contact link in both languages,
+and the namespace's key parity with the retired keys gone). Web tests (645), `pnpm format:check`,
+`pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Screenshots before and after on
+`next start` (the after shots with the studio's local build as the art origin) in Minimal light and
+dark, Cartoon and Arcade at 1440 px, 820 px, and on 390 px and 360 px phones, and Turkish; no
+horizontal scroll, and every control but the inline privacy link is at least 44 px tall.
 
 **Open.** Nothing.

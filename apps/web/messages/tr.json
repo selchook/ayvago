@@ -1452,27 +1452,64 @@
     "title": "Ayvago hakkında",
     "description": "Ayvago ücretsiz bir tarayıcı oyun platformudur: Ayvago Games'in yaptığı retro aksiyon, gündelik, bulmaca, kelime ve kart oyunları, skor tabloları ve çevrim içi oyun.",
     "intro": "Ayvago (ayvago.com), tarayıcıda oynanan ücretsiz bir oyun platformudur. Retro arcade klasiklerinden aksiyon, gündelik, bulmaca, kelime ve kart oyunlarına kadar {count} oyun barındırır; oyunlar telefonda, tablette ve bilgisayarda hiçbir şey kurmadan çalışır.",
-    "studio": {
-      "title": "Ayvago Games yapımı",
-      "p1": "Ayvago'daki her oyunu kendi stüdyomuz Ayvago Games yapar. Oyunlar ortak bir altyapı üzerine kurulur; bu sayede hepsi aynı şekilde açılır, dokunmatik ekranda da klavyeyle de oynanır, ses ayarını hatırlar ve Türkçe ile İngilizce gelir.",
-      "p2": "Görseller ve sesler Kenney gibi ücretsiz (CC0) kütüphanelerden gelir; stüdyo kataloğa düzenli olarak yeni oyunlar ekler. Özgün oyunların ve arcade klasiklerinin yanında Okey, Tavla, Mangala ve Dama gibi sevilen Türk oyunlarını da bulursun."
+    "facts": {
+      "label": "Kısaca",
+      "free": "Ücretsiz",
+      "install": "Kurulum yok",
+      "languages": "Türkçe ve English",
+      "devices": "Telefon, tablet ve bilgisayar"
     },
-    "play": {
-      "title": "İlerlemen ve skor tabloları",
-      "p1": "Misafir olarak hemen oynamaya başlayabilirsin; giriş yaparsan ilerlemen her cihazda seninle olur. Biten oyunlar haftalık ve tüm zamanların skor tablolarına girer; sıralamalar adil kalsın diye her skor sunucularımızda kontrol edilir.",
-      "p2": "Oynadıkça XP, seviye ve başarım rozetleri kazanırsın. Beş karakterden birini seçersin; seçtiğin karakter kahramanı olan oyunlarda karşına çıkar. Sevdiğin oyunları kitaplığında saklayabilirsin."
+    "playNow": "Hemen oyna",
+    "contactUs": "Bize ulaş",
+    "stats": {
+      "title": "Rakamlarla Ayvago",
+      "games": "oyun",
+      "categories": "kategori",
+      "together": "birlikte oynanan oyun",
+      "characters": "seçilebilir karakter"
     },
-    "online": {
-      "title": "Birlikte oynamak",
-      "p1": "Bazı oyunlar çevrim içi oynanabilir. İki kişilik oyunlarda davet bağlantısıyla paylaştığın özel bir oda kullanılır. Okey ve Tavla gibi masa oyunlarının ise açık masaları, hızlı oyunu ve davetleri olan bir lobisi vardır; boş koltuklara botlar oturur."
+    "features": {
+      "title": "Ayvago'da neler var?",
+      "studio": {
+        "title": "Ayvago Games yapımı",
+        "text": "Ayvago'daki her oyunu kendi stüdyomuz Ayvago Games yapar ve kataloğa düzenli olarak yeni oyunlar eklenir. Özgün oyunların ve arcade klasiklerinin yanında Okey, Tavla, Mangala ve Dama gibi sevilen Türk oyunlarını da bulursun.",
+        "point1": "Ortak bir oyun altyapısı: her oyun aynı şekilde açılır ve ses ayarını hatırlar",
+        "point2": "Her oyunda dokunmatik ve klavye kontrolü",
+        "point3": "Görseller ve sesler Kenney gibi ücretsiz (CC0) kütüphanelerden"
+      },
+      "play": {
+        "title": "İlerlemen ve skor tabloları",
+        "text": "Misafir olarak hemen oynamaya başla; giriş yaparsan ilerlemen her cihazda seninle olur. Sevdiğin oyunlar kitaplığında seni bekler.",
+        "point1": "Biten oyunlar için haftalık ve tüm zamanların skor tabloları",
+        "point2": "Sıralamalar adil kalsın diye her skor sunucularımızda kontrol edilir",
+        "point3": "Oynadıkça XP, seviye ve başarım rozetleri",
+        "point4": "Beş karakter arasından seçim; seçtiğin karakter kahramanı olan oyunlarda karşına çıkar"
+      },
+      "online": {
+        "title": "Birlikte oynamak",
+        "text": "Bazı oyunlar arkadaşlarınla ya da başka oyuncularla çevrim içi oynanabilir.",
+        "point1": "İki kişilik oyunlar: davet bağlantısıyla paylaştığın özel bir oda",
+        "point2": "Okey ve Tavla gibi masa oyunları: açık masalar, hızlı oyun ve davetlerle bir lobi",
+        "point3": "Masadaki boş koltuklara botlar oturur"
+      },
+      "site": {
+        "title": "Sana uyan bir site",
+        "text": "Ayvago'da oynamak ücretsizdir; site Türkçe ve İngilizce kullanılabilir.",
+        "point1": "Üç görünüm: açık ya da koyu renkte Minimal ve Cartoon, bir de her zaman koyu olan Arcade",
+        "point2": "Masrafları karşılamak için reklam gösterilebilir; reklamlar oyun sırasında ve çevrim içi maçlarda asla çıkmaz",
+        "point3": "Reklamların nasıl çalıştığı <link>gizlilik sayfasında</link> anlatılır"
+      }
     },
-    "site": {
-      "title": "Sana uyan bir site",
-      "p1": "Ayvago Türkçe ve İngilizce kullanılabilir. Üç görünümü vardır: açık ya da koyu renkte Minimal ve Cartoon, bir de her zaman koyu olan Arcade. Oynamak ücretsizdir. Masrafları karşılamak için reklam gösterilebilir; reklamlar oyun sırasında ve çevrim içi maçlarda asla çıkmaz, nasıl çalıştıkları gizlilik sayfasında anlatılır."
+    "categories": {
+      "title": "Kategorilere göz at",
+      "label": "Oyun kategorileri"
+    },
+    "favourites": {
+      "title": "Sevilen Türk oyunları"
     },
     "contact": {
-      "title": "Bize ulaş",
-      "p1": "Bir hata mı buldun, aklında bir oyun fikri ya da bir soru mu var? <link>İletişim sayfasına</link> göz at."
+      "title": "Bir hata mı buldun, aklında bir fikir mi var?",
+      "text": "Bir hata, yeni bir oyun fikri ya da hesabınla ilgili bir soru için bize yaz."
     }
   },
   "terms": {

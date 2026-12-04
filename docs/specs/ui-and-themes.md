@@ -152,6 +152,22 @@ Profile and settings per the [accounts spec](accounts.md); full leaderboard page
 `/admin` is an internal tool for accounts with the `admin` claim (`noindex`): flagged scores ([leaderboards spec](leaderboards.md)), games, the players and plays report and bans ([accounts spec](accounts.md)), feedback ([voting spec](voting.md)), App Check and ads.
 *Implementation status (slice 5.55, [plan](../plan/phase-5.md#555-admin-panel-polish--code)):* the list pages' hero with an overview row built only from data the panel already has (flags to review, live games, and once loaded the week's plays, the App Check mode and the ads switch), then a sticky tab strip (an ARIA tablist with icons, a count badge on the flags, the arrow keys, Home and End, the tab kept in `?tab=`). Flagged scores are review cards with the game's art, reason chips and Approve / Reject / Ban, a ban asked in a confirmation dialog and the result in a toast; the games table has a filter, thumbnails, vote icons, right-aligned tabular numbers, zebra rows and a header that stays in view; players are rows with Guest / Banned chips; App Check and ads are setting cards (the profile's setting rows and switches) with status pills; loads show skeletons and failures an error card with Retry. Not an admin: an empty state with "Refresh access" or "Sign in". Semantic tokens only; tables scroll inside their card on phones.
 
+### 3.6 About page
+`/about` says what Ayvago is: the live game count, the in-house studio and its shared runtime, CC0
+art, guest play and accounts, server-checked leaderboards, XP, badges and characters, online rooms
+and tables, the looks and languages, and ads in one honest sentence. Server-rendered, indexed, with
+hreflang alternates.
+*Implementation status (slice 3.5):* a plain article with those sections and a link to the contact
+page.
+*Implementation status (slice 5.58, [plan](../plan/phase-5.md#558-about-page-polish--code)):* a
+hero with the intro and live count, four fact chips, Play now (`/`) and Contact us, and a fanned
+collage of up to four games' card art (featured, then newest; decorative, eager, never preloaded by
+a prefetch); a stats strip built only from the catalog (live games, categories with games, live
+multiplayer games, the five characters); the sections as four feature cards with icons and checked
+highlights; the category chips; a "Turkish favourites" shelf of the live table classics (Okey,
+Backgammon, Mangala, Turkish Draughts; a missing one is skipped); and a contact card. No player
+counts, testimonials or flags. Semantic tokens only; Arcade square and inked, Cartoon outlined.
+
 ## 4. Components (`packages/ui`)
 
 | Group | Components |
