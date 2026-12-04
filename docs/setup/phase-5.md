@@ -685,5 +685,8 @@ without a filter, which needs no index.
 ## 5.57 Site footer polish
 **Nothing to set up.** Merging deploys the web app.
 
+## 5.58 About page polish
+**Nothing to set up.** Merging deploys the web app; no rules, functions or indexes change.
+
 ## 5.59 Cartoon light is the default theme
 **Nothing to set up.** Merging deploys the web app. Visitors who already picked a theme keep it.

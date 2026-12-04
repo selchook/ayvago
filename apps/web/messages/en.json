@@ -1457,28 +1457,65 @@
   "about": {
     "title": "About Ayvago",
     "description": "Ayvago is a free browser game platform: retro action, casual, puzzle, word and card games made by Ayvago Games, with leaderboards and online play.",
-    "intro": "Ayvago (ayvago.com) is a free game platform you play in the browser. It has {count} games, from retro arcade classics to action, casual, puzzle, word and card games, and they run on phones, tablets and computers with nothing to install.",
-    "studio": {
-      "title": "Made by Ayvago Games",
-      "p1": "Every game on Ayvago is made in-house by our own studio, Ayvago Games. The games are built on one shared runtime, so they all start the same way, work with touch and with a keyboard, keep your sound setting, and come in English and Turkish.",
-      "p2": "The art and sound come from free (CC0) libraries such as Kenney's, and the studio adds new games to the catalog regularly. Alongside originals and arcade classics you will find Turkish favourites such as Okey, Backgammon (Tavla), Mangala and Turkish Draughts."
+    "intro": "Ayvago (ayvago.com) is a free game platform you play in the browser. It has {count, plural, one {# game} other {# games}}, from retro arcade classics to action, casual, puzzle, word and card games, and they run on phones, tablets and computers with nothing to install.",
+    "facts": {
+      "label": "At a glance",
+      "free": "Free to play",
+      "install": "Nothing to install",
+      "languages": "English and Türkçe",
+      "devices": "Phone, tablet and computer"
     },
-    "play": {
-      "title": "Your progress and the leaderboards",
-      "p1": "You can start playing at once as a guest; signing in keeps your progress on every device. Finished runs go on weekly and all-time leaderboards, and every score is checked on our servers so the rankings stay fair.",
-      "p2": "Playing earns XP, levels and achievement badges. You choose one of five characters, who appears in the games that have a hero, and you can keep your favourite games in your library."
+    "playNow": "Play now",
+    "contactUs": "Contact us",
+    "stats": {
+      "title": "Ayvago in numbers",
+      "games": "{count, plural, one {game} other {games}}",
+      "categories": "{count, plural, one {category} other {categories}}",
+      "together": "{count, plural, one {game to play together} other {games to play together}}",
+      "characters": "{count, plural, one {character to choose} other {characters to choose from}}"
     },
-    "online": {
-      "title": "Playing together",
-      "p1": "Some games can be played online. Two-player games use a private room you share with an invite link. Table games such as Okey and Backgammon have a lobby with public tables, quick play and invites, and bots take any empty seats."
+    "features": {
+      "title": "What you get",
+      "studio": {
+        "title": "Made by Ayvago Games",
+        "text": "Every game on Ayvago is made in-house by our own studio, Ayvago Games, and new games join the catalog regularly. Alongside originals and arcade classics you will find Turkish favourites such as Okey, Backgammon (Tavla), Mangala and Turkish Draughts.",
+        "point1": "One shared game runtime, so every game starts the same way and keeps your sound setting",
+        "point2": "Touch and keyboard controls in every game",
+        "point3": "Art and sound from free (CC0) libraries such as Kenney's"
+      },
+      "play": {
+        "title": "Your progress and the leaderboards",
+        "text": "Start playing at once as a guest; sign in and your progress follows you to every device. Your favourite games wait in your library.",
+        "point1": "Weekly and all-time leaderboards for finished runs",
+        "point2": "Every score checked on our servers, so the rankings stay fair",
+        "point3": "XP, levels and achievement badges as you play",
+        "point4": "Five characters to choose from, who appear in the games that have a hero"
+      },
+      "online": {
+        "title": "Playing together",
+        "text": "Some games can be played online, with friends or with other players.",
+        "point1": "Two-player games: a private room you share with an invite link",
+        "point2": "Table games such as Okey and Backgammon: a lobby with public tables, quick play and invites",
+        "point3": "Bots take empty seats at the table"
+      },
+      "site": {
+        "title": "One site, your way",
+        "text": "Ayvago is free to play and comes in English and Turkish.",
+        "point1": "Three looks: Minimal and Cartoon, in light or dark, and the always-dark Arcade",
+        "point2": "Ads may help cover the costs, but never appear during play or in online matches",
+        "point3": "The <link>privacy page</link> explains how ads work"
+      }
     },
-    "site": {
-      "title": "One site, your way",
-      "p1": "Ayvago comes in English and Turkish and in three looks: Minimal and Cartoon, in light or dark, and the always-dark Arcade. It is free to play. Ads may help cover the costs; they never appear during play or in online matches, and the privacy page explains how they work."
+    "categories": {
+      "title": "Browse by category",
+      "label": "Game categories"
+    },
+    "favourites": {
+      "title": "Turkish favourites"
     },
     "contact": {
-      "title": "Get in touch",
-      "p1": "Found a bug, have an idea for a game or a question? Visit the <link>contact page</link>."
+      "title": "Found a bug or have an idea?",
+      "text": "Write to us about a bug, an idea for a new game or a question about your account."
     }
   },
   "terms": {
