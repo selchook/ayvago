@@ -4,6 +4,7 @@ import { buildThemeCss, cssVarName, gameTokens } from './css';
 import { themeBootstrapScript } from './preference';
 import {
   COLOR_MODES,
+  DEFAULT_MODE,
   DEFAULT_THEME,
   PIXEL_FONT,
   THEMES,
@@ -140,6 +141,28 @@ describe('themeBootstrapScript', () => {
     expect(themeBootstrapScript.length).toBeLessThan(600);
   });
 
+  it('keeps the default mode without a cookie and follows the OS for a saved "system"', () => {
+    const run = (cookie: string) => {
+      const attrs: Record<string, string> = {
+        'data-theme': DEFAULT_THEME,
+        'data-mode': DEFAULT_MODE,
+      };
+      const root = {
+        setAttribute: (name: string, value: string) => (attrs[name] = value),
+        removeAttribute: (name: string) => delete attrs[name],
+      };
+      new Function('document', themeBootstrapScript)({ documentElement: root, cookie });
+      return attrs;
+    };
+    expect(run('')).toEqual({ 'data-theme': 'cartoon', 'data-mode': 'light' });
+    expect(run('ayvago-theme=minimal; ayvago-mode=system')).toEqual({ 'data-theme': 'minimal' });
+    expect(run('ayvago-theme=arcade; ayvago-mode=dark')).toEqual({
+      'data-theme': 'arcade',
+      'data-mode': 'dark',
+    });
+    expect(run('ayvago-theme=retro')).toEqual({ 'data-theme': 'arcade', 'data-mode': 'light' });
+  });
+
   it('lets every theme override the default theme on :root', () => {
     const css = buildThemeCss();
     const rootRule = css.indexOf(':root,[data-theme="' + DEFAULT_THEME + '"]');
@@ -159,9 +182,10 @@ describe('retired themes', () => {
     expect(normalizeThemeId(undefined)).toBeNull();
   });
 
-  it('defaults to the minimal theme, which follows the system colour mode', () => {
-    expect(DEFAULT_THEME).toBe('minimal');
-    expect(THEMES.minimal.modes).toEqual(['light', 'dark']);
+  it('defaults to the Cartoon theme in light colours (slice 5.59)', () => {
+    expect(DEFAULT_THEME).toBe('cartoon');
+    expect(DEFAULT_MODE).toBe('light');
+    expect(THEMES.cartoon.modes).toContain(DEFAULT_MODE);
     expect(themeBootstrapScript).toContain('"retro":"arcade"');
   });
 });
