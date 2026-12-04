@@ -361,7 +361,9 @@ gone.
 - `/[locale]/about`, `/[locale]/terms`, `/[locale]/contact`: server-rendered, with metadata and
   hreflang alternates like `/privacy`, in the sitemap, and linked from the footer (About · Privacy ·
   Terms of use · Cookie preferences · Contact). The footer's Contact link now opens the contact
-  page instead of a `mailto:` link.
+  page instead of a `mailto:` link. Since slice 5.57 the footer lists them in its Ayvago column (About,
+  Contact, Privacy, Terms of use, Cookie preferences), beside the Play and Categories columns
+  ([Phase 5 plan](phase-5.md#557-site-footer-polish--code)).
 - **About**: what Ayvago is, the live game count from the catalog, the in-house studio and its
   shared runtime, CC0 art, accounts, server-checked leaderboards, XP and characters, online rooms
   and tables, themes and languages, ads in one honest sentence.

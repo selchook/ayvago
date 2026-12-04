@@ -85,6 +85,9 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.54 | Sign-in and sign-up polish: one sign-in panel in the account menu, on the signed-out profile and in a guest's "Save your progress" card (signing in creates the account; what an account brings; the terms line), full-width 48 px provider buttons with an "Opening Google…" state, failures as an alert with Retry, the same-email case as two steps, and a welcome note after signing in (owner request) | ✅ code |
 | 5.55 | Admin panel polish: a hero with an overview of the numbers the panel already has, an accessible tab strip with icons, a count badge and the tab kept in the address, flagged scores as review cards with game art, reason chips and Approve / Reject / Ban (asked in a dialog), a filter, thumbnails, vote icons and a sticky header on the games table, player rows with chips and a ban confirmation, App Check and ads as setting cards with status pills, skeletons, error cards with Retry, toasts and a tidy not-admin state (owner request) | ✅ code |
 | 5.56 | Account menu and settings polish: the top-right account box as a pill (avatar ring, name, level ring, chevron; a soft-accent "Sign in" pill signed out) opening a header card with the XP bar and menu rows with icons (Profile, Badges, Settings, Admin, Sign out); the palette and globe buttons became one Settings popover with the theme and the language (links with `aria-current`, native names, no flags) and "All settings"; the profile's language row in the same segmented look (owner request) | ✅ code |
+| 5.57 | Site footer polish: a band across the content column with the lockup, a line about Ayvago with the live game count and "English · Türkçe" as same-page links; Play, Categories and Ayvago link columns under small headings; the copyright line and "Back to top" under a thin rule; compact grids with 44 px targets on phones; Cartoon and Arcade looks (owner request) | ✅ code |
+| 5.58 | About page polish: a hero with the live count, fact chips, Play now and Contact us and a collage of game card art; a stats strip from the catalog (games, categories, games to play together, characters); the sections as feature cards with icons and checked highlights; the category chips; a "Turkish favourites" shelf of the live table classics; a contact card (owner request) | ✅ code |
+| 5.59 | Cartoon in light colours is the default theme for new visitors (no saved choice): the server renders `data-theme="cartoon" data-mode="light"`, a saved "system" still follows the OS, every saved choice wins ([ADR 0031](../adr/0031-cartoon-light-default.md); owner request) | ✅ code |
 | 5.60 | Contact page polish: the list pages' hero with a large email card (the `PRIVACY_CONTACT` address as a `mailto:` link, a "Copy address" button with "Copied" feedback, a selection fallback and a polite live region) and "reply within a few days" / "English or Turkish" chips; five topic cards whose "Write to us" opens the mail app with a localized subject (and a short template for bugs); a bug report checklist; do-it-yourself cards for data, ad and cookie choices, theme and language, and About; still email only (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
@@ -4133,6 +4136,176 @@ Cartoon and Arcade, at 1440 px and on 390 px and 360 px phones, and Turkish; no 
 and every panel inside the screen.
 
 **Open.** Nothing.
+
+## 5.57 Site footer polish ✅ code
+The owner asked to polish the site footer ("footer'ı da polish et"). UI only: the pages, the
+routes, the locale routing, the privacy and cookie flow and the data are unchanged.
+
+- **Footer** (`components/shell/site-footer.tsx`, still a server component, and
+  `shell.module.css`): a band across the content column (it reaches back over the page gutters,
+  `--gutter-start` / `--gutter-end` on `.content`) in `--surface` with a `--border` rule on top,
+  at the end of every page as before; never fixed, never under the side menu. The band pads the
+  bottom safe area, so `.content` no longer has bottom padding.
+  - **Brand block:** the lockup (`BrandLogo` with `idSuffix="-footer"`, so its mask and pixel
+    filter ids do not clash with the top bar's and the drawer's; a link home named "Ayvago Games
+    home page"), the line "110 free games to play right in your browser, on any device. No
+    download, no install." with the live count from the catalog (`getLiveGameCount()`, the number
+    the home page's About card uses; the top bar's slogan counts `getAllGames()`, which is the same
+    while no game is "coming soon") and the language links.
+  - **Language links** (`footer-languages.tsx`, client): "English · Türkçe" as real links to the
+    same page (`href` = the current path, `locale`, `hrefLang`, `lang`), the current one with
+    `aria-current="true"` and an accent underline; native names, no flags. The props come from
+    `useLanguageLinks()`, now shared with the Settings popover's `LanguageLinks`
+    (`components/language-controls.tsx`), whose markup is unchanged.
+  - **Link columns:** one `nav` ("Site links") with three `h2` headings, each over a list named by
+    its heading (`aria-labelledby`): **Play** (Home, New, Most played, Multiplayer while the
+    catalog has multiplayer games, Favorites), **Categories** (the categories that have games, from
+    `getNavItems()`, in two columns) and **Ayvago** (About, Contact, Privacy, Terms of use, Cookie
+    preferences → `/privacy#ads`). `NavLink` gives `aria-current="page"`; the in-page cookie link
+    is never marked. The footer's `h2`s follow every page's `h1`, so no level is skipped.
+  - **Bottom row:** the copyright line (`CopyrightNotice`, unchanged: the visitor's year after
+    hydration) and "Back to top" (`back-to-top.tsx`, client; `ArrowUpIcon` new in `icons.tsx`):
+    scrolls to the top, smoothly unless reduced motion is on, and moves focus to `<main
+    id="content">`, the skip link's target. `main` gets `tabindex="-1"` only for that move and
+    loses it on blur, so clicks on blank page space never focus the landmark; it shows no focus
+    ring. The id lives in `main-id.ts`, shared with the skip link.
+- **Layout:** desktops (≥ 1024 px) put the brand block left and the columns right; tablets stack
+  the brand block over the three columns; phones (< 640 px) stack everything in one column, with
+  Play and Ayvago side by side over the categories in three columns. On touch screens every link
+  and the button are at least 44 px tall. No horizontal scroll at 360 px.
+- **Themes** (semantic tokens only): Minimal light and dark keep it quiet (muted links, small
+  uppercase headings, a pill button). Cartoon: the ink rule on top, Fredoka headings with a round
+  accent dash, a dashed inner rule and a pressable button with the offset ink shadow. Arcade: the
+  brand-red rule of the top bar, the pixelated lockup, Press Start 2P headings in the yellow
+  accent, a neon glow on hover, the current link in yellow, a square button with a hard black
+  shadow. Muted text is `--text-muted` on `--surface`, which the themes' contrast test holds at
+  4.5:1 or more in every theme. Footer text sizes are in `em`, so the Arcade body text scale
+  applies.
+- **Game pages:** the footer stays after the game page's content, as before; the stage still fits
+  on screen under the top bar and fullscreen shows only the stage, so the footer never pushes the
+  game down or appears inside the player. No page hides the footer.
+- **Messages:** new `footer.homeLabel`, `footer.tagline`, `footer.language`, `footer.play`,
+  `footer.ayvago` and `footer.backToTop` in English and Turkish; `footer.label` is now "Site
+  links" / "Site bağlantıları" (it named the old legal-only list). The link names reuse `nav.*`,
+  `categories.*` and the existing `footer.*` keys.
+
+**Deviations.** The phone columns are compact grids rather than `<details>` groups: three short
+lists read better open, and everything stays one tap away. Multiplayer moved from after the
+categories (where the side menu lists it) into the Play column. The spec's footer row (copyright
+left, links right) is replaced by the brand block, the columns and the bottom row.
+
+**Tests.** `components/shell/site-footer.test.tsx` (10: the lockup with its own ids, the live
+count and one labelled `nav`; the three columns as `h2`s over labelled lists in order, the cookie
+link; categories without games and Multiplayer without multiplayer games left out;
+`aria-current="page"` on the current page but never on the cookie link; the language links with
+`href`, `hrefLang`, `lang` and `aria-current`; the copyright line and the button; Turkish; both
+locales' footer keys; `scrollToTop` smooth with focus on the main content and a temporary
+`tabindex`, and instant under reduced motion). `components/settings-menu.test.tsx` still passes
+over the shared `useLanguageLinks()`. Web tests, `pnpm format:check`, `pnpm typecheck` and
+`pnpm --filter @ayvago/web build` pass. Playwright on `next start`: "Back to top" by keyboard scrolls
+smoothly to the top (instantly with reduced motion) and the next Tab lands on the first link in the
+page; the Türkçe link switches `/en/games/archery` to `/tr/games/archery`; no duplicate SVG ids on
+the page. Screenshots before and after: the footer and the page bottom in Minimal light and dark,
+Cartoon and Arcade at 1440 px, a tablet at 820 px, phones at 390 px and 360 px (also Cartoon and
+Arcade), Turkish, the privacy page (current link) and a game page; no horizontal scroll.
+
+**Open.** Nothing.
+
+## 5.58 About page polish ✅ code
+The owner asked to polish the About page. UI and copy only: no rules, functions or data changes.
+The page reads the catalog the build already has, so it stays statically rendered (the favourites
+tiles read the hourly rankings like every shelf).
+
+- **Hero** (`components/about/about-sections.tsx`, `about.module.css`): the `h1`, the intro with
+  the live count (now an ICU plural), four fact chips in a labelled list ("Free to play", "Nothing
+  to install", "English and Türkçe", "Phone, tablet and computer"), a 48 px "Play now" to `/` and a
+  framed "Contact us". On the right, a collage of up to four games' card art in the page's
+  language (`pickHeroArt`: featured games first, then the newest; live, with a card, and not in the
+  favourites shelf): a staggered two-by-two grid on wide screens, a fan below 960 px (four cards on
+  tablets, three on phones), each card over the one on its left so every logo stays in view.
+  Decorative (`aria-hidden`, `alt=""`), 640/1280 w `srcset` with `sizes`, fixed 16:9 boxes (no
+  layout shift), the only eager images on the page (the fourth, hidden on phones, stays lazy).
+  The collage is a client component (`hero-collage.tsx`) for the reason `CoverArt` is one: a
+  server component would put a preload hint for each eager image into the RSC payload, and the
+  footer's About link on every page would make Next's viewport prefetch download the art
+  site-wide.
+- **Stats strip**: four cards with an icon tile, a big number and a plural label, built only from
+  the catalog (`lib/about/about.ts`, `aboutStats`): live games, categories with games (the
+  navigation's rule), live games for two or more players, and the five characters. No player
+  counts. A visually hidden `h2` ("Ayvago in numbers") names the section.
+- **What you get**: the four old sections as cards under the home page's section header (studio,
+  progress and leaderboards, playing together, one site your way), each with an icon tile, an
+  `h3`, a short text and three or four highlights with a check. The facts are kept: in-house
+  studio, one shared runtime, touch and keyboard, CC0 art and sound from libraries such as
+  Kenney's, the Turkish classics, guest play and sign-in to sync, the library, weekly and all-time
+  boards with server-checked scores, XP, levels, badges and five characters, rooms with invite
+  links, the table lobby with quick play and bots, three looks, two languages, and ads never during
+  play or online, with the privacy page link. Two columns from 600 px.
+- **Browse by category**: `CategoryChips` for the categories that have games (`aboutCategories`)
+  and Multiplayer when there are multiplayer games; the chips are 44 px tall on this page.
+- **Turkish favourites**: the shared `Shelf` with real `GameTile`s for the first live game of each
+  slot in `TURKISH_FAVOURITES` (Okey; Backgammon, else the older Tavla entry; Mangala; Turkish
+  Draughts); a slot without a live game is skipped and an empty shelf is left out.
+- **Contact card**: "Found a bug or have an idea?", one line and a "Contact us" button to
+  `/contact` (full width on narrow screens).
+- **Themes and motion**: semantic tokens only (`--accent2` in the hero wash). Cartoon gets its ink
+  outlines and offset shadows; Arcade square corners, 3 px ink edges, hard shadows and the pixel
+  font on the chips, buttons and headings. The only transitions (button hover) are off under
+  reduced motion; the collage tilt is static.
+- **Messages**: the `about` namespace is rebuilt in English and Turkish (`intro`, `facts.*`,
+  `playNow`, `contactUs`, `stats.*`, `features.*`, `categories.*`, `favourites.title`,
+  `contact.title` and `contact.text`); the retired `studio`, `play`, `online`, `site` and
+  `contact.p1` keys are gone from both. Metadata (title, description, alternates) is unchanged.
+
+**Deviations.** The hero is the page's own rather than `ListHero`: its single 76 px icon tile (160 px
+for art) has no room for a collage. No Organization JSON-LD, since `lib/seo` has no helper for it.
+The category chips keep the shared single scrolling row, so on narrower desktops the last chips sit
+behind the row's fade.
+
+**Tests.** `lib/about/about.test.ts` (9: the stats from fixtures and against the real catalog and
+`getLiveGameCount`, categories limited to those with games, the favourites skipping missing and
+coming-soon games and falling back within a slot, the hero art order, exclusions, language and
+limit) and `components/about/about-sections.test.tsx` (11: the hero count in English, the
+singular and Turkish, one `h1`, the chips and both actions, the collage images' `alt`, `sizes`,
+`srcSet` and eager/lazy split, the stats and their plurals, four `h3` cards with the kept facts and
+the privacy link, the chips' links with and without Multiplayer, the contact link in both languages,
+and the namespace's key parity with the retired keys gone). Web tests (645), `pnpm format:check`,
+`pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Screenshots before and after on
+`next start` (the after shots with the studio's local build as the art origin) in Minimal light and
+dark, Cartoon and Arcade at 1440 px, 820 px, and on 390 px and 360 px phones, and Turkish; no
+horizontal scroll, and every control but the inline privacy link is at least 44 px tall.
+
+**Open.** Nothing.
+
+## 5.59 Cartoon light is the default theme ✅ code
+The owner asked for the Cartoon theme in its light colours to be the default. Until now a visitor
+without a saved choice saw Minimal in the system's light or dark colours (slice 5.11, ADR 0014).
+Decision: [ADR 0031](../adr/0031-cartoon-light-default.md).
+
+- **Tokens** (`packages/themes/src/tokens.ts`): `DEFAULT_THEME` is `cartoon` and the new
+  `DEFAULT_MODE` is `light`. `buildThemeCss` puts the default theme on `:root` as before, so
+  Cartoon's light colours are the base block.
+- **First paint:** the `[locale]` layout renders `<html data-theme="cartoon" data-mode="light">`.
+  The head script (`themeBootstrapScript`) applies a saved theme and a saved light or dark mode as
+  before, and now removes `data-mode` for a saved `system`, so that choice keeps following the OS.
+  Without a mode cookie the server's light mode stays, whatever the OS prefers.
+- **Client** (`lib/theme-client.ts`): `restoreThemeFromCookies` (after a language switch re-renders
+  `<html>`) does the same: a saved mode, `system` → follow the OS, nothing → `DEFAULT_MODE`.
+  `ThemeControls` starts from Cartoon / Light before it reads `<html>`, matching the server.
+- **Who sees the change:** only visitors who never picked a theme in this browser. A theme picked in
+  the Settings popover or on the profile sets both cookies (`ayvago-theme`, `ayvago-mode`) and wins.
+  A signed-in player whose profile holds a theme gets that theme (`reconcilePreferences`); a
+  profile without one stores the browser's current theme, now Cartoon / Light.
+- Games receive the active theme and mode in `GHA_START` as before; the PWA manifest and the
+  theme-colour script read `<html>`, so they follow the new default without changes.
+
+**Tests:** `packages/themes` checks the new default and runs the head script against cookie
+cases (none → cartoon light; minimal + system → no mode; arcade + dark; a retired retro cookie
+→ arcade). Web tests unchanged and passing. Playwright on the built app: a new visitor gets
+Cartoon light with the OS in light and in dark, on desktop and phone; a saved Minimal + System
+follows a dark OS; a saved Arcade stays Arcade.
+
+**Open:** none.
 
 ## 5.60 Contact page polish ✅ code
 The owner asked to polish the Contact page (`/contact`) in the visual language of slices 5.45–5.56.
