@@ -182,6 +182,9 @@ Players see no change except the new privacy page and its link at the bottom of 
 - It is linked at the bottom of the side menu and on phones at the end of the page, and listed in
   the sitemap. Since slice 5.23 the link sits in the site footer of every page instead
   ([Phase 5 plan](phase-5.md#523-site-footer)).
+- Since slice 5.61 the page uses the shared legal layout (hero with the date chip, "At a glance"
+  cards, a table of contents, section cards, a contact card); the text and the anchors are
+  unchanged ([Phase 5 plan](phase-5.md#561-privacy-and-terms-pages-polish--code)).
 
 ### Deviations from the plan
 - **Remote Config → Firestore `config/ads`** for the switch and caps
@@ -370,6 +373,8 @@ gone.
 - **Terms of use**: a plain draft (the service, accounts, fair play and score checks, usernames,
   ads, rewards and the `remove_ads` purchase as the ad manager handles them, the games' rights,
   liability limits, changes, contact). ⏳ The owner has it reviewed legally.
+  Since slice 5.61 it shares the privacy page's legal layout; the text and the anchors are
+  unchanged ([Phase 5 plan](phase-5.md#561-privacy-and-terms-pages-polish--code)).
 - **Contact**: the same address as the footer and the privacy page (`PRIVACY_CONTACT`,
   `NEXT_PUBLIC_PRIVACY_CONTACT` or `ayvagogames@gmail.com`), what to write about, and what players
   can do themselves (the profile page, the privacy page).
