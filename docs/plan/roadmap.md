@@ -607,6 +607,7 @@ Slice plan and status: [Phase 5 plan](phase-5.md) · owner steps: [Phase 5 setup
 - [x] About page polish: a hero with card art, fact chips and Play now, the catalog's numbers, what players get as feature cards, the category chips, a Turkish favourites shelf and a contact card (slice 5.58)
 - [x] Cartoon in light colours as the default theme for new visitors; saved choices, "system" included, still win (slice 5.59, ADR 0031)
 - [x] Contact page polish: the list pages' hero with an email card (copy with a fallback and a live region), topic cards that open the mail app with a localized subject, a bug report checklist and do-it-yourself links; still email only (5.60)
+- [x] Privacy and terms pages polish: one legal layout with a hero and date chip, "At a glance" cards, an "On this page" table of contents (sticky with the current section on desktops), sections as cards with icons, the ad choice in a settings card and a contact card; the legal text and anchors unchanged (slice 5.61)
 
 ### Phase 6 — Developer program (4–6 weeks)
 - [ ] Developer accounts (custom claim), agreement, `ayvago.json` validator

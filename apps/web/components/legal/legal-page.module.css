@@ -1,0 +1,716 @@
+/* Legal pages (slice 5.61): Privacy and Terms of use. A hero with the "Updated" chip, "At a glance"
+   cards, a sticky "On this page" column on desktops (a <details> list on smaller screens) and the
+   sections as cards with icon tiles. Semantic tokens only; Cartoon keeps its ink outline and
+   offset shadow, Arcade square corners, 3 px ink edges, hard shadows and the pixel font on labels.
+   The legal text keeps a reading measure of about 68 characters. */
+
+.page {
+  display: grid;
+  gap: 28px;
+  max-width: 1120px;
+}
+
+/* Hero: the page's icon in a large tile, the title with the date chip, and the intro. */
+.hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 22px;
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 130% at 100% 100%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 70%
+    ),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.heroIcon {
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  box-shadow: var(--shadow-sm);
+}
+
+.heroHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+}
+
+.heroTitle {
+  margin: 0;
+  min-width: 0;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* "Last updated: …" as a chip; it may wrap on the narrowest phones rather than overflow. */
+.updated {
+  margin: 0;
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.heroIntro {
+  grid-column: 2;
+  margin: 0;
+  max-width: 72ch;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* At a glance: short cards that each lead to the section saying it in full. */
+.glance {
+  display: grid;
+  gap: 14px;
+}
+
+.glanceTitle {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.glanceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glanceGrid > li {
+  display: grid;
+}
+
+.glanceCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 14px 14px 14px 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing);
+}
+
+.glanceCard:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+
+.glanceCard:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.glanceIcon,
+.sectionIcon,
+.settingsIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 24%, var(--border));
+}
+
+.glanceBody {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.glanceName {
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.glanceText {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.glanceArrow {
+  align-self: center;
+  color: var(--text-muted);
+}
+
+/* The table of contents beside the sections (desktops) or above them (smaller screens). */
+.layout {
+  display: grid;
+  gap: 16px;
+}
+
+.aside {
+  display: none;
+}
+
+.body {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.toc {
+  display: grid;
+  gap: 8px;
+}
+
+.tocLabel {
+  margin: 0 0 2px;
+  padding-inline: 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tocList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tocLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing);
+}
+
+.tocLink:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text);
+}
+
+.tocLink[aria-current='true'] {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.tocLink[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.tocDetails {
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.tocSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tocSummary::-webkit-details-marker {
+  display: none;
+}
+
+.tocChevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--motion-fast) var(--easing);
+}
+
+.tocDetails[open] .tocChevron {
+  transform: rotate(180deg);
+}
+
+.tocDetails > nav {
+  padding: 0 8px 8px;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .aside {
+    display: block;
+    position: sticky;
+    top: calc(var(--topbar-h, 60px) + 20px);
+    max-height: calc(100dvh - var(--topbar-h, 60px) - 40px);
+    overflow-y: auto;
+    padding: 14px 8px;
+    border-radius: var(--radius-md);
+    border: var(--border-width) solid var(--border);
+    background: var(--surface);
+  }
+
+  .tocDetails {
+    display: none;
+  }
+}
+
+/* The sections: readable cards with an icon tile beside each heading. */
+.section {
+  display: grid;
+  gap: 14px;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: calc(var(--topbar-h, 60px) + 16px);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sectionTitle {
+  margin: 0;
+  min-width: 0;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.prose {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+}
+
+.prose > p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.prose a:not(.button) {
+  color: var(--accent);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* The closing contact section: a soft accent card. */
+.section[data-tone='contact'] {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  background:
+    radial-gradient(
+      90% 140% at 100% 0%,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 65%
+    ),
+    var(--surface);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    filter var(--motion-fast) var(--easing),
+    background var(--motion-fast) var(--easing);
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: var(--shadow-sm);
+}
+
+.primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+/* The privacy page's ad choice: a highlighted settings card; AdChoice keeps its own content. */
+.settings {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 4px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.settingsBody {
+  min-width: 0;
+}
+
+/* AdChoice draws its own framed card elsewhere; inside this card it sits flat. */
+.settingsBody > [data-testid='ad-choice'] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.settingsBody p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.settingsBody > [data-testid='ad-choice'] h3 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.backToTop {
+  margin: 4px 0 0;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Phones: a smaller hero whose intro runs under the icon, tighter cards. */
+@media (max-width: 639px) {
+  .page {
+    gap: 22px;
+  }
+
+  .hero {
+    gap: 12px 14px;
+    padding: 18px 16px;
+  }
+
+  .heroIcon {
+    grid-row: 1;
+    align-self: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+
+  .heroIcon > svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .heroTitle {
+    font-size: 1.5rem;
+  }
+
+  .heroIntro {
+    grid-column: 1 / -1;
+    font-size: 0.95rem;
+  }
+
+  .updated {
+    font-size: 0.8rem;
+  }
+
+  .glanceTitle {
+    font-size: 1.12rem;
+  }
+
+  .glanceCard {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .glanceArrow {
+    display: none;
+  }
+
+  .section {
+    gap: 12px;
+    padding: 18px 16px;
+  }
+
+  .sectionHead {
+    gap: 12px;
+  }
+
+  .sectionIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .sectionIcon > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .sectionTitle {
+    font-size: 1.12rem;
+  }
+
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .settingsIcon {
+    display: none;
+  }
+
+  .settingsBody button {
+    flex: 1 1 100%;
+  }
+
+  .actions > .button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glanceCard,
+  .tocLink,
+  .tocChevron,
+  .button {
+    transition: none;
+  }
+
+  .glanceCard:hover {
+    transform: none;
+  }
+}
+
+/* Cartoon: the theme's ink outline and offset shadow on the framed parts. */
+[data-theme='cartoon'] :is(.hero, .glanceCard, .section, .tocDetails, .aside, .settings) {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='cartoon'] :is(.heroIcon, .glanceIcon, .sectionIcon, .settingsIcon, .updated) {
+  border-color: var(--border);
+}
+
+[data-theme='cartoon'] .button {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+/* Arcade: square shapes, ink edges, hard shadows and the pixel font on headings and labels. */
+[data-theme='arcade']
+  :is(
+    .hero,
+    .heroIcon,
+    .updated,
+    .glanceCard,
+    .glanceIcon,
+    .sectionIcon,
+    .settingsIcon,
+    .section,
+    .tocDetails,
+    .aside,
+    .tocLink,
+    .settings,
+    .button
+  ) {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] :is(.hero, .glanceCard, .section, .tocDetails, .aside, .settings, .button) {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] :is(.heroIcon, .glanceIcon, .sectionIcon, .settingsIcon) {
+  border: 3px solid #000;
+  box-shadow: 0 3px 0 #000;
+}
+
+[data-theme='arcade'] .updated {
+  border: 2px solid #000;
+}
+
+[data-theme='arcade'] .heroTitle {
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  line-height: 1.4;
+}
+
+[data-theme='arcade'] :is(.glanceTitle, .sectionTitle) {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+[data-theme='arcade'] :is(.updated, .tocLabel, .tocSummary, .button, .backLink) {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] .tocLink[aria-current='true']::before {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] :is(.glanceCard, .tocLink):hover {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+}
+
+[data-theme='arcade'] .glanceCard:hover {
+  transform: none;
+}
+
+@media (max-width: 639px) {
+  [data-theme='arcade'] .heroTitle {
+    font-size: 1rem;
+  }
+
+  [data-theme='arcade'] :is(.glanceTitle, .sectionTitle) {
+    font-size: 0.85rem;
+  }
+}
+
+/* Print: the legal text only, without the navigation, the cards' chrome and the controls. */
+@media print {
+  .heroIcon,
+  .glance,
+  .aside,
+  .tocDetails,
+  .sectionIcon,
+  .actions,
+  .settings,
+  .backToTop {
+    display: none !important;
+  }
+
+  .page,
+  .layout,
+  .body {
+    display: block;
+    max-width: none;
+  }
+
+  .hero,
+  .section {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    break-inside: auto;
+  }
+
+  .hero {
+    display: block;
+  }
+
+  .heroIntro,
+  .prose {
+    max-width: none;
+    color: #000;
+  }
+
+  .updated {
+    display: inline-block;
+    padding: 0;
+    border: 0 !important;
+    background: none;
+  }
+
+  .sectionTitle {
+    break-after: avoid;
+  }
+}

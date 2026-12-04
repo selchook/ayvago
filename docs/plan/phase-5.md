@@ -89,6 +89,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.58 | About page polish: a hero with the live count, fact chips, Play now and Contact us and a collage of game card art; a stats strip from the catalog (games, categories, games to play together, characters); the sections as feature cards with icons and checked highlights; the category chips; a "Turkish favourites" shelf of the live table classics; a contact card (owner request) | ✅ code |
 | 5.59 | Cartoon in light colours is the default theme for new visitors (no saved choice): the server renders `data-theme="cartoon" data-mode="light"`, a saved "system" still follows the OS, every saved choice wins ([ADR 0031](../adr/0031-cartoon-light-default.md); owner request) | ✅ code |
 | 5.60 | Contact page polish: the list pages' hero with a large email card (the `PRIVACY_CONTACT` address as a `mailto:` link, a "Copy address" button with "Copied" feedback, a selection fallback and a polite live region) and "reply within a few days" / "English or Turkish" chips; five topic cards whose "Write to us" opens the mail app with a localized subject (and a short template for bugs); a bug report checklist; do-it-yourself cards for data, ad and cookie choices, theme and language, and About; still email only (owner request) | ✅ code |
+| 5.61 | Privacy and terms pages polish: one shared legal layout for Privacy and Terms of use, with a hero (icon tile, title, the "Last updated" date as a chip, the intro), "At a glance" cards that restate the text and link to its sections, an "On this page" table of contents (a sticky column with the current section marked on desktops, a `<details>` list on smaller screens), the sections as cards with icon tiles, a button to the profile's "Your data", the ad choice in a settings card, a link from the terms' ads section to `/privacy#ads`, and a contact card with a mailto button and the contact page; the legal text, the anchors and the dates are unchanged (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -4379,3 +4380,77 @@ Arcade at 1440 px, 820 px, 390 px and 360 px, Turkish, and the copied and fallba
 horizontal scroll and no target under 44 px.
 
 **Open.** Nothing.
+
+## 5.61 Privacy and terms pages polish ✅ code
+The owner asked to polish the privacy page, then the Terms of use page too. UI only: **the legal
+text is unchanged** in both languages (every paragraph renders word for word from the same message
+keys), as are the anchors, the `UPDATED` dates (2026-11-20 and 2026-11-19), the metadata and the
+ad consent (`AdChoice`: its storage, events and Google CMP branch).
+
+- **One legal layout** (`components/legal/legal-page.tsx` + `legal-page.module.css`) used by both
+  pages through `privacy-content.tsx` and `terms-content.tsx`; the routes only set the locale and
+  pass `UPDATED` and `PRIVACY_CONTACT`. The sections, their paragraph keys and the cards live in
+  `lib/legal/sections.ts`, so the tests check them without rendering. Server components, except the
+  table of contents' highlight (`legal-toc.tsx`) and the existing `AdChoice`.
+- **Hero**: a shield (Privacy) or a document (Terms) in the list pages' icon tile, the title, the
+  existing "Last updated: …" line as a chip (it wraps on the narrowest phones), and the intro.
+- **At a glance**: six cards, each a short restatement of the text that links to its section.
+  Privacy: what we store (kept in the EU), play as a guest, games never get your account, download
+  or delete on the profile, ads and cookies (no analytics cookies; ad cookies and personalised ads
+  only with consent), your rights (GDPR wording in English, KVKK in Turkish). Terms: free to play,
+  guest or account, fair play, names and respect, no ads during play, Remove ads. Nothing in them
+  goes beyond the paragraphs.
+- **On this page**: from 1024 px a sticky column beside the sections (`nav` with `aria-label`),
+  where an IntersectionObserver band under the top bar marks the section being read with
+  `aria-current="true"` (the last one at the end of the page); below 1024 px a `<details>` list
+  above the sections. Links are 44 px tall.
+- **Sections** as cards with an icon tile beside each `h2` (`aria-labelledby`), the text at about
+  68 characters a line, and `scroll-margin-top` under the sticky top bar, so `/privacy#delete-data`
+  (Meta's data-deletion URL), `/privacy#ads` (footer, settings) and `/terms#fairPlay` land on the
+  heading. Privacy's delete-data section gets "Open your Profile page" (`/profile#data`, the
+  profile's "Your data" card that the text names); its ads section shows `AdChoice` in a highlighted
+  settings card (restyled only from the outside). The terms' ads section, whose last paragraph
+  points to the privacy page, gets "Ads and cookies on the privacy page" (`/privacy#ads`); fair play
+  links to nothing new.
+- **Contact card** at the end (`#contact`): the existing sentence with the address, a "Send us an
+  email" button (`mailto:` from `PRIVACY_CONTACT`, never hard-coded) and "Contact page"
+  (`/contact`); without an address the privacy page keeps its profile link. Then "Back to top".
+- **Icons**: `ShieldIcon`, `DocumentIcon`, `DatabaseIcon`, `TrashIcon`, `CookieIcon`,
+  `MegaphoneIcon`, `ScaleIcon`, `MailIcon`, `CopyrightIcon`, `ArrowUpIcon` in `icons.tsx`.
+- **Themes, phones, print**: semantic tokens only; Cartoon keeps its ink outline and offset shadow,
+  Arcade square corners, 3 px ink edges, hard shadows and the pixel font on the chip, labels and
+  buttons. Phones: 16 px gutters, the hero's intro under the icon, one card a row, buttons across
+  the width, no horizontal scroll at 360 px. Reduced motion turns off the card lift and the
+  transitions. Print hides the cards, the table of contents, the icons, the buttons and the ad
+  choice, leaving the text.
+- **Messages**: a new `legal` namespace (`atAGlance`, `onThisPage`, `backToTop`, `contactPage`);
+  `privacy.glance.*`, `privacy.openProfile`, `privacy.contact.emailButton`, `terms.glance.*`,
+  `terms.privacyAds` and `terms.contact.emailButton` (the Turkish follows each page's register:
+  "siz" on Privacy, "sen" on Terms). No existing key changed.
+
+**Deviations.** The Terms page was first to stay as it was; the owner then added it to the slice,
+so both share the layout. `components/legal/legal.module.css` stays: `AdChoice`, About and Contact
+still use it, and it is unchanged. The desktop table of contents and the phones' list are two
+`nav`s with the same label, of which only one is displayed at a time.
+
+**Tests.** `components/legal/legal-pages.test.tsx` (25, both pages): every anchor is a section
+labelled by its `h2` (`data`, `delete-data`, `storage`, `ads`, `rights`, `contact`; `service`,
+`accounts`, `fairPlay`, `names`, `ads`, `rights`, `liability`, `changes`, `contact`); the sections
+list exactly the paragraph keys of the catalogs; every paragraph, the title and the intro render
+word for word in English and Turkish; one `h1`; the date chip in both languages; the routes keep
+`UPDATED`, `generateMetadata` and the alternates; the table of contents (desktop and phone) links
+the sections in order, named after their headings, with one `aria-current`; the cards link to
+existing anchors; the contact card's `mailto:` comes from the contact passed in (the default
+`PRIVACY_CONTACT` or another), and Privacy falls back to the profile link without one; the
+delete-data button goes to `/profile#data`; `AdChoice` sits in the ads section; the terms' ads link
+goes to `/privacy#ads` and fair play has none. Web tests (650), `pnpm format:check`,
+`pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Playwright on `next start`: the ad
+choice still stores `ayvago:ad-consent` and presses its button; the column marks the section in view,
+the clicked one and Contact at the end; Back to top; the phones' list opens with 44 px links; the
+print view hides the navigation and the cards. Screenshots before and after of both pages in Minimal
+light and dark, Cartoon light and dark and Arcade at 1440 px, a tablet at 820 px, phones at 390 and
+360 px and in Turkish; deep links to `/en/privacy#delete-data`, `/en/privacy#ads` and
+`/en/terms#fairPlay` put the heading about 45 px under the top bar; no horizontal scroll anywhere.
+
+**Open.** ⏳ The owner's legal review of the Terms of use (slice 3.5) still stands; the layout does
+not change it.
