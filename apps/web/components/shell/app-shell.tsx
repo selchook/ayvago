@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { AdHost } from '../ads/ad-host';
 import { InstallPrompt } from '../pwa/install-prompt';
+import { MAIN_CONTENT_ID } from './main-id';
 import { SideNav } from './side-nav';
 import { SiteFooter } from './site-footer';
 import { TopBar } from './top-bar';
@@ -10,12 +11,12 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const t = await getTranslations('nav');
   return (
     <div className={styles.shell}>
-      <a href="#content" className={styles.skipLink}>
+      <a href={`#${MAIN_CONTENT_ID}`} className={styles.skipLink}>
         {t('skipToContent')}
       </a>
       <TopBar />
       <SideNav />
-      <main id="content" className={styles.content}>
+      <main id={MAIN_CONTENT_ID} className={styles.content}>
         {/* Grows to fill the column, so the footer ends even a short page at the bottom. */}
         <div className={styles.page}>{children}</div>
         <SiteFooter />

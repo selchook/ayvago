@@ -10,9 +10,10 @@ export type ColorMode = (typeof COLOR_MODES)[number];
 // "system" follows prefers-color-scheme; it is a preference, not a rendered mode.
 export type ModePreference = ColorMode | 'system';
 
-// New visitors get the Minimal theme in the system's light or dark colours (slice 5.11); a saved
-// choice always wins.
-export const DEFAULT_THEME: ThemeId = 'minimal';
+// New visitors get the Cartoon theme in its light colours (slice 5.59, ADR 0031; before that,
+// Minimal in the system's colours). A saved choice always wins, including "system".
+export const DEFAULT_THEME: ThemeId = 'cartoon';
+export const DEFAULT_MODE: ColorMode = 'light';
 
 // Retired theme ids and the theme that replaces them (the Retro theme left in slice 5.11; the
 // Arcade theme carries the pixel look on its own).

@@ -234,11 +234,21 @@ button.navItem {
 }
 
 .content {
+  /* The page's side gutters; the footer reaches back across them to span the column. */
+  --gutter-start: clamp(16px, 3vw, 40px);
+  --gutter-end: clamp(16px, 3vw, 40px);
   grid-area: main;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 24px clamp(16px, 3vw, 40px) 16px;
+  padding-block: 24px 0;
+  padding-inline: var(--gutter-start) var(--gutter-end);
+}
+
+/* "Back to top" moves focus here (like the skip link); the landmark itself gets no ring. */
+.content:focus,
+.content:focus-visible {
+  outline: none;
 }
 
 /* The page itself; grows so the footer ends even a short page at the bottom of the screen. */
@@ -247,19 +257,153 @@ button.navItem {
   min-width: 0;
 }
 
-/* Site footer: the last thing in the content column (never under the side menu, never fixed). */
+/* ---------- Site footer (slices 5.23, 5.57) ----------
+   The last thing in the content column, never fixed and never under the side menu: a calm band
+   across the column with the lockup and a line about Ayvago, three link columns, and the
+   copyright with "Back to top" under a thin rule. */
 .footer {
+  margin-top: 56px;
+  margin-inline: calc(-1 * var(--gutter-start)) calc(-1 * var(--gutter-end));
+  padding-block: 40px max(16px, env(safe-area-inset-bottom, 0px));
+  padding-inline: var(--gutter-start) var(--gutter-end);
+  border-top: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  /* em, so the theme's body text scale (larger for the pixel font) applies. */
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+.footerMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.footerBrand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.footerLogo {
+  display: inline-flex;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+}
+
+.footerLogo svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.footerLogo:focus-visible {
+  outline-offset: 6px;
+}
+
+[data-theme='arcade'] .footerLogo [data-pixel] {
+  filter: url(#ayvago-pixel-footer);
+}
+
+.footerTagline {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--text-muted);
+}
+
+/* "English · Türkçe": the current language in the text color with an accent underline. */
+.footerLanguages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footerLanguages li + li::before {
+  content: '\00b7';
+  content: '\00b7' / '';
+  padding-inline: 8px;
+}
+
+.footerLanguage,
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  transition: color var(--motion-fast) var(--easing);
+}
+
+.footerLanguage:hover,
+.footerLink:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.footerLanguage[aria-current='true'],
+.footerLink[aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+.footerLanguage:focus-visible,
+.footerLink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* One labelled nav; each column is a small heading over its list. */
+.footerNav {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: start;
+  gap: 28px clamp(32px, 5vw, 80px);
+}
+
+.footerHeading {
+  margin: 0 0 8px;
+  font-family: var(--font-body);
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.footerList {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The categories fill two columns, so the footer stays short. */
+.footerListWide {
+  grid-template-columns: repeat(2, max-content);
+  column-gap: 32px;
+}
+
+.footerBottom {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 24px;
-  margin-top: 48px;
-  padding-top: 12px;
-  border-top: var(--border-width) solid var(--border);
-  color: var(--text-muted);
-  font-size: 0.85em;
-  line-height: 1.4;
+  gap: 8px 24px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .copyright {
@@ -273,41 +417,169 @@ button.navItem {
   margin-inline-end: 0.15em;
 }
 
-.footerLinks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* Middots between the links; the separator is decoration, not read out. */
-.footerLinks li + li::before {
-  content: '\00b7';
-  content: '\00b7' / '';
-  padding-inline: 4px;
-}
-
-.footerLink {
+.backToTop {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding-inline: 4px;
-  border-radius: var(--radius-sm);
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 999px;
+  background: transparent;
   color: var(--text-muted);
-  text-decoration: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--easing),
+    background var(--motion-fast) var(--easing),
+    border-color var(--motion-fast) var(--easing);
 }
 
-.footerLink:hover,
-.footerLink[aria-current='page'] {
+.backToTop:hover {
   color: var(--text);
-  text-decoration: underline;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
-.footerLink:focus-visible {
+.backToTop:focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 0;
+  outline-offset: 2px;
+}
+
+/* Touch screens: every footer target at least 44 px tall. */
+@media (pointer: coarse) {
+  .footerLanguage,
+  .footerLink,
+  .backToTop {
+    min-height: 44px;
+  }
+
+  .footerList {
+    row-gap: 0;
+  }
+}
+
+/* Desktops: the brand block on the left, the columns beside it. */
+@media (min-width: 1024px) {
+  .footerMain {
+    grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .footerNav {
+    justify-content: end;
+  }
+}
+
+/* Cartoon: the ink outline, a round accent dash under each heading and a pressable button. */
+[data-theme='cartoon'] .footerHeading {
+  font-family: var(--font-display);
+  font-size: 1.05em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+[data-theme='cartoon'] .footerHeading::after {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+[data-theme='cartoon'] .footerBottom {
+  border-top: 2px dashed color-mix(in srgb, var(--border) 35%, transparent);
+}
+
+[data-theme='cartoon'] .backToTop {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 3px 0 var(--border);
+  transition:
+    transform var(--motion-fast) var(--easing),
+    box-shadow var(--motion-fast) var(--easing),
+    background var(--motion-fast) var(--easing);
+}
+
+[data-theme='cartoon'] .backToTop:hover {
+  border-color: var(--border);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--border);
+}
+
+[data-theme='cartoon'] .backToTop:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+/* Arcade: the brand-red rule of the top bar, pixel headings in the yellow accent, a neon glow
+   on hover and a square button with a hard shadow. */
+[data-theme='arcade'] .footer {
+  border-top-color: var(--accent);
+}
+
+[data-theme='arcade'] .footerHeading {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+  color: var(--accent2);
+}
+
+[data-theme='arcade'] :is(.footerLink, .footerLanguage):hover {
+  text-decoration: none;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent2) 65%, transparent);
+}
+
+[data-theme='arcade'] :is(.footerLink[aria-current='page'], .footerLanguage[aria-current='true']) {
+  color: var(--accent2);
+  text-decoration-color: var(--accent);
+}
+
+[data-theme='arcade'] .footerBottom {
+  border-top: 2px dashed var(--border);
+}
+
+[data-theme='arcade'] .backToTop {
+  border: 3px solid #000;
+  border-radius: 0;
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 3px 0 #000;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+[data-theme='arcade'] .backToTop:hover {
+  border-color: #000;
+  background: var(--surface-raised);
+  color: var(--accent2);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent2) 65%, transparent);
+}
+
+[data-theme='arcade'] .backToTop:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backToTop,
+  .footerLink,
+  .footerLanguage {
+    transition: none;
+  }
+
+  [data-theme='cartoon'] .backToTop:hover,
+  :is([data-theme='cartoon'], [data-theme='arcade']) .backToTop:active {
+    transform: none;
+  }
 }
 
 /* Wins over the popover trigger look it borrows. */
@@ -753,23 +1025,44 @@ button.navItem {
     margin-inline: 0;
   }
 
-  /* The two sides stack, centred: the copyright on one line, the links on the next. */
+  /* Footer: one column; Play and Ayvago side by side over the categories, as compact grids. */
   .footer {
-    flex-direction: column;
-    justify-content: center;
-    margin-top: 32px;
-    padding-top: 16px;
-    text-align: center;
+    margin-top: 40px;
+    padding-top: 28px;
   }
 
-  /* Five links wrap on a phone; gaps instead of middots, so no line starts with a dot. */
-  .footerLinks {
-    justify-content: center;
+  .footerMain {
+    gap: 24px;
+  }
+
+  .footerNav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'play ayvago'
+      'categories categories';
+    gap: 20px 16px;
+  }
+
+  .footerGroup[data-group='play'] {
+    grid-area: play;
+  }
+
+  .footerGroup[data-group='ayvago'] {
+    grid-area: ayvago;
+  }
+
+  .footerGroup[data-group='categories'] {
+    grid-area: categories;
+  }
+
+  /* Category names are short: three to a row. */
+  .footerListWide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 12px;
   }
 
-  .footerLinks li + li::before {
-    content: none;
+  .footerBottom {
+    margin-top: 24px;
   }
 
   .topBar {
@@ -801,9 +1094,10 @@ button.navItem {
     display: inline-flex;
   }
 
-  /* No bar is fixed to the bottom any more: only the home indicator's safe area. */
+  /* No bar is fixed to the bottom any more; the footer pads the home indicator's safe area. */
   .content {
-    padding: 16px max(16px, env(safe-area-inset-right, 0px))
-      max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    --gutter-start: max(16px, env(safe-area-inset-left, 0px));
+    --gutter-end: max(16px, env(safe-area-inset-right, 0px));
+    padding-top: 16px;
   }
 }

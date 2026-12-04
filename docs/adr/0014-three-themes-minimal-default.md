@@ -1,6 +1,6 @@
 # ADR 0014 — Three themes; Minimal in the system colours is the default
 
-- Status: Accepted (2026-11-06)
+- Status: Accepted (2026-11-06); the default theme part is superseded by [ADR 0031](0031-cartoon-light-default.md) (2026-12-04)
 - Supersedes: the default-theme choice of slice 2.18 (arcade for new visitors)
 - Related: [UI and themes spec](../specs/ui-and-themes.md), [Phase 5 plan](../plan/phase-5.md)
 

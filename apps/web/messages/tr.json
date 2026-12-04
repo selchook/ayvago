@@ -22,13 +22,19 @@
     "collapseMenu": "Menüyü daralt"
   },
   "footer": {
-    "label": "Yasal bilgiler ve iletişim",
+    "label": "Site bağlantıları",
     "copyright": "<sign>©</sign> {years} Ayvago Games. Tüm hakları saklıdır.",
     "about": "Hakkında",
     "privacy": "Gizlilik",
     "terms": "Kullanım koşulları",
     "cookies": "Çerez tercihleri",
-    "contact": "İletişim"
+    "contact": "İletişim",
+    "homeLabel": "Ayvago Games ana sayfası",
+    "tagline": "Her cihazda, tarayıcında hemen oynayabileceğin {count} ücretsiz oyun. İndirme yok, kurulum yok.",
+    "language": "Dil",
+    "play": "Oyna",
+    "ayvago": "Ayvago",
+    "backToTop": "Başa dön"
   },
   "categories": {
     "arcade": "Arcade",
