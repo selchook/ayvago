@@ -41,9 +41,6 @@
     "card": "Kart",
     "word": "Kelime"
   },
-  "localeSwitcher": {
-    "label": "Dil"
-  },
   "theme": {
     "label": "Görünüm",
     "themes": "Tema",
@@ -55,6 +52,12 @@
     "light": "Açık",
     "dark": "Koyu",
     "darkOnly": "Bu tema her zaman koyudur."
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "triggerLabel": "Ayarlar: tema ve dil",
+    "language": "Dil",
+    "allSettings": "Tüm ayarlar"
   },
   "home": {
     "tagline": "Retro aksiyon, casual ve bulmaca oyunları tek platformda.",
@@ -320,8 +323,13 @@
       "then": "Ardından {attempted} bu hesaba bağlanır; ikisiyle de giriş yapabilirsin.",
       "cancel": "Vazgeç"
     },
-    "profileLink": "Profil ve ayarlar",
-    "adminLink": "Yönetim paneli",
+    "menu": {
+      "label": "Hesap menüsü",
+      "profile": "Profil",
+      "badges": "Rozetler",
+      "settings": "Ayarlar",
+      "admin": "Yönetim paneli"
+    },
     "welcome": {
       "named": "Hoş geldin, {name}!",
       "plain": "Ayvago'ya hoş geldin!",

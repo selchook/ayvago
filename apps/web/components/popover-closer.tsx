@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-// The top-bar popovers (theme, language, account) are <details data-popover>. This keeps at
+// The top-bar popovers (settings, invites, account) are <details data-popover>. This keeps at
 // most one open: opening one closes the others, and a click or tap anywhere outside the open
 // one, or Escape, closes it.
 export function PopoverCloser() {

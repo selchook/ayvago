@@ -84,6 +84,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.53 | Mouse drag on the horizontal rows: shelves, the home spotlight and the category chip rows can be grabbed with the mouse and dragged sideways, gliding on to a snap point after release; a drag never opens the tile it ends on (owner request) | ✅ code |
 | 5.54 | Sign-in and sign-up polish: one sign-in panel in the account menu, on the signed-out profile and in a guest's "Save your progress" card (signing in creates the account; what an account brings; the terms line), full-width 48 px provider buttons with an "Opening Google…" state, failures as an alert with Retry, the same-email case as two steps, and a welcome note after signing in (owner request) | ✅ code |
 | 5.55 | Admin panel polish: a hero with an overview of the numbers the panel already has, an accessible tab strip with icons, a count badge and the tab kept in the address, flagged scores as review cards with game art, reason chips and Approve / Reject / Ban (asked in a dialog), a filter, thumbnails, vote icons and a sticky header on the games table, player rows with chips and a ban confirmation, App Check and ads as setting cards with status pills, skeletons, error cards with Retry, toasts and a tidy not-admin state (owner request) | ✅ code |
+| 5.56 | Account menu and settings polish: the top-right account box as a pill (avatar ring, name, level ring, chevron; a soft-accent "Sign in" pill signed out) opening a header card with the XP bar and menu rows with icons (Profile, Badges, Settings, Admin, Sign out); the palette and globe buttons became one Settings popover with the theme and the language (links with `aria-current`, native names, no flags) and "All settings"; the profile's language row in the same segmented look (owner request) | ✅ code |
 
 ## 5.1 Player characters ✅
 
@@ -4056,3 +4057,78 @@ with no horizontal scroll.
 
 **Still open.** Undo for reviews (needs a reverse in `reviewScoreFlag`); paging past the 50 newest
 flags; a "players found" or "banned players" list (needs a query of its own).
+
+## 5.56 Account menu and settings polish ✅ code
+The owner asked to polish the top-right sign-in box and to move the language choice into the
+settings. UI only: accounts, sign-in, `reconcilePreferences` (the account copy of theme, mode and
+language), the theme cookies, the locale routing and the data are unchanged.
+
+- **Account trigger** (`components/account/account-menu.tsx`, `account.module.css`): a pill with
+  the avatar in an accent ring, the name (from 640 px, cut with an ellipsis after 14 characters),
+  the level ring and a chevron that turns over while the menu is open; hover, open and
+  focus-visible states. Phones: the avatar and the level ring only, 44 px tall (the narrowest
+  phones drop the ring as before). Signed out: a "Sign in" pill in a soft accent tint (an icon
+  only on phones). While auth loads, an invisible copy of the signed-out pill holds its place, so
+  the bar does not shift.
+- **Account menu** (`AccountPanel`): a header card (48 px avatar, the name, the Guest badge or
+  "Signed in with Google", "Level 4", "360 XP to level 5" and an XP bar, a `progressbar` named
+  with the level label); a guest's compact save card (slice 5.54, unchanged); then a labelled
+  `nav` of rows with icon tiles and chevrons: Profile (`/profile`), Badges (`/profile#progress`),
+  Settings (`/profile#settings`) and, for admins, Admin panel (`/admin`); Sign out last, a button
+  under a rule in the danger colour (registered accounts only, as before). A click on a row closes
+  the menu, also when only the `#hash` changes. Signed out, the slice 5.54 sign-in panel and the
+  "No account needed to play" note. Every `data-testid`, `data-account` and `data-account-panel`
+  and the welcome note are kept.
+- **Settings popover** (`components/settings-menu.tsx`, replacing `theme-switcher.tsx` and
+  `locale-switcher.tsx`, both deleted): one top-bar button with a sliders icon ("Settings: theme
+  and language") and, from 640 px, the current language's code ("EN", "TR"). The panel: "Settings";
+  **Appearance** with the theme cards and the colour mode; **Language** with English and Türkçe
+  as real links to the same page (`hrefLang`, `lang`, `aria-current="true"` and a check on the
+  current one; the native names with a small code tag; no flags); and "All settings"
+  (`/profile#settings`) for a player with a profile (guests included; the signed-out profile has
+  no settings). It shows on phones too, so the language stays one tap away there; the drawer is
+  unchanged.
+- **Shared language controls** (`components/language-controls.tsx`): `LanguageLinks` for the
+  popover and `LanguageRadios` for the profile's Settings card, which keeps `router.replace` to the
+  page in the new language (the account copy still follows through the account menu). Both use
+  the segmented look of the colour mode.
+- **Theme controls** (`components/theme-controls.tsx`): each theme is a card with a tiny page in
+  its colours (background, a card, a button and the second accent), the chosen one outlined with a
+  check; the colour mode is a segmented track with System / Light / Dark icons
+  (`MonitorIcon`, `SunIcon`, `MoonIcon`, new in `icons.tsx` with `SettingsIcon`).
+- **Panels** (`popover.module.css` `.dropdown`): 320 px under their trigger's end edge, scrolling
+  inside on short screens, opening with a short fade-and-drop (`--motion-base`) that reduced motion
+  turns off; on phones pinned under the top bar at the screen's right edge, at most 360 px and the
+  screen less 16 px, so a trigger that is not the last one never pushes its panel off the screen.
+  Top-bar triggers are 44 px on phones. Escape, an outside click and opening another popover still
+  close it (`PopoverCloser`, unchanged), and Escape gives focus back to the trigger.
+- **Themes**: semantic tokens only. Cartoon keeps its ink outlines with light rules inside the
+  panels and an offset shadow on the chosen theme card; Arcade gets square corners, 3 px black
+  edges and hard shadows on the header card, the pixel font at readable sizes.
+- **Messages**: new `settings.*` (`title`, `triggerLabel`, `language`, `allSettings`) and
+  `account.menu.*` (`label`, `profile`, `badges`, `settings`, `admin`) in English and Turkish;
+  the retired `localeSwitcher.label`, `account.profileLink` and `account.adminLink` are gone.
+
+**Deviations.** The language code tag on the Settings trigger is left out below 640 px to keep the
+phone bar compact; on phones the language is inside the same popover. The profile's colour mode
+and theme legends are now sentence case (they were small caps), matching the popover.
+
+**Tests.** `components/account/account-menu.test.tsx` (8: the rows for a registered player, an
+admin and a guest in order, the header card, level, XP bar values and `nav` label, Sign out as a
+button and only for accounts, Turkish; the trigger signed in, signed out, the loading placeholder
+with the signed-out pill's classes, nothing where accounts are off) and
+`components/settings-menu.test.tsx` (7: one labelled popover with the language code, both
+languages as same-page links with `hrefLang`, `lang` and `aria-current` on the current one, Türkçe
+marked on /tr, "All settings" only with a profile, the profile's radios, no `LocaleSwitcher` or
+`ThemeSwitcher` left in the top bar and the retired keys gone from both languages). Web tests,
+`pnpm format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build` pass. Playwright on
+`next start`: Enter opens the Settings popover and Escape closes it with focus back on the trigger,
+opening one popover closes the other, a menu row navigates and closes the menu, the Türkçe link
+switches `/en/profile` to `/tr/profile`, and the profile's English radio switches back.
+Screenshots before and after with a temporary account override (removed before the commit): the
+top bar signed in, signed out and loading, the account menu as admin, registered, guest and signed
+out, the Settings popover signed in and out, the profile's Settings card, in Minimal light and dark,
+Cartoon and Arcade, at 1440 px and on 390 px and 360 px phones, and Turkish; no horizontal scroll
+and every panel inside the screen.
+
+**Open.** Nothing.

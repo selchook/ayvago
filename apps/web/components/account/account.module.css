@@ -1,21 +1,70 @@
 /* Account menu in the top bar. Builds on popover.module.css. */
 
+/* `summary` / `span` raise these over popover.module.css's `.trigger` whatever order the
+   stylesheets load in. */
+
+/* The trigger: a pill. Signed in, the avatar in a ring, the name (from 640 px), the level ring
+   and a chevron that turns over while the menu is open (slice 5.56). */
+summary.accountTrigger {
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+}
+
+.triggerAvatar {
+  display: inline-grid;
+  flex: none;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px var(--surface-raised),
+    0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.name {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.triggerChip {
+  display: inline-flex;
+}
+
+.chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--motion-base) var(--easing);
+}
+
+details[open] > summary .chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+/* Signed out: an inviting "Sign in" pill in a soft accent tint, never louder than the page. */
+:is(summary, span).signInTrigger {
+  gap: 8px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-raised));
+  color: var(--text);
+}
+
+:is(summary, span).signInTrigger svg {
+  color: var(--accent);
+}
+
+summary.signInTrigger:hover {
+  background: color-mix(in srgb, var(--accent) 17%, var(--surface-raised));
+}
+
+/* While auth loads: the signed-out pill, invisible, so nothing moves when it arrives. */
 .placeholder {
-  width: 40px;
   visibility: hidden;
-}
-
-.panel {
-  width: min(360px, calc(100vw - 32px));
-  /* A long panel (guest, an error, the same-email step) scrolls inside on short screens. */
-  max-height: calc(100dvh - var(--topbar-h, 60px) - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.menuHint {
-  padding-top: 12px;
-  border-top: var(--border-width) solid var(--border);
+  pointer-events: none;
 }
 
 .wideOnly {
@@ -28,11 +77,210 @@
   }
 }
 
-.name {
-  max-width: 14ch;
+/* Phones: the avatar and the level ring only, at least 44 px; the open menu names the player. */
+@media (max-width: 639px) {
+  summary.accountTrigger {
+    gap: 4px;
+    padding: 4px 6px 4px 5px;
+  }
+
+  .chevron {
+    display: none;
+  }
+
+  :is(summary, span).signInTrigger {
+    padding: 0;
+    width: 44px;
+  }
+}
+
+/* The narrowest phones have no room for the ring; the open menu still shows the level. */
+@media (max-width: 359px) {
+  .triggerChip {
+    display: none;
+  }
+}
+
+/* The open menu. Width, position and the opening come from popover.module.css (`.dropdown`). */
+.panel {
+  gap: 12px;
+  padding: 12px;
+}
+
+.menuHint {
+  padding-top: 12px;
+  border-top: var(--border-width) solid var(--border);
+}
+
+/* Header card: who is signed in and how far to the next level. */
+.headerCard {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 11%, var(--surface)),
+    color-mix(in srgb, var(--accent2) 7%, var(--surface))
+  );
+}
+
+.level {
+  display: grid;
+  gap: 6px;
+}
+
+.levelLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
+.levelLine strong {
+  font-size: 0.88rem;
+}
+
+.levelLine span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+[data-theme='arcade'] .levelLine strong {
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+
+.xpBar {
+  display: block;
+  height: 8px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, var(--surface));
+}
+
+.xpBar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--motion-slow) var(--easing);
+}
+
+/* The menu rows: an icon tile, the label and a chevron; Sign out last under a rule. */
+.menuList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--motion-fast) ease;
+}
+
+.menuRow:hover {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.menuRow:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.rowIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.rowLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowChevron {
+  flex: none;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.signOutRow {
+  color: var(--danger);
+}
+
+.signOutRow::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  inset-inline: 0;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.signOutRow .rowIcon {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+.signOutRow:hover {
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+}
+
+[data-theme='cartoon'] .signOutRow::before,
+[data-theme='cartoon'] .menuHint {
+  border-top: 2px solid color-mix(in srgb, var(--border) 22%, transparent);
+}
+
+[data-theme='cartoon'] .headerCard {
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='arcade']
+  :is(.accountTrigger, .signInTrigger, .triggerAvatar, .headerCard, .xpBar, .menuRow, .rowIcon) {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] .headerCard {
+  border: 3px solid #000;
+  box-shadow: 0 4px 0 #000;
+}
+
+[data-theme='arcade'] .menuRow {
+  font-size: 0.78rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .menuRow,
+  .xpBar > span {
+    transition: none;
+  }
 }
 
 .avatar {
@@ -771,49 +1019,4 @@
   font-size: 0.75rem;
   color: var(--text-muted);
   overflow-wrap: anywhere;
-}
-
-/* The player's level in the open menu (docs/adr/0016-achievements-and-xp.md). */
-.level {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: var(--border-width) solid var(--border);
-}
-
-.level > div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.level strong {
-  font-size: 0.9rem;
-}
-
-[data-theme='arcade'] .level strong {
-  font-size: 0.7rem;
-  line-height: 1.6;
-}
-
-/* The top bar trigger holds the avatar and the level chip; phones keep it compact. */
-.triggerChip {
-  display: inline-flex;
-}
-
-@media (max-width: 639px) {
-  .levelTrigger {
-    gap: 4px;
-    padding-inline: 5px;
-  }
-}
-
-/* The narrowest phones have no room for the chip; the open menu still shows the level. */
-@media (max-width: 359px) {
-  .triggerChip {
-    display: none;
-  }
 }

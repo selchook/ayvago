@@ -16,7 +16,7 @@ CrazyGames uses a persistent **left navigation** (home, recently played, new, tr
 
 | Region | Desktop (≥ 1024 px) | Tablet | Phone |
 |---|---|---|---|
-| **TopBar** | Logo (the Ayvago Games lockup from the boot intro), rotating slogans (≥ 900 px), search with suggestions, theme switch, language, coins (later), avatar menu | Same, without slogans | Menu button (☰), logo, search icon (opens `/search`), theme, language, avatar |
+| **TopBar** | Logo (the Ayvago Games lockup from the boot intro), rotating slogans (≥ 900 px), search with suggestions, settings (theme and language), coins (later), avatar menu | Same, without slogans | Menu button (☰), logo, search icon (opens `/search`), settings (theme and language), avatar |
 | **SideNav** | Collapsible rail: Home, New, Most played (slice 5.27; was Recently played), Favorites, divider, the categories (the Ayvago Arcade genres: Arcade, Action, Casual, Puzzle, Retro, Sports, Strategy, Card, Word; empty ones hidden), Multiplayer (hidden while empty) | Icon rail (640–1023 px) with a toggle that expands it to icons and text, remembered | A drawer from the left behind the top bar's ☰ (below 640 px), with the same menu |
 | **Content** | Max width 1440 px, fluid grid | Fluid | Single column, shelves scroll horizontally |
 | **Footer** | End of the content column: copyright left; Privacy · Cookie preferences · Contact right | Same | Stacked and centred |
@@ -38,6 +38,8 @@ CrazyGames uses a persistent **left navigation** (home, recently played, new, tr
   - **Bottom of the page.** Pages reserve only the bottom safe area. The install banner, the ad consent notice and the toasts sit 16 px above the bottom edge plus the safe area.
 
 The theme, language and account popovers close each other, and close on an outside click or tap and on Escape.
+
+*Implementation status (slice 5.56, [plan](../plan/phase-5.md#556-account-menu-and-settings-polish--code)):* the palette button and the globe button are folded into one **Settings** popover (a sliders icon, "Settings: theme and language", the current language's code beside the icon from 640 px): Appearance (the theme cards and the colour mode) and Language (English and Türkçe as real links to the same page with `hrefLang`, `lang` and `aria-current` on the current one; no flags), then "All settings" (`/profile#settings`) for a player with a profile. It shows on phones too, so the language is one tap away there. The account menu is a pill (avatar ring, name to 14 characters with an ellipsis, level ring, a chevron that turns over; avatar and ring only on phones, 44 px); signed out, a soft-accent "Sign in" pill whose invisible copy holds the place while auth loads. Open, it has a header card (avatar, name, Guest or "Signed in with Google", the level and an XP bar), a guest's save card, rows with icons (Profile, Badges, Settings, Admin for admins) and Sign out last under a rule in the danger colour. Both panels are 320 px under their trigger, pinned under the top bar at the screen's right edge on phones (at most the screen less 16 px), and open with a short drop that reduced motion turns off.
 
 All navigation labels are message keys; layout uses logical CSS properties (`margin-inline`, `inset-inline`) so a future RTL locale only needs a review.
 
@@ -158,7 +160,7 @@ Profile and settings per the [accounts spec](accounts.md); full leaderboard page
 | **Catalog** | `GameTile`, `Shelf` (horizontal scroll with snap, arrow buttons on desktop), `GameGrid`, `HeroCarousel`, `CategoryNav`, `SearchBox` |
 | **Player** | `GamePlayer` (iframe host + SDK bridge), `PlayerToolbar`, `VoteButtons`, `FavoriteButton`, `ShareButton` |
 | **Engagement** | `LeaderboardPanel`, `LeaderboardTable`, `EndOfRunPanel`, `VoteReasonSheet`, `SignUpPrompt`, `RewardedAdDialog` (countdown, "watch an ad to continue"), `SeasonCountdown` |
-| **Shell** | `TopBar`, `SideNav` (with `RailToggle` on tablets), `MobileMenu` (the phone drawer), `NavMenu` (their shared content), `ThemeSwitcher`, `LocaleSwitcher`, `AccountMenu` |
+| **Shell** | `TopBar`, `SideNav` (with `RailToggle` on tablets), `MobileMenu` (the phone drawer), `NavMenu` (their shared content), `SettingsMenu` (theme and language, slice 5.56; it replaced `ThemeSwitcher` and `LocaleSwitcher`), `AccountMenu` |
 
 ### `GameTile` behavior
 - 16:9 cover (AVIF/WebP with blur placeholder), title, up to three category tags (primary first), like percentage, badges (**New**, **Hot**, **Multiplayer**, **Updated**). The arcade theme shows the manifest's in-game `screenshot` instead of the cover, in the games portal's card style. That includes the home spotlight, where the lead game keeps its cover as a portal card. All these cards have the same height: the image is always 9:12, with landscape screenshots fitted on a blurred copy of themselves, the title takes two lines and the tags take two rows. In every theme the cards of one list have the same height (slice 5.6): the card is a flex column that stretches to its row, the cover keeps its aspect ratio, the title takes a fixed area (one line with an ellipsis, two lines on cards 230 px wide or less) and the tag footer is always two rows high, pinned to the bottom of the card.

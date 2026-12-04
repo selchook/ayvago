@@ -3,7 +3,6 @@
 import {
   CHARACTER_IDS,
   characterPreviewPath,
-  LOCALE_NATIVE_NAMES,
   USERNAME_COOLDOWN_DAYS,
   usernameProblem,
   type AchievementContext,
@@ -15,8 +14,7 @@ import {
 } from '@ayvago/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import { routing } from '@/i18n/routing';
+import { Link } from '@/i18n/navigation';
 import {
   AVATAR_COLORS,
   AVATAR_GLYPHS,
@@ -47,6 +45,7 @@ import { useAchievementStats } from '@/lib/progress/rarity';
 import { useProgressSummary } from '@/lib/progress/summary';
 import { DownloadIcon, ExitIcon, FacebookLogo, GoogleLogo } from '../icons';
 import pageStyles from '../page.module.css';
+import { LanguageRadios } from '../language-controls';
 import { ThemeControls } from '../theme-controls';
 import { AvatarGlyphIcon } from './avatar-glyph';
 import { CharacterPicker } from './character-picker';
@@ -567,26 +566,11 @@ function UsernameEditor({
 
 function LanguagePicker() {
   const t = useTranslations('profile');
-  const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
   return (
     <SettingRow title={t('language')} hint={t('languageHint')}>
-      <fieldset className={styles.segmented}>
-        <legend className="visually-hidden">{t('language')}</legend>
-        {routing.locales.map((option) => (
-          <label key={option} lang={option}>
-            <input
-              type="radio"
-              name="language"
-              checked={option === locale}
-              // The account copy is updated by the account menu once the page is in the new language.
-              onChange={() => router.replace(pathname, { locale: option })}
-            />
-            <span>{LOCALE_NATIVE_NAMES[option]}</span>
-          </label>
-        ))}
-      </fieldset>
+      <div className={styles.languageBox}>
+        <LanguageRadios legend={t('language')} />
+      </div>
     </SettingRow>
   );
 }

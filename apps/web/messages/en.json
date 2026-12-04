@@ -41,9 +41,6 @@
     "card": "Card",
     "word": "Word"
   },
-  "localeSwitcher": {
-    "label": "Language"
-  },
   "theme": {
     "label": "Appearance",
     "themes": "Theme",
@@ -55,6 +52,12 @@
     "light": "Light",
     "dark": "Dark",
     "darkOnly": "This theme is always dark."
+  },
+  "settings": {
+    "title": "Settings",
+    "triggerLabel": "Settings: theme and language",
+    "language": "Language",
+    "allSettings": "All settings"
   },
   "home": {
     "tagline": "Retro action, casual and puzzle games in one place.",
@@ -320,8 +323,13 @@
       "then": "Then {attempted} is connected to it, so both sign you in.",
       "cancel": "Cancel"
     },
-    "profileLink": "Profile and settings",
-    "adminLink": "Admin panel",
+    "menu": {
+      "label": "Account menu",
+      "profile": "Profile",
+      "badges": "Badges",
+      "settings": "Settings",
+      "admin": "Admin panel"
+    },
     "welcome": {
       "named": "Welcome, {name}!",
       "plain": "Welcome to Ayvago!",
