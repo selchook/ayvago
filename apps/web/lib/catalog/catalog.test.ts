@@ -48,6 +48,16 @@ describe('seed catalog', () => {
     expect(catalog.getGameBySlug('bridge-fixture')?.status).toBe('live');
   });
 
+  it('gives the fixture game two mode boards (slice 5.62)', async () => {
+    vi.stubEnv('AYVAGO_DEV_GAMES', '1');
+    const catalog = await loadCatalog();
+    const boards = catalog.getGameBySlug('bridge-fixture')?.manifest.boards;
+    expect(boards?.map((board) => [board.id, board.title.tr])).toEqual([
+      ['classic', 'Klasik'],
+      ['endless', 'Sonsuz'],
+    ]);
+  });
+
   it('applies local entry overrides only together with dev games', async () => {
     vi.stubEnv('AYVAGO_DEV_ENTRY_OVERRIDES', 'gem-match=http://localhost:4207/');
     let catalog = await loadCatalog();

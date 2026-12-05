@@ -1,19 +1,27 @@
 'use client';
 
-import { periodKey, type BoardDoc, type BoardKey, type BoardRow } from '@ayvago/shared';
+import {
+  boardDocKey,
+  periodKey,
+  type BoardDoc,
+  type BoardKey,
+  type BoardRow,
+  type ModeId,
+} from '@ayvago/shared';
 import { useEffect, useState } from 'react';
 import { firebaseEnabled, loadFirestore } from '@/lib/firebase/client';
-import { SCORE_RECORDED_EVENT } from './session';
+import { SCORE_RECORDED_EVENT, type ScoreRecordedDetail } from './session';
 import type { PlayerStanding } from './standing';
 
 // Reading leaderboards: the board document holds the cached top 100, so a view costs one read;
-// a player outside the list sees their own rank from one count query.
+// a player outside the list sees their own rank from one count query. Every hook takes the mode
+// board (docs/adr/0032-mode-boards.md); null, the default, reads the game's default board.
 
 export type BoardView =
   { status: 'disabled' | 'loading' | 'error' } | { status: 'ready'; top: BoardRow[] };
 
 /** Live view of a board. A season board still holding last week's list shows as empty. */
-export function useBoard(gameId: string, board: BoardKey): BoardView {
+export function useBoard(gameId: string, board: BoardKey, mode: ModeId = null): BoardView {
   const [view, setView] = useState<BoardView>(() =>
     firebaseEnabled() ? { status: 'loading' } : { status: 'disabled' },
   );
@@ -27,7 +35,7 @@ export function useBoard(gameId: string, board: BoardKey): BoardView {
       .then(([db, { doc, onSnapshot }]) => {
         if (cancelled) return;
         unsubscribe = onSnapshot(
-          doc(db, 'leaderboards', gameId, 'boards', board),
+          doc(db, 'leaderboards', gameId, 'boards', boardDocKey(board, mode)),
           (snapshot) => {
             const data = snapshot.data() as BoardDoc | undefined;
             const current = data && data.periodKey === periodKey(board, Date.now());
@@ -44,7 +52,7 @@ export function useBoard(gameId: string, board: BoardKey): BoardView {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [gameId, board]);
+  }, [gameId, board, mode]);
 
   return view;
 }
@@ -59,13 +67,14 @@ export function usePlayerStanding(
   board: BoardKey,
   uid: string | null,
   order: 'asc' | 'desc',
+  mode: ModeId = null,
 ): PlayerStanding | null | undefined {
   const [standing, setStanding] = useState<PlayerStanding | null | undefined>(undefined);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     function onRecorded(event: Event) {
-      if ((event as CustomEvent<{ gameId: string }>).detail.gameId === gameId) {
+      if ((event as CustomEvent<ScoreRecordedDetail>).detail.gameId === gameId) {
         setVersion((v) => v + 1);
       }
     }
@@ -84,7 +93,8 @@ export function usePlayerStanding(
       const db = await loadFirestore();
       const { collection, doc, getCountFromServer, getDoc, query, where } =
         await import('firebase/firestore');
-      const entry = await getDoc(doc(db, 'leaderboards', gameId, 'boards', board, 'entries', uid));
+      const key = boardDocKey(board, mode);
+      const entry = await getDoc(doc(db, 'leaderboards', gameId, 'boards', key, 'entries', uid));
       const data = entry.data() as
         | {
             score: number;
@@ -98,7 +108,7 @@ export function usePlayerStanding(
         if (!cancelled) setStanding(null);
         return;
       }
-      const entries = collection(db, 'leaderboards', gameId, 'boards', board, 'entries');
+      const entries = collection(db, 'leaderboards', gameId, 'boards', key, 'entries');
       const inPeriod = where('periodKey', '==', period);
       const [better, tied] = await Promise.all([
         getCountFromServer(
@@ -127,7 +137,7 @@ export function usePlayerStanding(
     return () => {
       cancelled = true;
     };
-  }, [gameId, board, uid, order, version]);
+  }, [gameId, board, mode, uid, order, version]);
 
   return standing;
 }
@@ -143,6 +153,7 @@ export function useScoreAbove(
   score: number | null,
   order: 'asc' | 'desc',
   enabled: boolean,
+  mode: ModeId = null,
 ): number | null {
   const [above, setAbove] = useState<number | null>(null);
 
@@ -154,7 +165,8 @@ export function useScoreAbove(
       const db = await loadFirestore();
       const { collection, getDocs, limit, orderBy, query, where } =
         await import('firebase/firestore');
-      const entries = collection(db, 'leaderboards', gameId, 'boards', board, 'entries');
+      const key = boardDocKey(board, mode);
+      const entries = collection(db, 'leaderboards', gameId, 'boards', key, 'entries');
       // Index: periodKey + score, ascending and descending (firebase/firestore.indexes.json).
       const snapshot = await getDocs(
         query(
@@ -171,7 +183,7 @@ export function useScoreAbove(
     return () => {
       cancelled = true;
     };
-  }, [gameId, board, score, order, enabled]);
+  }, [gameId, board, mode, score, order, enabled]);
 
   return above;
 }

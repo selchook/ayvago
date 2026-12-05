@@ -90,6 +90,7 @@ Legend: ✅ done · 🚧 in progress · ⏳ owner action · ⬜ not started
 | 5.59 | Cartoon in light colours is the default theme for new visitors (no saved choice): the server renders `data-theme="cartoon" data-mode="light"`, a saved "system" still follows the OS, every saved choice wins ([ADR 0031](../adr/0031-cartoon-light-default.md); owner request) | ✅ code |
 | 5.60 | Contact page polish: the list pages' hero with a large email card (the `PRIVACY_CONTACT` address as a `mailto:` link, a "Copy address" button with "Copied" feedback, a selection fallback and a polite live region) and "reply within a few days" / "English or Turkish" chips; five topic cards whose "Write to us" opens the mail app with a localized subject (and a short template for bugs); a bug report checklist; do-it-yourself cards for data, ad and cookie choices, theme and language, and About; still email only (owner request) | ✅ code |
 | 5.61 | Privacy and terms pages polish: one shared legal layout for Privacy and Terms of use, with a hero (icon tile, title, the "Last updated" date as a chip, the intro), "At a glance" cards that restate the text and link to its sections, an "On this page" table of contents (a sticky column with the current section marked on desktops, a `<details>` list on smaller screens), the sections as cards with icon tiles, a button to the profile's "Your data", the ad choice in a settings card, a link from the terms' ads section to `/privacy#ads`, and a contact card with a mailto button and the contact page; the legal text, the anchors and the dates are unchanged (owner request) | ✅ code |
+| 5.62 | Mode boards: a game may list 2–4 boards in its manifest (`boards`), each with its own weekly and all-time leaderboard, personal bests and archives; a run names its board in `GHA_END` and games get every board's best in `GHA_START` (protocol 2.9); a board switch on the game page and the full leaderboard page; the fixture game has two boards (owner request, [ADR 0032](../adr/0032-mode-boards.md)) | ✅ code · ⏳ merge deploys rules and functions, then the studio |
 
 ## 5.1 Player characters ✅
 
@@ -4454,3 +4455,90 @@ light and dark, Cartoon light and dark and Arcade at 1440 px, a tablet at 820 px
 
 **Open.** ⏳ The owner's legal review of the Terms of use (slice 3.5) still stands; the layout does
 not change it.
+
+## 5.62 Mode boards: one leaderboard per game mode ✅ code
+Some games have modes whose scores cannot be compared (Last Convoy: Campaign and the endless Last
+Stand; Putt Park: 9-hole rounds and All 18 holes). The owner asked for a separate board per mode.
+Decision: [ADR 0032](../adr/0032-mode-boards.md).
+
+- **Manifest** (`packages/shared/src/manifest.ts`): optional `boards`, 2–4
+  `{ id, title: { en, tr? } }` in display order, ids `[a-z0-9-]{1,24}` (`MODE_BOARD_ID`) and
+  unique; the first is the default board. `SeedGame` carries it in its `manifest`, so the generated
+  `arcade-catalog.ts` is valid with or without it (not edited here).
+- **Shared helpers** (`packages/shared/src/leaderboard.ts`): `ModeId` (null = the default board),
+  `boardDocKey`, `seasonArchiveKey`, `gameModes`, `resolveModeBoard`.
+- **Protocol 2.9** (`packages/platform-adapter`, `ADAPTER_VERSION` 2.9.0):
+  - `GameResult.board?: string`, sent in `GHA_END` only when well formed;
+  - `StartConfig.bests?: Record<string, number | null>`, kept by the adapter only for well-formed
+    ids with a finite number or null; `best` stays the default board's;
+  - the header lists 2.8 (it was missing) and 2.9.
+- **Bridge and game page** (`apps/web/lib/gha/bridge.ts`, `components/game/game-player.tsx`):
+  `parseGameMessage` keeps a well-formed `board`; the player resolves it against the catalog,
+  passes it to `finishSession` only for a mode board, keeps mode-board runs out of the browser's
+  local best (like practice), sends `bests` in `GHA_START` (`startBests` in
+  `lib/leaderboard/server-best.ts`: one entry read per board, side by side, same 1.5 s timeout),
+  names the board in the rank note ("Endless: #6 this week") and, on `GHA_OPEN_LEADERBOARD`,
+  switches the panel to the last run's board (`SHOW_BOARD_EVENT`) before scrolling to it.
+- **Functions:**
+  - `games.ts`: `LeaderboardGame.boards` and `modes` from the catalog (a malformed list is
+    ignored with a warning);
+  - `leaderboards.ts`: every ref, `applyScore`, `rankOf`, `closeSeasons`, the guest merge, the
+    profile sync and account deletion take the mode; mode boards live at `boards/season_<id>`,
+    `boards/all_<id>` and `seasons/<seasonKey>_<id>`, the default board where it always was;
+  - `sessions.ts`: `finishSession({ ..., board? })` refuses a malformed id before claiming the
+    session, scores an unknown one on the default board (logged), records `board` on the session
+    and on a flagged run, compares outliers with the run's own board and returns `board`;
+  - `moderation.ts`: an approved flag goes to its board; a board the game no longer lists is
+    rejected (`board-gone`).
+- **Rules** (`firebase/firestore.rules`): board and archive ids must be the default board's or
+  `_<board id>` variants; anything else under `leaderboards/` is refused. Still read-only for
+  clients.
+- **What counts:** a run counts once, on its own board. Play stats and per-run XP: every run;
+  board-based XP bonuses and achievements, "Personal best!" and the rank note: the run's board;
+  the toolbar's best before a run, `GHA_START.best` and the local best: the default board.
+- **UI** (`components/leaderboard/`): `LeaderboardPanel` gets `boards` (titles in the page
+  locale, `lib/leaderboard/boards.ts`) and shows a pill-shaped segmented control (`role="group"`,
+  `aria-pressed`) above the weekly / all-time tabs, in the Cartoon outline and the Arcade square
+  pixel-font look; the list's label names the board. The full page uses `GameLeaderboards`, which
+  shares the chosen board with last week's list ("Last week's top players: Endless"). The hooks in
+  `lib/leaderboard/board.ts` and `StandingCard` take the mode.
+- **Fixture:** the bridge fixture game lists Classic (default) and Endless; its page has an "End on
+  Endless" button (`board: 'endless'`) and shows the `bests` it receives.
+- Messages: `leaderboard.modes`, `modeBoard`, `lastSeasonMode`, `game.runRankBoard`,
+  `runRankUpBoard` in English and Turkish.
+
+Deviations: `board` is on `GHA_END`, not `GHA_SESSION_START` (ADR 0032 §2: the session opens
+before the game must know its mode, and the checks are the same either way). There is no separate
+leaderboard overlay; `GHA_OPEN_LEADERBOARD` selects the board in the page panel. The list's
+accessible name includes the board for the default board too ("Classic: This week").
+
+Tests:
+- `packages/shared`: `leaderboard.test.ts` (+4: keys, modes, resolving), `manifest.test.ts` (+3:
+  2–4 boards, games without, refused shapes).
+- `packages/platform-adapter/src/adapter.test.ts` (+3: `board` in `GHA_END`, `bests` passed on
+  and sanitized; version 2.9.0).
+- `apps/web`: `bridge.test.ts` (+3: `board` parsed, the fixture's runs resolved, `bests` in
+  `buildStartConfig`), `best.test.ts` (+3, `startBestsOf`), `boards.test.ts` (new, 3),
+  `leaderboard-panel.test.tsx` (new, 3: no switch for one board, buttons in order with the
+  default pressed, Turkish titles and the board in the list's name), `catalog.test.ts` (+1: the
+  fixture's two boards).
+- `firebase/tests`: `leaderboards.test.ts` (+7: a run on its own pair with the session's board,
+  bests and ranks per board, default / unknown / null ids, malformed ids refused without claiming
+  the session, practice off every board, the weekly job archives `<season>_endless`, merge,
+  rename, sync count and deletion on every board), `moderation.test.ts` (+2: approval onto the
+  flag's board, `board-gone`), `firestore.test.ts` (+2: mode-board documents, entries, queries
+  and archives readable but not writable; other ids refused).
+- Full runs: shared 165, adapter 33, themes 22, web 721, firebase 272 passed (3 skipped, the live-trigger variants). `pnpm format:check`, `pnpm typecheck` and `pnpm --filter @ayvago/web build` pass.
+
+Checks: end to end on `next start` against the emulators with the fixture game: `GHA_START` gave
+`bests: {"classic":null,"endless":null}`, "End on Endless" scored on `season_endless` /
+`all_endless` with "Endless: #6 this week" in the toolbar, the game's Leaderboard button switched
+the panel to Endless, and the next `GHA_START` gave `{"classic":null,"endless":50}`. Screenshots of
+the game page panel (Classic and Endless) and the full page (Endless, with last week's Endless
+list), desktop 1366 px and a 360 px phone, in Minimal light and dark, Cartoon and Arcade, Turkish
+on the phone in Cartoon.
+
+Still open: ⏳ the studio's part (adapter 2.9, `boards` for Last Convoy and Putt Park, `board` in
+`endGame`), then the catalog sync. No cross-game player ranking exists yet; when one comes it
+should read the default boards (ADR 0032 §6).
+

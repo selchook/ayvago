@@ -1,14 +1,16 @@
 'use client';
 
+import { boardDocKey, gameModes, type ModeBoard, type ModeId } from '@ayvago/shared';
 import { useEffect, useState } from 'react';
 import { firebaseEnabled, loadAuth, loadFirestore } from '@/lib/firebase/client';
-import { bestForStart, entryScore } from './best';
+import { bestForStart, entryScore, startBestsOf, type StartBests } from './best';
 
-// Firestore side of the server best (best.ts holds the rules): one read for GHA_START and a live
-// view for the game toolbar. Leaderboard entries are public, so no rule change is needed.
+// Firestore side of the server best (best.ts holds the rules): one read for GHA_START (one per
+// board for a game with mode boards) and a live view for the game toolbar. Leaderboard entries
+// are public, so no rule change is needed.
 
-const entryPath = (gameId: string, uid: string) =>
-  ['leaderboards', gameId, 'boards', 'all', 'entries', uid] as const;
+const entryPath = (gameId: string, uid: string, mode: ModeId = null) =>
+  ['leaderboards', gameId, 'boards', boardDocKey('all', mode), 'entries', uid] as const;
 
 async function currentUid(): Promise<string | null> {
   const auth = await loadAuth();
@@ -16,19 +18,26 @@ async function currentUid(): Promise<string | null> {
   return auth.currentUser?.uid ?? null;
 }
 
-/** Reads the player's all-time best for a game (one document read). */
-async function readServerBest(gameId: string, uid: string): Promise<number | null> {
+/** Reads the player's all-time best on one board of a game (one document read). */
+async function readServerBest(gameId: string, uid: string, mode: ModeId): Promise<number | null> {
   const [db, { doc, getDoc }] = await Promise.all([loadFirestore(), import('firebase/firestore')]);
-  return entryScore((await getDoc(doc(db, ...entryPath(gameId, uid)))).data());
+  return entryScore((await getDoc(doc(db, ...entryPath(gameId, uid, mode)))).data());
 }
 
-/** The player's server best for GHA_START; see bestForStart for the three outcomes. */
-export function startBest(gameId: string): Promise<number | null | undefined> {
-  return bestForStart({
+/**
+ * The player's server best for GHA_START (see bestForStart for the three outcomes) and, for a
+ * game with mode boards (protocol 2.9), the best on each board, read side by side.
+ */
+export async function startBests(
+  gameId: string,
+  boards: readonly Pick<ModeBoard, 'id'>[] | undefined,
+): Promise<StartBests> {
+  const values = await bestForStart({
     enabled: firebaseEnabled,
     uid: currentUid,
-    read: (uid) => readServerBest(gameId, uid),
+    read: (uid) => Promise.all(gameModes(boards).map((mode) => readServerBest(gameId, uid, mode))),
   });
+  return startBestsOf(values, boards);
 }
 
 /**

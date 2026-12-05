@@ -1,4 +1,4 @@
-import { isCharacterId, type CharacterId, type TableSettings } from '@ayvago/shared';
+import { isCharacterId, MODE_BOARD_ID, type CharacterId, type TableSettings } from '@ayvago/shared';
 import type { ColorMode, ThemeId } from '@ayvago/themes';
 
 // Platform side of the game SDK protocol (v1-compatible GHA_* messages, protocol 2).
@@ -24,6 +24,11 @@ export type GameMessage =
       won: boolean | null;
       difficulty: Difficulty;
       continues: 0 | 1;
+      /**
+       * Protocol 2.9: the mode board the game named (a well-formed id, not yet checked against
+       * the game's `boards`: resolveModeBoard does that). Absent: the default board.
+       */
+      board?: string;
     }
   | { type: 'moveOut'; data: unknown }
   | { type: 'openLeaderboard' }
@@ -61,6 +66,11 @@ export type StartConfig = {
    * a failed or slow read): the game then keeps its own stored best.
    */
   best?: number | null;
+  /**
+   * Protocol 2.9, games with mode boards only: the player's best on each board by board id
+   * (`null`: no score there). Absent when unknown, like `best`.
+   */
+  bests?: Record<string, number | null>;
   theme: ThemeId;
   colorMode: ColorMode;
   tokens: Record<string, string>;
@@ -149,6 +159,10 @@ export function parseGameMessage(data: unknown): GameMessage | null {
         difficulty: msg.difficulty === 'easy' ? 'easy' : 'normal',
         // One rewarded-ad continue at most (protocol 2.8); finishSession checks it again.
         continues: msg.continues === 1 ? 1 : 0,
+        // The mode board (protocol 2.9); finishSession checks it against the catalog again.
+        ...(typeof msg.board === 'string' && MODE_BOARD_ID.test(msg.board)
+          ? { board: msg.board }
+          : {}),
       };
     case 'GHA_MOVE_OUT':
       return { type: 'moveOut', data: msg.data };
@@ -206,11 +220,18 @@ export function buildStartConfig(
      * when unknown (left out). Non-finite numbers count as unknown.
      */
     best?: number | null;
+    /** The player's best per mode board (protocol 2.9); non-finite values are left out. */
+    bests?: Record<string, number | null>;
   },
   /** An online match: the seat in the room (host = player 0) and the opponent's name. */
   match?: MatchSeat,
 ): StartConfig {
-  const { character, best, ...rest } = options;
+  const { character, best, bests, ...rest } = options;
+  const boardBests = Object.entries(bests ?? {}).filter(
+    ([id, value]) =>
+      MODE_BOARD_ID.test(id) &&
+      (value === null || (typeof value === 'number' && Number.isFinite(value))),
+  );
   const table = match?.table;
   // At a two-seat table (docs/adr/0026) the other seat is the opponent, as in a room: games
   // written for rooms read `peerName` and `peerCharacter`.
@@ -253,6 +274,7 @@ export function buildStartConfig(
     ...seat,
     ...(isCharacterId(character) ? { character } : {}),
     ...(best === null || (typeof best === 'number' && Number.isFinite(best)) ? { best } : {}),
+    ...(boardBests.length > 0 ? { bests: Object.fromEntries(boardBests) } : {}),
     protocol: PROTOCOL_VERSION,
     ...rest,
   };

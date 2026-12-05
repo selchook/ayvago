@@ -2,7 +2,12 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { isBetterScore } from '../../../packages/shared/src/leaderboard';
+import {
+  isBetterScore,
+  resolveModeBoard,
+  type ModeId,
+} from '../../../packages/shared/src/leaderboard';
+import { MODE_BOARD_ID } from '../../../packages/shared/src/manifest';
 import { db } from './admin';
 import { requirePlayer } from './appcheck';
 import { fail } from './errors';
@@ -149,6 +154,11 @@ export type FinishResult =
   | { status: 'flagged' }
   | {
       status: 'recorded';
+      /**
+       * The mode board the score went to (protocol 2.9, docs/adr/0032-mode-boards.md); absent
+       * for the game's default board. `boards` describes that board's weekly and all-time pair.
+       */
+      board?: string;
       boards: Record<
         'season' | 'all',
         {
@@ -227,9 +237,11 @@ export function judgeRun(options: {
 }
 
 /**
- * finishSession({ sessionId, token, score, durationMs, continues, practice? }) → FinishResult.
- * `practice: true` marks a run played on Easy (protocol 2.6): it goes through the same checks,
- * then earns reduced progress and no board (docs/adr/0018-difficulty-easy-is-practice.md).
+ * finishSession({ sessionId, token, score, durationMs, continues, practice?, board? }) →
+ * FinishResult. `practice: true` marks a run played on Easy (protocol 2.6): it goes through the
+ * same checks, then earns reduced progress and no board (docs/adr/0018-difficulty-easy-is-practice.md).
+ * `board` is the mode board the game named (protocol 2.9, docs/adr/0032-mode-boards.md): checked
+ * against the game's catalog entry; an id the game does not list is its default board.
  */
 export async function finishSession(request: CallableRequest<unknown>): Promise<FinishResult> {
   const caller = await requirePlayer(request);
@@ -237,6 +249,7 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
   const { sessionId, token, score, durationMs } = data;
   const continues = data.continues ?? 0;
   const practice = data.practice ?? false;
+  const board = data.board ?? null;
   if (typeof sessionId !== 'string' || !SESSION_ID.test(sessionId)) {
     throw fail('invalid-argument', 'session');
   }
@@ -249,6 +262,9 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
   }
   if (continues !== 0 && continues !== 1) throw fail('invalid-argument', 'continues');
   if (typeof practice !== 'boolean') throw fail('invalid-argument', 'practice');
+  if (board !== null && (typeof board !== 'string' || !MODE_BOARD_ID.test(board))) {
+    throw fail('invalid-argument', 'board');
+  }
 
   const now = Date.now();
   const sessionRef = db().doc(`sessions/${sessionId}`);
@@ -266,6 +282,11 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
 
   const serverMs = now - (session.startedAt as Timestamp).toMillis();
   const game = leaderboardGame(session.gameId as string);
+  // The run's board: a mode board the game lists, else its default board (null).
+  const mode: ModeId = game ? resolveModeBoard(game.boards, board) : null;
+  if (game && board !== null && mode === null && board !== game.boards[0]?.id) {
+    logger.info('Unknown board, default board used', { sessionId, gameId: game.gameId, board });
+  }
   const close = (fields: Record<string, unknown>) =>
     sessionRef.update({
       score,
@@ -273,6 +294,7 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
       serverDurationMs: serverMs,
       continues,
       ...(practice ? { practice: true } : {}),
+      ...(mode ? { board: mode } : {}),
       ...fields,
     });
 
@@ -287,7 +309,8 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
   // Every finished run counts as play time, whatever happens to its score.
   await countFinish(caller.uid, game.gameId, serverMs, now);
 
-  const allTime = await boardRef(game.gameId, 'all').get();
+  // The outlier check compares with the #1 of the run's own all-time board.
+  const allTime = await boardRef(game.gameId, 'all', mode).get();
   const top = (allTime.get('top') as { score: number }[] | undefined) ?? [];
   const verdict = judgeRun({
     game,
@@ -322,6 +345,8 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
         durationMs,
         serverDurationMs: serverMs,
         continued: continues > 0,
+        // Approving the flag puts the score on this board (moderation.ts).
+        ...(mode ? { board: mode } : {}),
         reasons: verdict.flags,
         status: 'pending',
         achievedAt: Timestamp.fromMillis(now),
@@ -332,6 +357,7 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
       sessionId,
       gameId: game.gameId,
       flags: verdict.flags,
+      ...(mode ? { board: mode } : {}),
     });
     return { status: 'flagged' };
   }
@@ -355,6 +381,8 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
     continued: continues > 0,
     sessionId,
     now,
+    mode,
+    // XP bonuses and achievements read the run's own board (docs/adr/0032-mode-boards.md).
     hook: awardProgress({
       uid: caller.uid,
       game,
@@ -371,7 +399,8 @@ export async function finishSession(request: CallableRequest<unknown>): Promise<
   await refreshOnLevelUp(caller.uid, progress);
   return {
     status: 'recorded',
-    boards: await describeBoards(game, outcomes, score, now),
+    ...(mode ? { board: mode } : {}),
+    boards: await describeBoards(game, mode, outcomes, score, now),
     progress,
   };
 }
@@ -398,6 +427,7 @@ async function refreshOnLevelUp(uid: string, progress: ProgressResult) {
 
 async function describeBoards(
   game: LeaderboardGame,
+  mode: ModeId,
   outcomes: Awaited<ReturnType<typeof applyScore>>,
   score: number,
   now: number,
@@ -412,13 +442,14 @@ async function describeBoards(
         outcome.best,
         outcome.achievedAt,
         now,
+        mode,
       );
       // The player's new entry now sits above their old score, so the old rank counts it once.
       const previousRank =
         outcome.improved &&
         outcome.previous !== null &&
         isBetterScore(score, outcome.previous, order)
-          ? (await rankOf(game.gameId, outcome.board, order, outcome.previous, now, now)) - 1
+          ? (await rankOf(game.gameId, outcome.board, order, outcome.previous, now, now, mode)) - 1
           : null;
       return [
         outcome.board,

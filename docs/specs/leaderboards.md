@@ -1,6 +1,6 @@
 # Spec — Leaderboards
 
-- Status: Implemented in part (2026-10-26) — see §12
+- Status: Implemented in part (2026-10-26; mode boards 2026-12-05) — see §12
 - Related: [Roadmap §5.3 and §7](../plan/roadmap.md), [Phase 2 plan](../plan/phase-2.md), [ADR 0006](../adr/0006-score-sessions.md), [Accounts](accounts.md), [Game manifest schema](../../packages/shared/src/manifest.ts)
 
 ## 1. Goals
@@ -20,7 +20,7 @@ CrazyGames runs **weekly seasons (Monday to Monday, reset at 09:00 UTC)**, ranks
 | **Weekly season** (default tab) | Monday 09:00 UTC → next Monday 09:00 UTC (12:00 in Turkey) | Automatic; the final standings are archived |
 | **All-time** | Since launch | Never (an admin can reset after a game update that changes scoring) |
 
-- One primary board per game, defined by `scoring` in `ayvago.json`. Multiple boards (modes, difficulties) are a later extension (`boards[]` in the manifest).
+- One primary board per game, defined by `scoring` in `ayvago.json`. A game whose modes have scores that cannot be compared may list 2–4 **mode boards** (`boards[]` in the manifest, slice 5.62, [ADR 0032](../adr/0032-mode-boards.md)): each gets its own weekly and all-time pair; the first is the default board. Difficulties are not boards: Easy runs are practice ([ADR 0018](../adr/0018-difficulty-easy-is-practice.md)).
 - A daily board is not shipped at launch; it can be enabled per game later behind a flag.
 - Season key format: `s-2026-W42` (ISO week of the season start).
 
@@ -97,6 +97,7 @@ A scheduled function runs every Monday at 09:00 UTC:
 | `leaderboards/{gameId}/boards/{boardKey}` | `boardKey` = `season` or `all`; `periodKey`, `top: [{ uid, username, avatarId, isGuest, level, characterId, score, achievedAt, continued }]` (100; `level` and `characterId` since slice 5.40), `updatedAt` |
 | `leaderboards/{gameId}/boards/{boardKey}/entries/{uid}` | `score`, `achievedAt`, `country`, `sessionId`, `continued`, `flagged`, `periodKey` |
 | `leaderboards/{gameId}/seasons/{seasonKey}` | Archived top 100 per scope + reward list |
+| `…/boards/{season\|all}_{boardId}`, `…/seasons/{seasonKey}_{boardId}` | The same documents for a mode board other than the game's first (slice 5.62, [ADR 0032](../adr/0032-mode-boards.md)); the default board keeps the keys above |
 
 - **Rank:** `entries.where('periodKey','==',k).where('score','>',mine).count()` (`<` for `asc`) + 1; country rank adds `where('country','==',c)`. Composite indexes declared in `firestore.indexes.json`.
 - **Neighbors:** two small range queries around the player's score.
@@ -173,3 +174,11 @@ Shipped in Phase 2 slice 2.1 ([plan](../plan/phase-2.md)):
   - **Kept fresh.** A level-up in `finishSession` (ranked or practice) refreshes every row the player holds on every game (`refreshPlayerRows`), as does a guest merge; the web app calls `syncLeaderboardProfile` after an avatar or character change. A level rises at most 98 times per player, so this stays rare and bounded; a failed refresh is logged and the run stands.
   - **Old rows are not backfilled.** A row written before the slice has no `level` and no `characterId`: it shows no level tag and the avatar, until the player's next improved score, level-up or profile change rewrites it. The weekly boards renew every Monday anyway.
   - **UI.** Each row shows the player's character portrait (else the avatar) and a "Lv 12" / "Sv 12" tag. Ranks 1–3 get gold, silver and bronze in the game page panel, the full page and last week's list; the full page opens with a podium of the top three. A "Your standing" card under the board shows the player's rank, best score and the gap to the next rank up ("3,211 points to #11"; "faster" / "lower" for lower-is-better games), "You hold first place!" at the top, or a nudge to play when they have no score there. The gap comes from the cached top list; a player beyond it costs one extra query for the nearest better score (index `periodKey` + `score` descending added for lower-is-better games). Pure logic: `apps/web/lib/leaderboard/standing.ts`.
+- **Mode boards (Phase 5 slice 5.62, [ADR 0032](../adr/0032-mode-boards.md), protocol 2.9):**
+  - **Manifest.** Optional `boards`: 2–4 `{ id, title: { en, tr? } }` in display order, ids `[a-z0-9-]{1,24}` and unique; the first is the default board. All boards share the game's `scoring`. Games without `boards` are unchanged.
+  - **Protocol.** `GHA_END` carries `board?: string` (adapter 2.9.0, `endGame({ ..., board })`); the bridge keeps a well-formed id and the game page resolves it against the catalog (`resolveModeBoard`): missing, unknown or the first board's id → the default board. `finishSession({ ..., board? })` refuses a malformed id (`board`) and resolves it again on the server. `GHA_START` carries `config.bests` (every board's best by id, `null` for none) beside `best` (the default board's) for games with boards.
+  - **Storage.** The default board keeps `boards/season`, `boards/all` and `seasons/{seasonKey}` (no migration); another board `m` uses `boards/season_m`, `boards/all_m` (with `entries/{uid}`) and `seasons/{seasonKey}_m`. Weekly close, guest merge, name and level sync, account deletion, ban and the progress reset cover every board. The rules allow reading only those ids.
+  - **Sessions and review.** The session and a flagged run's `scoreFlags/` document record the board; approval writes that board, and a board the game no longer lists is rejected (`board-gone`). The outlier check uses the run's own board's #1. The recorded result names the board (`board`).
+  - **What counts.** Play stats, play time and per-run XP: every run. Board-based XP bonuses and achievements (personal best, weekly top 10, champion), the toolbar's "Personal best!" and rank: the run's own board (a mode board's rank says its name). The toolbar's best before a run, `GHA_START.best` and the browser's local best: the default board. Practice runs: no board.
+  - **UI.** The game page panel and the full leaderboard page show one button per board (localized titles) above the weekly / all-time tabs; last week's list follows the chosen board; `GHA_OPEN_LEADERBOARD` after a mode-board run selects that board.
+

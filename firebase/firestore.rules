@@ -133,15 +133,20 @@ service cloud.firestore {
 
     // Leaderboards are public and written by Cloud Functions only (finishSession). Entries hold
     // accepted scores only (flagged ones wait in scoreFlags/), so anyone may read them, e.g. to
-    // count a player's rank. Spec: docs/specs/leaderboards.md §9.
+    // count a player's rank. Spec: docs/specs/leaderboards.md §9. Board and archive ids are the
+    // default board's (`season`, `all`, a season key) or a mode board's, with `_<board id>` added
+    // (docs/adr/0032-mode-boards.md); nothing else under leaderboards/ is readable.
+    function isBoardKey(board) {
+      return board.matches('^(season|all)(_[a-z0-9-]{1,24})?$');
+    }
     match /leaderboards/{gameId}/boards/{board} {
-      allow read: if true;
+      allow read: if isBoardKey(board);
       match /entries/{uid} {
-        allow read: if true;
+        allow read: if isBoardKey(board);
       }
     }
     match /leaderboards/{gameId}/seasons/{season} {
-      allow read: if true;
+      allow read: if season.matches('^s-[0-9]{4}-W[0-9]{2}(_[a-z0-9-]{1,24})?$');
     }
 
     // Vote counters and ranking scores are public; votes are written through castVote only, and

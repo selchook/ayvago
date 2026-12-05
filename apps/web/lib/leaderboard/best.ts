@@ -1,4 +1,4 @@
-import { ALL_TIME_PERIOD } from '@ayvago/shared';
+import { ALL_TIME_PERIOD, type ModeBoard } from '@ayvago/shared';
 import type { BoardResult } from './session';
 
 // The player's best score on the server (docs/adr/0017-server-best-and-fresh-start.md), pure
@@ -36,12 +36,12 @@ export function within<T>(promise: Promise<T>, ms: number): Promise<T | undefine
   });
 }
 
-export type StartBestSources = {
+export type StartBestSources<T = number | null> = {
   enabled(): boolean;
   /** The signed-in uid once the auth state is known; null when nobody is signed in. */
   uid(): Promise<string | null>;
-  /** The player's stored best, null when they have none. */
-  read(uid: string): Promise<number | null>;
+  /** The player's stored best, null when they have none (or, for mode boards, every board's). */
+  read(uid: string): Promise<T>;
 };
 
 /**
@@ -51,16 +51,38 @@ export type StartBestSources = {
  * - undefined: Firebase is off, or the read failed or took longer than `timeoutMs`, so the game
  *   keeps its own value.
  */
-export function bestForStart(
-  sources: StartBestSources,
+export function bestForStart<T = number | null>(
+  sources: StartBestSources<T>,
   timeoutMs = START_BEST_TIMEOUT_MS,
-): Promise<number | null | undefined> {
+): Promise<T | null | undefined> {
   if (!sources.enabled()) return Promise.resolve(undefined);
   const lookup = (async () => {
     const uid = await sources.uid();
     return uid ? sources.read(uid) : null;
   })();
   return within(lookup, timeoutMs);
+}
+
+/** GHA_START's `best` and, for a game with mode boards (protocol 2.9), `bests`. */
+export type StartBests = { best: number | null | undefined; bests?: Record<string, number | null> };
+
+/**
+ * Builds StartBests from the bests read for every board in the game's order (`boards`; one value
+ * for a game without boards): unknown stays unknown, nobody signed in is null on every board.
+ */
+export function startBestsOf(
+  values: readonly (number | null)[] | null | undefined,
+  boards: readonly Pick<ModeBoard, 'id'>[] | undefined,
+): StartBests {
+  if (values === undefined) return { best: undefined };
+  const best = values === null ? null : (values[0] ?? null);
+  if (!boards || boards.length < 2) return { best };
+  return {
+    best,
+    bests: Object.fromEntries(
+      boards.map((board, i) => [board.id, values === null ? null : (values[i] ?? null)]),
+    ),
+  };
 }
 
 /**

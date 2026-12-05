@@ -37,6 +37,78 @@
   outline-offset: -2px;
 }
 
+/* Mode boards (slice 5.62): one pill per board above the period tabs, the board shown filled. */
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.mode {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing),
+    color var(--motion-fast) var(--easing);
+}
+
+.mode:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.mode[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.mode:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+[data-theme='cartoon'] .modes {
+  box-shadow: 0 3px 0 var(--border);
+}
+
+[data-theme='arcade'] .modes,
+[data-theme='arcade'] .mode {
+  border-radius: 0;
+}
+
+[data-theme='arcade'] .modes {
+  border: 3px solid var(--border);
+  box-shadow: 0 4px 0 var(--border);
+}
+
+[data-theme='arcade'] .mode {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode {
+    transition: none;
+  }
+}
+
 .countdown,
 .note {
   margin: 0;

@@ -1,6 +1,12 @@
 'use client';
 
-import { readCharacterId, type BoardKey, type BoardRow, type CharacterId } from '@ayvago/shared';
+import {
+  readCharacterId,
+  type BoardKey,
+  type BoardRow,
+  type CharacterId,
+  type ModeId,
+} from '@ayvago/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { PlayerFace } from '@/components/lobby/player-face';
 import { formatScore, type ScoreFormat } from '@/lib/format';
@@ -24,6 +30,8 @@ export type StandingPlayer = {
 export function StandingCard(props: {
   gameId: string;
   board: BoardKey;
+  /** The mode board (docs/adr/0032-mode-boards.md); null or absent: the default board. */
+  mode?: ModeId;
   order: 'asc' | 'desc';
   scoreFormat: ScoreFormat;
   top: readonly BoardRow[];
@@ -32,7 +40,7 @@ export function StandingCard(props: {
   /** The signed-in player's own card, from their profile (fresher than any row). */
   player: StandingPlayer | null;
 }) {
-  const { gameId, board, order, scoreFormat, top, standing, player } = props;
+  const { gameId, board, mode = null, order, scoreFormat, top, standing, player } = props;
   const t = useTranslations('leaderboard.standing');
   const locale = useLocale();
   const first = standing ? nextRank(top, standing, order) : null;
@@ -43,6 +51,7 @@ export function StandingCard(props: {
     standing?.score ?? null,
     order,
     first?.kind === 'unknown',
+    mode,
   );
 
   if (standing === undefined) return null;

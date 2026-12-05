@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  boardDocKey,
   calibrationEndsAt,
+  gameModes,
+  resolveModeBoard,
+  seasonArchiveKey,
   previousSeasonKey,
   rankInTop,
   rowCharacter,
@@ -82,5 +86,37 @@ describe('row level and character (slice 5.40)', () => {
     expect(rowCharacter({ characterId: null })).toBeNull();
     // A retired id reads as no choice, like everywhere else.
     expect(rowCharacter({ characterId: 'alien-green' } as never)).toBeNull();
+  });
+});
+
+describe('mode boards (slice 5.62)', () => {
+  const boards = [{ id: 'campaign' }, { id: 'last-stand' }, { id: 'daily' }];
+
+  it('keeps the default board in the documents it always had', () => {
+    expect(boardDocKey('season')).toBe('season');
+    expect(boardDocKey('all', null)).toBe('all');
+    expect(seasonArchiveKey('s-2026-W49')).toBe('s-2026-W49');
+  });
+
+  it('gives every other board its own documents beside them', () => {
+    expect(boardDocKey('season', 'last-stand')).toBe('season_last-stand');
+    expect(boardDocKey('all', 'last-stand')).toBe('all_last-stand');
+    expect(seasonArchiveKey('s-2026-W49', 'last-stand')).toBe('s-2026-W49_last-stand');
+  });
+
+  it('lists the default board first, as null', () => {
+    expect(gameModes(undefined)).toEqual([null]);
+    expect(gameModes(boards)).toEqual([null, 'last-stand', 'daily']);
+  });
+
+  it('reads a missing, unknown or default board as the default board', () => {
+    expect(resolveModeBoard(boards, 'last-stand')).toBe('last-stand');
+    expect(resolveModeBoard(boards, 'daily')).toBe('daily');
+    expect(resolveModeBoard(boards, 'campaign')).toBeNull();
+    expect(resolveModeBoard(boards, undefined)).toBeNull();
+    expect(resolveModeBoard(boards, 'hard')).toBeNull();
+    expect(resolveModeBoard(boards, 7)).toBeNull();
+    // A game without boards has only its default board, whatever it sends.
+    expect(resolveModeBoard(undefined, 'last-stand')).toBeNull();
   });
 });

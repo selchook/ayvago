@@ -530,12 +530,141 @@ describe('player rows: level and character (slice 5.40)', () => {
   });
 });
 
+describe('mode boards (slice 5.62)', () => {
+  // The fixture game lists two boards: Classic (the default) and Endless.
+  const ENDLESS_SEASON = `leaderboards/${GAME}/boards/season_endless`;
+  const ENDLESS_ALL = `leaderboards/${GAME}/boards/all_endless`;
+
+  it("puts a run on its own board's weekly and all-time pair", async () => {
+    const player = await guest({ username: 'Ayla' });
+    const session = await start(player);
+    await age(session, 60_000);
+    const result = await player.call<Record<string, unknown>>('finishSession', {
+      ...session,
+      score: 700,
+      durationMs: 60_000,
+      continues: 0,
+      board: 'endless',
+    });
+    expect(result).toMatchObject({
+      status: 'recorded',
+      board: 'endless',
+      boards: {
+        season: { improved: true, best: 700, previous: null, rank: 1, previousRank: null },
+        all: { improved: true, best: 700, previous: null, rank: 1, previousRank: null },
+      },
+    });
+    for (const path of [ENDLESS_SEASON, ENDLESS_ALL]) {
+      expect((await top(path)).map((row) => [row.username, row.score])).toEqual([['Ayla', 700]]);
+    }
+    expect(await read(`${ENDLESS_ALL}/entries/${player.uid}`)).toMatchObject({ score: 700 });
+    // The default board's documents stay as they were.
+    expect(await read(SEASON)).toBeUndefined();
+    expect(await read(ALL)).toBeUndefined();
+    expect(await read(`sessions/${session.sessionId}`)).toMatchObject({
+      status: 'finished',
+      board: 'endless',
+    });
+  });
+
+  it('keeps a best and a rank per board', async () => {
+    const ayla = await guest({ username: 'Ayla' });
+    const bora = await guest({ username: 'Bora' });
+    await play(ayla, 5000);
+    await play(bora, 9000, 60, { board: 'endless' });
+    const endless = await play(ayla, 300, 60, { board: 'endless' });
+    // A first score on Endless: no previous best there, whatever Classic holds.
+    expect(endless).toMatchObject({
+      board: 'endless',
+      boards: { all: { improved: true, best: 300, previous: null, rank: 2 } },
+    });
+    const classic = await play(ayla, 4000);
+    expect(classic).not.toHaveProperty('board');
+    expect(classic).toMatchObject({ boards: { all: { improved: false, best: 5000, rank: 1 } } });
+    expect((await top(ALL)).map((row) => row.score)).toEqual([5000]);
+    expect((await top(ENDLESS_ALL)).map((row) => [row.username, row.score])).toEqual([
+      ['Bora', 9000],
+      ['Ayla', 300],
+    ]);
+  });
+
+  it('reads a missing, default or unknown board as the default board', async () => {
+    const player = await guest();
+    await play(player, 100, 60, { board: 'classic' });
+    await play(player, 200, 60, { board: 'hard' });
+    await play(player, 300, 60, { board: null });
+    expect((await top(ALL)).map((row) => row.score)).toEqual([300]);
+    expect(await read(ENDLESS_ALL)).toBeUndefined();
+  });
+
+  it('refuses a malformed board id', async () => {
+    const player = await guest();
+    for (const board of ['Endless', 'end less', 'a'.repeat(25), 5, { id: 'endless' }]) {
+      const session = await start(player);
+      await age(session, 60_000);
+      const finish = player.call('finishSession', {
+        ...session,
+        score: 10,
+        durationMs: 60_000,
+        board,
+      });
+      expect(await outcome(finish)).toBe('board');
+      // Nothing was claimed: the session can still be finished.
+      expect(await read(`sessions/${session.sessionId}`)).toMatchObject({ status: 'open' });
+    }
+  });
+
+  it('keeps practice runs off every board', async () => {
+    const player = await guest();
+    const result = await play(player, 400, 60, { board: 'endless', practice: true });
+    expect(result).toMatchObject({ status: 'practice' });
+    expect(await read(ENDLESS_ALL)).toBeUndefined();
+  });
+
+  it('archives and resets mode boards with the weekly job', async () => {
+    const old = previousSeasonKey(Date.now());
+    await write(ENDLESS_SEASON, { periodKey: old, order: 'desc', top: [{ uid: 'x', score: 9 }] });
+    await write(`${ENDLESS_SEASON}/entries/x`, { score: 9, periodKey: old });
+    expect(await closeSeasons()).toBe(1);
+    expect(await read(`leaderboards/${GAME}/seasons/${old}_endless`)).toMatchObject({
+      top: [{ uid: 'x' }],
+    });
+    expect(await read(`leaderboards/${GAME}/seasons/${old}`)).toBeUndefined();
+    expect(await read(ENDLESS_SEASON)).toMatchObject({ periodKey: seasonKey(Date.now()), top: [] });
+    expect(await read(`${ENDLESS_SEASON}/entries/x`)).toBeUndefined();
+  });
+
+  it("follow the player's profile, merge and deletion on every board", async () => {
+    const ayla = await registered('ayla@example.com', { username: 'Ayla' });
+    await play(ayla, 300, 60, { board: 'endless' });
+    const player = await guest({ username: 'GuestFox' });
+    await play(player, 800, 60, { board: 'endless' });
+    await play(player, 50);
+    await ayla.call('mergeGuestAccount', { guestIdToken: await player.user.getIdToken() });
+    expect((await top(ENDLESS_ALL)).map((row) => [row.uid, row.username, row.score])).toEqual([
+      [ayla.uid, 'Ayla', 800],
+    ]);
+    expect((await top(ALL)).map((row) => [row.uid, row.score])).toEqual([[ayla.uid, 50]]);
+
+    await ayla.call('reserveUsername', { username: 'NewName' });
+    expect((await top(ENDLESS_SEASON))[0]).toMatchObject({ uid: ayla.uid, username: 'NewName' });
+    // Two boards on Classic, two on Endless.
+    await expect(ayla.call('syncLeaderboardProfile', {})).resolves.toEqual({ boards: 4 });
+
+    await ayla.call('deleteMyData', {});
+    expect(await top(ENDLESS_ALL)).toEqual([]);
+    expect(await read(`${ENDLESS_ALL}/entries/${ayla.uid}`)).toBeUndefined();
+  });
+});
+
 describe('judgeRun', () => {
   const game: LeaderboardGame = {
     gameId: 'g',
     slug: 'g',
     categories: ['arcade'],
     calibrationEndsAt: 0,
+    boards: [],
+    modes: [null],
     scoring: {
       metric: 'points',
       order: 'desc',

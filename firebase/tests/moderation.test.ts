@@ -60,6 +60,40 @@ describe('reviewScoreFlag', () => {
     );
   });
 
+  it('approves a flagged mode-board score onto that board (slice 5.62)', async () => {
+    const boss = await admin();
+    const player = await guest({ username: 'Lucky' });
+    const session = await start(player);
+    await age(session, 60_000);
+    await player.call('finishSession', {
+      ...session,
+      score: 600,
+      durationMs: 600_000,
+      board: 'endless',
+    });
+    const id = session.sessionId;
+    expect(await read(`scoreFlags/${id}`)).toMatchObject({ status: 'pending', board: 'endless' });
+    await boss.call('reviewScoreFlag', { sessionId: id, action: 'approve' });
+    expect(await topScores(`${ALL}_endless`)).toEqual([600]);
+    expect(await topScores(`${SEASON}_endless`)).toEqual([600]);
+    expect(await read(ALL)).toBeUndefined();
+  });
+
+  it('rejects a flag whose mode board the game no longer lists', async () => {
+    const boss = await admin();
+    const player = await guest();
+    const id = await flaggedRun(player, 500);
+    await write(`scoreFlags/${id}`, { board: 'retired' }, true);
+    await expect(
+      boss.call('reviewScoreFlag', { sessionId: id, action: 'approve' }),
+    ).resolves.toEqual({ status: 'rejected' });
+    expect(await read(`scoreFlags/${id}`)).toMatchObject({
+      status: 'rejected',
+      note: 'board-gone',
+    });
+    expect(await read(ALL)).toBeUndefined();
+  });
+
   it('puts an approved score from an earlier week on the all-time board only', async () => {
     const boss = await admin();
     const player = await guest();

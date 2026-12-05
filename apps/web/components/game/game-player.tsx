@@ -1,6 +1,6 @@
 'use client';
 
-import type { Locale } from '@ayvago/shared';
+import { resolveModeBoard, type Locale, type ModeId } from '@ayvago/shared';
 import { gameTokens } from '@ayvago/themes';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,8 +24,14 @@ import {
 } from '@/lib/orientation';
 import { useIsPhone } from '@/lib/use-is-phone';
 import { applyProgress, chosenCharacter, ensureGuest, useAccount } from '@/lib/account/store';
-import { isPersonalBest } from '@/lib/leaderboard/best';
-import { startBest, useServerBest } from '@/lib/leaderboard/server-best';
+import { isPersonalBest, type StartBests } from '@/lib/leaderboard/best';
+import {
+  modeTitle,
+  SHOW_BOARD_EVENT,
+  type BoardChoice,
+  type ShowBoardDetail,
+} from '@/lib/leaderboard/boards';
+import { startBests, useServerBest } from '@/lib/leaderboard/server-best';
 import { beginRun, type Run, type RunResult } from '@/lib/leaderboard/session';
 import { recordBestScore, recordPlay, useBestScore } from '@/lib/library';
 import { useSiteActivity } from '@/lib/presence/use-site-presence';
@@ -74,6 +80,11 @@ export type GamePlayerProps = {
   orientation: 'portrait' | 'landscape' | 'any';
   scoreOrder: 'asc' | 'desc';
   scoreFormat: ScoreFormat;
+  /**
+   * The game's mode boards (docs/adr/0032-mode-boards.md), titles in the page locale; empty or
+   * absent for a game with one board.
+   */
+  boards?: BoardChoice[];
   cover: React.ReactNode;
   /** Online match: no cover (the room page already asked), no score runs, moves relayed. */
   match?: MatchBinding;
@@ -83,6 +94,13 @@ export function GamePlayer(props: GamePlayerProps) {
   const { slug, gameId, title, entry, comingSoon, orientation, scoreOrder, scoreFormat, cover } =
     props;
   const match = props.match;
+  // Read inside the message handler; a ref keeps the handler from re-subscribing.
+  const boardsRef = useRef<BoardChoice[]>(props.boards ?? []);
+  useEffect(() => {
+    boardsRef.current = props.boards ?? [];
+  }, [props.boards]);
+  // The mode board of the last finished run: GHA_OPEN_LEADERBOARD shows that board.
+  const lastBoardRef = useRef<ModeId>(null);
   const t = useTranslations();
   const locale = useLocale();
   const gameOrigin = useMemo(() => originOf(entry), [entry]);
@@ -150,9 +168,12 @@ export function GamePlayer(props: GamePlayerProps) {
     const target = frameRef.current?.contentWindow;
     // The player's character (protocol 2.2): the seat's in a match, else the profile's choice.
     const character = match ? Promise.resolve(match.character) : chosenCharacter();
-    // The player's server best (protocol 2.4), solo runs only: online rounds are not ranked.
-    // Both reads have their own short timeout and run side by side.
-    const best = match ? Promise.resolve(undefined) : startBest(gameId);
+    // The player's server best (protocol 2.4) and, for a game with mode boards, every board's
+    // (protocol 2.9); solo runs only: online rounds are not ranked. Both reads have their own
+    // short timeout and run side by side.
+    const best: Promise<StartBests> = match
+      ? Promise.resolve({ best: undefined })
+      : startBests(gameId, boardsRef.current);
     // Ads (docs/adr/0023): true only when a rewarded ad can be served now; false at once while
     // ads are off, and always in online matches.
     const ads = adManager.startAdsEnabled(Boolean(match));
@@ -170,7 +191,8 @@ export function GamePlayer(props: GamePlayerProps) {
             locale,
             adsEnabled: adsOn,
             character: chosen,
-            best: serverBest,
+            best: serverBest.best,
+            bests: serverBest.bests,
           },
           match?.seat,
         ),
@@ -228,27 +250,33 @@ export function GamePlayer(props: GamePlayerProps) {
             // A run played on Easy is practice (docs/adr/0018-difficulty-easy-is-practice.md):
             // it earns reduced XP, but is never ranked and is never a personal best.
             const practice = message.difficulty === 'easy';
+            // The run's board (protocol 2.9): a mode board the game lists, else its default.
+            const board = resolveModeBoard(boardsRef.current, message.board);
+            lastBoardRef.current = board;
             // The browser's own best stays up to date as the fallback for unrecorded runs;
-            // practice runs never touch it.
-            const localImproved = practice ? false : recordBestScore(slug, score, scoreOrder);
+            // it is the default board's, so practice runs and mode boards never touch it.
+            const localImproved =
+              practice || board !== null ? false : recordBestScore(slug, score, scoreOrder);
             // A registered run waits for the server's verdict before it is called a personal
             // best; without one (Firebase off, not registered) the browser's answer stands.
             const shown = { score, improved: run ? false : localImproved, practice };
             setResult(shown);
-            run?.finish(score, { practice, continues: message.continues }).then((finished) => {
-              setRunResult(finished);
-              const improved =
-                finished === null
-                  ? localImproved
-                  : !practice &&
-                    finished.status === 'recorded' &&
-                    isPersonalBest(finished.boards.all);
-              // Only this run's result changes; a newer run or a replay keeps its own.
-              setResult((current) => (current === shown ? { ...shown, improved } : current));
-              // XP, level and achievements: the header chip and the stage notes follow.
-              const earned = runProgress(finished);
-              if (earned) applyProgress(earned);
-            });
+            run
+              ?.finish(score, { practice, continues: message.continues, board })
+              .then((finished) => {
+                setRunResult(finished);
+                const improved =
+                  finished === null
+                    ? localImproved
+                    : !practice &&
+                      finished.status === 'recorded' &&
+                      isPersonalBest(finished.boards.all);
+                // Only this run's result changes; a newer run or a replay keeps its own.
+                setResult((current) => (current === shown ? { ...shown, improved } : current));
+                // XP, level and achievements: the header chip and the stage notes follow.
+                const earned = runProgress(finished);
+                if (earned) applyProgress(earned);
+              });
           } else {
             // An end without a score: the run's time still counts.
             run?.abandon();
@@ -282,9 +310,15 @@ export function GamePlayer(props: GamePlayerProps) {
             .then((answer) => post(adResult(id, answer)));
           break;
         }
-        case 'openLeaderboard':
+        case 'openLeaderboard': {
+          // A game with mode boards: the panel shows the board of the last run.
+          if (boardsRef.current.length > 1) {
+            const detail: ShowBoardDetail = { gameId, board: lastBoardRef.current };
+            window.dispatchEvent(new CustomEvent(SHOW_BOARD_EVENT, { detail }));
+          }
           document.getElementById('leaderboard')?.scrollIntoView({ behavior: 'smooth' });
           break;
+        }
         default:
           // Mid-run scores are not used by the platform yet.
           break;
@@ -564,7 +598,7 @@ export function GamePlayer(props: GamePlayerProps) {
               {t('game.runPractice')}
             </span>
           ) : runResult ? (
-            <RunNote result={runResult} />
+            <RunNote result={runResult} boards={props.boards ?? []} />
           ) : null}
           {toast ? <span className={styles.toast}>{toast}</span> : null}
         </div>
@@ -652,7 +686,7 @@ function runProgress(result: RunResult | null) {
 }
 
 /** What happened to the last run on the leaderboard, next to the score. */
-function RunNote({ result }: { result: RunResult }) {
+function RunNote({ result, boards }: { result: RunResult; boards: BoardChoice[] }) {
   const t = useTranslations('game');
   // Practice runs show their own note (game.runPractice) instead.
   if (result.status === 'practice') return null;
@@ -663,11 +697,18 @@ function RunNote({ result }: { result: RunResult }) {
     ) : null;
   }
   const { rank, previousRank } = result.boards.season;
+  // A mode board's rank says which board (docs/adr/0032-mode-boards.md).
+  const board = modeTitle(boards, result.board ?? null);
+  const up = previousRank !== null && previousRank > rank;
   return (
     <span className={styles.runNote}>
-      {previousRank !== null && previousRank > rank
-        ? t('runRankUp', { rank, previous: previousRank })
-        : t('runRank', { rank })}
+      {board
+        ? up
+          ? t('runRankUpBoard', { rank, previous: previousRank, board })
+          : t('runRankBoard', { rank, board })
+        : up
+          ? t('runRankUp', { rank, previous: previousRank })
+          : t('runRank', { rank })}
     </span>
   );
 }

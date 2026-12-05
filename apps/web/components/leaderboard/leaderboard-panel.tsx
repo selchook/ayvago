@@ -1,8 +1,15 @@
 'use client';
 
-import { rowCharacter, rowLevel, seasonEnd, type BoardKey, type BoardRow } from '@ayvago/shared';
+import {
+  rowCharacter,
+  rowLevel,
+  seasonEnd,
+  type BoardKey,
+  type BoardRow,
+  type ModeId,
+} from '@ayvago/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PlayerFace } from '@/components/lobby/player-face';
 import { Link } from '@/i18n/navigation';
 import { useAccount, type AccountState } from '@/lib/account/store';
@@ -13,6 +20,7 @@ import {
   useSeasonCountdown,
   type BoardView,
 } from '@/lib/leaderboard/board';
+import { SHOW_BOARD_EVENT, type BoardChoice, type ShowBoardDetail } from '@/lib/leaderboard/boards';
 import { resolveStanding, type PlayerStanding } from '@/lib/leaderboard/standing';
 import { LevelTag, medalFor } from './medal';
 import { Podium } from './podium';
@@ -30,6 +38,14 @@ export type LeaderboardPanelProps = {
   limit: number;
   /** Panel on the game page: adds a link to the full leaderboard page. */
   compact?: boolean;
+  /**
+   * The game's mode boards with their titles in the page locale, the default board first
+   * (docs/adr/0032-mode-boards.md); absent or one entry: the game has one board.
+   */
+  boards?: BoardChoice[];
+  /** The mode board shown, when the parent keeps it (the full page shares it with LastSeason). */
+  mode?: ModeId;
+  onMode?: (mode: ModeId) => void;
 };
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -38,15 +54,21 @@ export function LeaderboardPanel(props: LeaderboardPanelProps) {
   const { gameId, order } = props;
   const account = useAccount();
   const [board, setBoard] = useState<BoardKey>('season');
-  const view = useBoard(gameId, board);
+  const [ownMode, setOwnMode] = useState<ModeId>(null);
+  const mode = props.onMode ? (props.mode ?? null) : ownMode;
+  const setMode = props.onMode ?? setOwnMode;
+  useShowBoard(gameId, setMode);
+  const view = useBoard(gameId, board, mode);
   const uid = account.status === 'signedIn' ? account.uid : null;
-  const counted = usePlayerStanding(gameId, board, uid, order);
+  const counted = usePlayerStanding(gameId, board, uid, order, mode);
   const left = useSeasonCountdown(seasonEnd);
   return (
     <LeaderboardView
       {...props}
       board={board}
       onBoard={setBoard}
+      mode={mode}
+      onMode={setMode}
       view={view}
       account={account}
       counted={counted}
@@ -55,11 +77,28 @@ export function LeaderboardPanel(props: LeaderboardPanelProps) {
   );
 }
 
+/**
+ * Switches to the board the game asked for (GHA_OPEN_LEADERBOARD after a run on a mode board,
+ * docs/adr/0032-mode-boards.md).
+ */
+export function useShowBoard(gameId: string, setMode: (mode: ModeId) => void) {
+  useEffect(() => {
+    function onShow(event: Event) {
+      const detail = (event as CustomEvent<ShowBoardDetail>).detail;
+      if (detail.gameId === gameId) setMode(detail.board);
+    }
+    window.addEventListener(SHOW_BOARD_EVENT, onShow);
+    return () => window.removeEventListener(SHOW_BOARD_EVENT, onShow);
+  }, [gameId, setMode]);
+}
+
 /** The panel as drawn from its data: the hooks above feed it, and so can a fixture. */
 export function LeaderboardView(
   props: LeaderboardPanelProps & {
     board: BoardKey;
     onBoard: (board: BoardKey) => void;
+    mode?: ModeId;
+    onMode?: (mode: ModeId) => void;
     view: BoardView;
     account: AccountState;
     /** The counted standing (usePlayerStanding). */
@@ -70,6 +109,7 @@ export function LeaderboardView(
 ) {
   const { gameId, slug, order, scoreFormat, scoreLabel, limit, compact = true } = props;
   const { board, onBoard: setBoard, view, account, counted, left } = props;
+  const { boards = [], mode = null, onMode } = props;
   const t = useTranslations('leaderboard');
   const locale = useLocale();
   const uid = account.status === 'signedIn' ? account.uid : null;
@@ -80,8 +120,28 @@ export function LeaderboardView(
   const profile = account.status === 'signedIn' ? account.profile : null;
   const standing = uid ? resolveStanding(top, uid, counted) : null;
 
+  // Mode boards: one button per board, the default board (null) first.
+  const modes = boards.length > 1 ? boards : [];
+  const modeTitle = modes.find((choice) => choice.mode === mode)?.title;
+
   return (
-    <div className={styles.panel} data-board={board}>
+    <div className={styles.panel} data-board={board} data-mode={mode ?? undefined}>
+      {modes.length > 0 ? (
+        <div className={styles.modes} role="group" aria-label={t('modes')}>
+          {modes.map((choice) => (
+            <button
+              key={choice.id}
+              type="button"
+              className={styles.mode}
+              aria-pressed={choice.mode === mode}
+              onClick={() => onMode?.(choice.mode)}
+            >
+              {choice.title}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <div className={styles.tabs} role="tablist" aria-label={t('boards')}>
         {(['season', 'all'] as const).map((key) => (
           <button
@@ -117,7 +177,19 @@ export function LeaderboardView(
       ) : (
         <>
           {compact ? null : <Podium rows={rows.slice(0, 3)} uid={uid} score={score} />}
-          <ol className={styles.rows} aria-label={board === 'season' ? t('weekly') : t('allTime')}>
+          <ol
+            className={styles.rows}
+            aria-label={
+              modeTitle
+                ? t('modeBoard', {
+                    mode: modeTitle,
+                    board: board === 'season' ? t('weekly') : t('allTime'),
+                  })
+                : board === 'season'
+                  ? t('weekly')
+                  : t('allTime')
+            }
+          >
             <li className={styles.header} aria-hidden="true">
               <span>#</span>
               <span>{t('player')}</span>
@@ -142,6 +214,7 @@ export function LeaderboardView(
         <StandingCard
           gameId={gameId}
           board={board}
+          mode={mode}
           order={order}
           scoreFormat={scoreFormat}
           top={top}

@@ -1,4 +1,4 @@
-import { DEFAULT_AD_SETTINGS } from '@ayvago/shared';
+import { DEFAULT_AD_SETTINGS, FIXTURE_GAME, resolveModeBoard } from '@ayvago/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { createAdManager, type AdDeps } from '../ads/manager';
 import { EMPTY_LOG } from '../ads/policy';
@@ -69,6 +69,35 @@ describe('parseGameMessage', () => {
         continues: 0,
       });
     }
+  });
+
+  it('reads the mode board from GHA_END (protocol 2.9)', () => {
+    expect(parseGameMessage({ type: 'GHA_END', score: 40, board: 'last-stand' })).toEqual({
+      type: 'end',
+      score: 40,
+      won: null,
+      difficulty: 'normal',
+      continues: 0,
+      board: 'last-stand',
+    });
+    // Older games send nothing; a malformed id is dropped (the default board).
+    for (const board of [undefined, '', 'Last Stand', 'a'.repeat(25), 3, { id: 'x' }]) {
+      expect(parseGameMessage({ type: 'GHA_END', score: 40, board })).not.toHaveProperty('board');
+    }
+  });
+
+  it("puts the fixture game's runs on the board it names, else on Classic (protocol 2.9)", () => {
+    const boards = FIXTURE_GAME.manifest.boards;
+    const boardOf = (data: Record<string, unknown>) => {
+      const message = parseGameMessage({ type: 'GHA_END', score: 40, ...data });
+      return message?.type === 'end' ? resolveModeBoard(boards, message.board) : 'not an end';
+    };
+    // The fixture's "End on Endless" and "End game" buttons.
+    expect(boardOf({ board: 'endless' })).toBe('endless');
+    expect(boardOf({})).toBeNull();
+    // Its default board by name, and a board it does not list, are Classic too.
+    expect(boardOf({ board: 'classic' })).toBeNull();
+    expect(boardOf({ board: 'hard' })).toBeNull();
   });
 
   it('reads the run difficulty from GHA_END (protocol 2.6)', () => {
@@ -390,6 +419,18 @@ describe('buildStartConfig best (protocol 2.4)', () => {
     for (const best of [undefined, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(buildStartConfig({ ...base, best }), String(best)).not.toHaveProperty('best');
     }
+  });
+
+  it('sends the best of every mode board when the game has boards (protocol 2.9)', () => {
+    const config = buildStartConfig({
+      ...base,
+      best: 4200,
+      bests: { campaign: 4200, 'last-stand': null, broken: Number.NaN, 'Bad Id': 1 },
+    });
+    expect(config).toMatchObject({ best: 4200, bests: { campaign: 4200, 'last-stand': null } });
+    expect(config.bests).not.toHaveProperty('broken');
+    expect(buildStartConfig({ ...base, best: 4200 })).not.toHaveProperty('bests');
+    expect(buildStartConfig({ ...base, bests: {} })).not.toHaveProperty('bests');
   });
 
   it('sends best in online matches too', () => {
