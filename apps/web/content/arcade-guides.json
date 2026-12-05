@@ -1057,12 +1057,12 @@
     },
     "bosphorus-tour": {
       "about": {
-        "en": "Bosphorus Tour puts you on the bridge of a classic white Istanbul city ferry of the Gull Lines. You work the real Marmara lines between Kadıköy, Bostancı and the islands: Kınalıada, Burgazada, Heybeliada and Büyükada. Gulls follow you, dolphins jump and the day turns to sunset, then night.\n\nA round is one shift of six timetabled trips. Passengers wait on the piers in the colour of their stop; slow down inside the glowing ring and the ferry berths by itself. Nuri Reis, the pier master, briefs you on the day: calm sea, morning fog, a north-easter, a wedding party, a school trip or fireworks over Kadıköy.\n\nEvery shift brings three side missions, such as an urgent passenger, fragile cargo, a kayaker to rescue or a race with a rival ferry. Between trips you pick one of three power cards. Missions earn rank stars from Cadet to Legend, and coins buy paint, bunting and horns in the garage.",
-        "tr": "İstanbul Vapuru'nda Martı Hatları'nın klasik beyaz şehir vapurunun kaptan köşküne geçiyorsun. Kadıköy, Bostancı ve Adalar arasındaki gerçek Marmara hatlarında çalışırsın: Kınalıada, Burgazada, Heybeliada ve Büyükada. Martılar peşinden gelir, yunuslar zıplar, gün önce gün batımına sonra geceye döner.\n\nBir tur, tarifeli altı seferden oluşan bir vardiyadır. Yolcular iskelelerde inecekleri iskelenin renginde bekler; parlayan halkada yavaşla, vapur kendiliğinden yanaşsın. İskele amiri Nuri Reis günü anlatır: sakin deniz, sisli sabah, poyraz, gelin alayı, okul gezisi ya da Kadıköy üzerinde havai fişek.\n\nHer vardiyada acil yolcu, kırılacak yük, kanocu kurtarma ya da rakip vapurla yarış gibi üç yan görev vardır. Seferler arasında üç güç kartından birini seçersin. Görevler Stajyer'den Efsane Kaptan'a rütbe yıldızı kazandırır, jetonlarla garajdan boya, süs ve düdük alırsın."
+        "en": "Bosphorus Tour puts you on the bridge of a classic white Istanbul city ferry of the Gull Lines. You work the real lines between Kadıköy, Bostancı, the islands (Kınalıada, Burgazada, Heybeliada, Büyükada) and, across the Bosphorus, Karaköy and Eminönü.\n\nA round is one shift of six timetabled trips. Passengers wait on the piers in the colour of their stop; slow down inside the glowing ring and the ferry berths by itself. Nuri Reis, the pier master, briefs you on the day's event, from morning fog to fireworks over Kadıköy.\n\nEvery shift brings three side missions, such as an urgent passenger, fragile cargo, a kayaker to rescue or a race with a rival ferry. Between trips you pick one of three power cards. Missions earn rank stars from Cadet to Legend, and coins buy paint, bunting, horns and a fast ferry in the shipyard.",
+        "tr": "İstanbul Vapuru'nda Martı Hatları'nın klasik beyaz şehir vapurunun kaptan köşküne geçiyorsun. Kadıköy, Bostancı, Adalar (Kınalıada, Burgazada, Heybeliada, Büyükada) ve Boğaz'ın karşısında Karaköy ile Eminönü arasındaki gerçek hatlarda çalışırsın.\n\nBir tur, tarifeli altı seferden oluşan bir vardiyadır. Yolcular iskelelerde inecekleri iskelenin renginde bekler; parlayan halkada yavaşla, vapur kendiliğinden yanaşsın. İskele amiri Nuri Reis günün olayını anlatır: sisli sabahtan Kadıköy üzerindeki havai fişeğe.\n\nHer vardiyada acil yolcu, kırılacak yük, kanocu kurtarma ya da rakip vapurla yarış gibi üç yan görev vardır. Seferler arasında üç güç kartından birini seçersin. Görevler Stajyer'den Efsane Kaptan'a rütbe yıldızı kazandırır, jetonlarla tersaneden boya, süs, düdük ve feribot alırsın."
       },
       "howToPlay": [
         {
-          "en": "Press PLAY and choose EASY or NORMAL. Nuri Reis tells you the day's event and your three missions.",
+          "en": "Press PLAY and choose EASY or NORMAL. Nuri Reis tells you the day's event and three missions.",
           "tr": "OYNA'ya bas, KOLAY ya da NORMAL'i seç. Nuri Reis günün olayını ve üç görevini söyler."
         },
         {
@@ -1078,22 +1078,22 @@
           "tr": "Son sefer hariç her seferden sonra bir güç kartı seç. Kart vardiya boyunca geçerlidir."
         },
         {
-          "en": "Finish all six trips for +1000. The round ends if a trip's clock runs out or the hull reaches 0 %.",
-          "tr": "Altı seferi de bitirirsen +1000. Bir seferin saati biterse ya da gövde %0'a inerse tur biter."
+          "en": "Finish all six trips for +1000. Damage slows the ferry; below 55 % hull, no full ahead. The round ends if a trip's clock runs out or the hull reaches 0 %.",
+          "tr": "Altı seferi de bitirirsen +1000. Hasar vapuru yavaşlatır; gövde %55'in altındayken tam yol yok. Bir seferin saati biterse ya da gövde %0'a inerse tur biter."
         }
       ],
       "controls": {
         "keyboard": {
-          "en": "W/↑ throttle, S/↓ brake and reverse, A/D or ←/→ steer, Space horn, Shift full ahead, Esc pauses. Arrows and Enter or 1 2 3 pick a card.",
-          "tr": "W/↑ gaz, S/↓ fren ve geri, A/D ya da ←/→ dümen, Boşluk düdük, Shift tam yol, Esc duraklatır. Kartı ok tuşları ve Enter ya da 1 2 3 ile seç."
+          "en": "W/↑ throttle, S/↓ brake and reverse, A/D or ←/→ steer, Space horn, Shift full ahead, M opens the map, Esc pauses. Arrows and Enter or 1 2 3 pick a card.",
+          "tr": "W/↑ gaz, S/↓ fren ve geri, A/D ya da ←/→ dümen, Boşluk düdük, Shift tam yol, M haritayı açar, Esc duraklatır. Kartı ok tuşları ve Enter ya da 1 2 3 ile seç."
         },
         "touch": {
-          "en": "◀ ▶ steering arrows bottom left; throttle, brake, full ahead and horn bottom right. Tap a card to take it.",
-          "tr": "Sol altta ◀ ▶ dümen okları; sağ altta gaz, fren, tam yol ve düdük. Kartı almak için ona dokun."
+          "en": "◀ ▶ steering arrows bottom left; throttle, brake, full ahead and horn bottom right. Tap the map to open it, a card to take it.",
+          "tr": "Sol altta ◀ ▶ dümen okları; sağ altta gaz, fren, tam yol ve düdük. Haritayı açmak için haritaya, kartı almak için karta dokun."
         },
         "gamepad": {
-          "en": "Stick or D-pad steers, RT throttle, LT brake, A horn, X full ahead, Start pauses; D-pad and A pick a card.",
-          "tr": "Çubuk ya da yön tuşları dümen, RT gaz, LT fren, A düdük, X tam yol, Start duraklatır; kartı yön tuşları ve A ile seç."
+          "en": "Stick or D-pad steers, RT throttle, LT brake, A horn, X full ahead, View opens the map, Start pauses; D-pad and A pick a card.",
+          "tr": "Çubuk ya da yön tuşları dümen, RT gaz, LT fren, A düdük, X tam yol, View haritayı açar, Start duraklatır; kartı yön tuşları ve A ile seç."
         }
       },
       "tips": [
@@ -1102,8 +1102,8 @@
           "tr": "Gazı erken bırak, iskeleye düz hizalan: İYİ'yi (+60) MÜKEMMEL'e (+150) çeviren budur."
         },
         {
-          "en": "Sound the horn at small boats and they steer away. Give ferries and the cargo ship room.",
-          "tr": "Küçük teknelere düdük çal, yoldan çekilirler. Vapurlara ve yük gemisine geniş yer bırak."
+          "en": "Sound the horn at small boats and they steer away. Give ferries room.",
+          "tr": "Küçük teknelere düdük çal, yoldan çekilirler. Vapurlara geniş yer bırak."
         },
         {
           "en": "Tea adds 8 seconds, a simit refills full ahead, a lifebuoy repairs 25 % of the hull and a gold star is +100.",
@@ -1114,22 +1114,26 @@
           "tr": "Her görev +300 puandır. Brifingi oku: rakip vapur seninle aynı anda kalkar."
         },
         {
-          "en": "Everyone gets the same event, missions and cards on the same day, so scores stay fair.",
-          "tr": "Aynı gün herkese aynı olay, görevler ve kartlar gelir; puanlar adil kalır."
+          "en": "The day's event and cards are the same for everyone; side missions change every shift.",
+          "tr": "Günün olayı ve kartlar herkese aynıdır; yan görevler her vardiyada değişir."
         }
       ],
       "features": [
         {
-          "en": "Six timetabled trips on the Kadıköy, Bostancı and island lines",
-          "tr": "Kadıköy, Bostancı ve Adalar hatlarında altı tarifeli sefer"
+          "en": "Six timetabled trips from Kadıköy to the islands and across to Karaköy and Eminönü",
+          "tr": "Kadıköy'den Adalar'a, Karaköy ve Eminönü'ne altı tarifeli sefer"
+        },
+        {
+          "en": "A corner map and a full chart of the route",
+          "tr": "Köşede harita ve hattın tam haritası"
         },
         {
           "en": "A daily event and three side missions every shift",
           "tr": "Her vardiyada günün olayı ve üç yan görev"
         },
         {
-          "en": "Ten power cards, five ranks and a garage of paint, bunting and horns",
-          "tr": "On güç kartı, beş rütbe ve boya, süs ve düdüklerle dolu bir garaj"
+          "en": "Ten power cards, five ranks and a shipyard of paint, bunting, horns and a second ship",
+          "tr": "On güç kartı, beş rütbe ve boya, süs, düdük ve ikinci gemiyle dolu bir tersane"
         },
         {
           "en": "Morning, sunset and night in one shift, with gulls and dolphins",
@@ -1149,12 +1153,12 @@
         },
         {
           "q": {
-            "en": "Do coins or garage items change my score?",
-            "tr": "Jetonlar ya da garaj eşyaları puanı etkiler mi?"
+            "en": "Do coins or shipyard items change my score?",
+            "tr": "Jetonlar ya da tersane eşyaları puanı etkiler mi?"
           },
           "a": {
-            "en": "No. Coins come from finished shifts and only buy looks and horns. A rewarded ad on the result screen can double a shift's coins; it is your choice.",
-            "tr": "Hayır. Jetonlar biten vardiyalardan gelir ve sadece görünüm ile düdük alır. Sonuç ekranındaki ödüllü reklam bir vardiyanın jetonunu ikiye katlayabilir; seçim senin."
+            "en": "No. Coins come from finished shifts and only buy looks, horns and the fast ferry, which handles exactly like the classic one. A rewarded ad can double a shift's coins, by your choice.",
+            "tr": "Hayır. Jetonlar biten vardiyalardan gelir ve sadece görünüm, düdük ve klasik vapurla aynı yol alan feribotu alır. Sonuç ekranındaki ödüllü reklam bir vardiyanın jetonunu ikiye katlayabilir; seçim senin."
           }
         },
         {
@@ -1163,8 +1167,8 @@
             "tr": "Kolay mod var mı?"
           },
           "a": {
-            "en": "Yes. EASY gives more time, half the collision damage and slower traffic. Easy runs are practice and are not ranked.",
-            "tr": "Evet. KOLAY daha fazla süre, yarı hasar ve daha yavaş trafik verir. Kolay oyunlar antrenmandır, sıralamaya girmez."
+            "en": "Yes. EASY gives more time, half the collision damage and slower traffic. Easy runs are not ranked.",
+            "tr": "Evet. KOLAY daha fazla süre, yarı hasar ve daha yavaş trafik verir. Kolay oyunlar sıralamaya girmez."
           }
         },
         {
