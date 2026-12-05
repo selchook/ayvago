@@ -39,6 +39,7 @@ import { gameFacts, tagHref } from '@/lib/catalog/game-page';
 import { faqJsonLd, getGameGuide, jsonLdScript, localizeGuide } from '@/lib/catalog/guides';
 import { getRankings } from '@/lib/catalog/rankings';
 import { getTileLabels, toTiles } from '@/lib/catalog/tiles';
+import { boardChoices } from '@/lib/leaderboard/boards';
 import { SITE_URL, localizedAlternates } from '@/lib/seo';
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
@@ -140,6 +141,7 @@ export default async function GamePage({ params }: Props) {
             orientation={manifest.orientation}
             scoreOrder={manifest.scoring.order}
             scoreFormat={manifest.scoring.format}
+            boards={boardChoices(manifest.boards, locale)}
             cover={<PlayerCover game={game} title={title} locale={locale} />}
           />
 
@@ -300,6 +302,7 @@ export default async function GamePage({ params }: Props) {
                 scoreFormat={manifest.scoring.format}
                 scoreLabel={pickLocalized(manifest.scoring.label, locale)}
                 limit={10}
+                boards={boardChoices(manifest.boards, locale)}
               />
             ) : (
               <p>{t('game.leaderboardSoon')}</p>

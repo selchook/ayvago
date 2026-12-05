@@ -353,3 +353,37 @@ describe('resolveAssetUrl', () => {
     );
   });
 });
+
+describe('mode boards (slice 5.62)', () => {
+  const boards = [
+    { id: 'campaign', title: { en: 'Campaign', tr: 'Sefer' } },
+    { id: 'last-stand', title: { en: 'Last Stand' } },
+  ];
+
+  it('accepts two to four boards with localized titles', () => {
+    const result = parseGameManifest({ ...orbSurge, boards });
+    expect(result.ok && result.manifest.boards).toEqual(boards);
+    const four = [...boards, { id: 'a', title: { en: 'A' } }, { id: 'b', title: { en: 'B' } }];
+    expect(parseGameManifest({ ...orbSurge, boards: four }).ok).toBe(true);
+  });
+
+  it('leaves games without boards as they are', () => {
+    const result = parseGameManifest(orbSurge);
+    expect(result.ok && 'boards' in result.manifest).toBe(false);
+  });
+
+  it('refuses one board, more than four, duplicates and bad ids', () => {
+    expect(issuePaths({ ...orbSurge, boards: boards.slice(0, 1) })).toContain('boards');
+    const five = Array.from({ length: 5 }, (_, i) => ({ id: `m${i}`, title: { en: 'M' } }));
+    expect(issuePaths({ ...orbSurge, boards: five })).toContain('boards');
+    expect(issuePaths({ ...orbSurge, boards: [boards[0], boards[0]] })).toContain('boards');
+    for (const id of ['Last-Stand', 'last_stand', '', 'a'.repeat(25)]) {
+      expect(issuePaths({ ...orbSurge, boards: [boards[0], { ...boards[1], id }] })).toContain(
+        'boards.1.id',
+      );
+    }
+    expect(
+      issuePaths({ ...orbSurge, boards: [boards[0], { id: 'x', title: { tr: 'Yalnız' } }] }),
+    ).toContain('boards.1.title.en');
+  });
+});

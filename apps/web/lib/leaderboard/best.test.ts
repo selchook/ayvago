@@ -4,6 +4,7 @@ import {
   entryScore,
   isPersonalBest,
   START_BEST_TIMEOUT_MS,
+  startBestsOf,
   type StartBestSources,
 } from './best';
 
@@ -84,5 +85,29 @@ describe('isPersonalBest', () => {
   it('falls back to the previous rank for servers that do not send previous', () => {
     expect(isPersonalBest({ ...board, improved: true, previousRank: 5 })).toBe(true);
     expect(isPersonalBest({ ...board, improved: true, previousRank: null })).toBe(false);
+  });
+});
+
+describe('startBestsOf (protocol 2.9)', () => {
+  const boards = [{ id: 'campaign' }, { id: 'last-stand' }];
+
+  it('sends the default board as `best` and every board in `bests`', () => {
+    expect(startBestsOf([4200, null], boards)).toEqual({
+      best: 4200,
+      bests: { campaign: 4200, 'last-stand': null },
+    });
+  });
+
+  it('sends only `best` for a game without boards', () => {
+    expect(startBestsOf([4200], undefined)).toEqual({ best: 4200 });
+    expect(startBestsOf(null, undefined)).toEqual({ best: null });
+  });
+
+  it('is null on every board when nobody is signed in, and unknown when unknown', () => {
+    expect(startBestsOf(null, boards)).toEqual({
+      best: null,
+      bests: { campaign: null, 'last-stand': null },
+    });
+    expect(startBestsOf(undefined, boards)).toEqual({ best: undefined });
   });
 });

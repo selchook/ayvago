@@ -103,7 +103,7 @@ describe('createPlatformAdapter', () => {
   it('sends GHA_READY to the platform origin only and adopts GHA_START', async () => {
     const { adapter, posted } = await connected();
     expect(posted[0]).toEqual({
-      message: { type: 'GHA_READY', gameId: 'orbsurge', adapter: '2.8.0' },
+      message: { type: 'GHA_READY', gameId: 'orbsurge', adapter: '2.9.0' },
       origin: PLATFORM,
     });
     expect(adapter.name).toBe('ayvago');
@@ -145,6 +145,19 @@ describe('ayvago adapter', () => {
     expect(posted.slice(1).map((p) => p.message)).toEqual([
       { type: 'GHA_END', score: 70, won: undefined, message: undefined, continues: 1 },
       { type: 'GHA_END', score: 80, won: undefined, message: undefined },
+    ]);
+  });
+
+  it('reports the mode board of the run with the game over (protocol 2.9)', async () => {
+    const { adapter, posted } = await connected();
+    adapter.endGame({ score: 90, board: 'last-stand' });
+    // A malformed id is left out: the platform reads that as the game's default board.
+    adapter.endGame({ score: 91, board: 'Last Stand' });
+    adapter.endGame({ score: 92, board: 7 as never });
+    expect(posted.slice(1).map((p) => p.message)).toEqual([
+      { type: 'GHA_END', score: 90, won: undefined, message: undefined, board: 'last-stand' },
+      { type: 'GHA_END', score: 91, won: undefined, message: undefined },
+      { type: 'GHA_END', score: 92, won: undefined, message: undefined },
     ]);
   });
 
@@ -447,6 +460,30 @@ describe('server best (protocol 2.4)', () => {
       const config = (await connected({ ...START, best: best as unknown as number })).adapter
         .config;
       expect(config && 'best' in config).toBe(false);
+    }
+  });
+
+  it('passes the best of every mode board on (protocol 2.9)', async () => {
+    const bests = { campaign: 4200, 'last-stand': null };
+    const config = (await connected({ ...START, best: 4200, bests })).adapter.config;
+    expect(config?.bests).toEqual(bests);
+    expect(config?.best).toBe(4200);
+    // Games without boards get no `bests`.
+    const plain = (await connected({ ...START, best: 4200 })).adapter.config;
+    expect(plain && 'bests' in plain).toBe(false);
+  });
+
+  it('keeps only well-formed board bests', async () => {
+    const bests = { campaign: 10, 'Bad Id': 5, 'last-stand': '7', daily: Number.NaN, nine: null };
+    const config = (
+      await connected({ ...START, bests: bests as unknown as Record<string, number | null> })
+    ).adapter.config;
+    expect(config?.bests).toEqual({ campaign: 10, nine: null });
+    for (const value of [[1, 2], 'x', { 'Bad Id': 1 }]) {
+      const dropped = (
+        await connected({ ...START, bests: value as unknown as Record<string, number | null> })
+      ).adapter.config;
+      expect(dropped && 'bests' in dropped).toBe(false);
     }
   });
 

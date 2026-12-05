@@ -696,3 +696,19 @@ without a filter, which needs no index.
 
 ## 5.61 Privacy and terms pages polish
 **Nothing to set up.** Merging deploys the web app. The privacy and terms texts are unchanged.
+
+## 5.62 Mode boards
+1. ⏳ **Merge.** GitHub Actions deploys the Firestore rules (board ids are checked now) and the
+   functions (`finishSession`, `reviewScoreFlag`, `closeLeaderboardSeason`, the guest merge and the
+   profile sync learn mode boards) on merge, as for every rules and functions change; Vercel
+   deploys the web app. No index, secret or variable changes. Check that the "Deploy Firestore and
+   Realtime Database rules" and "Deploy Cloud Functions" runs are green.
+2. ⏳ **Studio, after the merge** (`selchook/ayvago-games`): copy the 2.9 adapter
+   (`packages/platform-adapter/src/adapter.ts`) over `src/core/ayvago/adapter.ts` verbatim (the
+   studio's CI fails until it matches), list the boards in the games that need them (Last Convoy:
+   Campaign / Last Stand; Putt Park: 9 holes / All 18 holes, the default board first) so
+   `platform/arcade-catalog.ts` carries `boards`, and send `board` in `endGame`. Then run "Sync
+   arcade catalog" here and merge its PR. Until the catalog has a game's `boards`, its runs keep
+   going to its one board, as today.
+3. Nothing else: existing scores stay on each game's default board; no migration.
+

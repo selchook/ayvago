@@ -343,6 +343,12 @@ export const FIXTURE_GAME: SeedGame = {
     input: ['touch', 'mouse', 'keyboard'],
     players: { min: 1, max: 1 },
     scoring: singlePlayerScoring(SCORE, 1000),
+    // Two mode boards (protocol 2.9, docs/adr/0032-mode-boards.md): "End game" scores on Classic,
+    // the default board, "End on Endless" on Endless.
+    boards: [
+      { id: 'classic', title: { en: 'Classic', tr: 'Klasik' } },
+      { id: 'endless', title: { en: 'Endless', tr: 'Sonsuz' } },
+    ],
     ageRating: '3+',
     sdkVersion: 2,
     assets: ASSETS,

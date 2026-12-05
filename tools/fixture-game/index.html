@@ -48,6 +48,7 @@
       <button id="add" type="button">+10</button>
       <button id="end" type="button">End game</button>
       <button id="easy" type="button">End on Easy</button>
+      <button id="endless" type="button">End on Endless</button>
       <button id="board" type="button">Leaderboard</button>
     </div>
     <div class="row">
@@ -55,6 +56,7 @@
       <button id="interstitial" type="button">Interstitial</button>
     </div>
     <p id="ads" data-testid="ads">ads: unknown</p>
+    <p id="bests" data-testid="bests">bests: unknown</p>
     <p id="status" data-testid="status">waiting for platform</p>
     <script>
       // Minimal implementation of the platform protocol (v1 message names) for end-to-end tests.
@@ -89,6 +91,9 @@
               'started: ' + config.theme + '/' + config.colorMode + ' ' + config.locale;
             running = true;
             ads.textContent = 'ads: ' + (config.adsEnabled ? 'enabled' : 'disabled');
+            // Protocol 2.9: the player's best on each of the fixture's two boards.
+            document.getElementById('bests').textContent =
+              'bests: ' + (config.bests ? JSON.stringify(config.bests) : 'none');
             send({ type: 'GHA_SESSION_START' });
           } else if (msg.type === 'GHA_AD_RESULT') {
             // Phase 3: the platform's answer to an ad request (shown, rewarded).
@@ -116,12 +121,18 @@
           render();
           send({ type: 'GHA_SCORE', score: score });
         });
-        function end(difficulty) {
+        function end(difficulty, board) {
           var message = { type: 'GHA_END', score: score, won: false };
           // Protocol 2.6: a run played on Easy is practice (not ranked); Normal sends nothing.
           if (difficulty) message.difficulty = difficulty;
+          // Protocol 2.9: the mode board; without it the run goes to Classic, the default board.
+          if (board) message.board = board;
           send(message);
-          status.textContent = 'ended with ' + score + (difficulty ? ' (' + difficulty + ')' : '');
+          status.textContent =
+            'ended with ' +
+            score +
+            (difficulty ? ' (' + difficulty + ')' : '') +
+            (board ? ' on ' + board : '');
           running = false;
           score = 0;
           render();
@@ -131,6 +142,9 @@
         });
         document.getElementById('easy').addEventListener('click', function () {
           end('easy');
+        });
+        document.getElementById('endless').addEventListener('click', function () {
+          end(null, 'endless');
         });
         document.getElementById('board').addEventListener('click', function () {
           send({ type: 'GHA_OPEN_LEADERBOARD' });

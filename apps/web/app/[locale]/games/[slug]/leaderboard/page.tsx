@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import styles from '@/components/game/game.module.css';
 import { TrophyIcon } from '@/components/icons';
-import { LastSeason } from '@/components/leaderboard/last-season';
-import { LeaderboardPanel } from '@/components/leaderboard/leaderboard-panel';
+import { GameLeaderboards } from '@/components/leaderboard/game-leaderboards';
 import { Link } from '@/i18n/navigation';
 import { gamePath, gameTitle, getAllGames, getGameBySlug } from '@/lib/catalog';
+import { boardChoices } from '@/lib/leaderboard/boards';
 import { localizedAlternates } from '@/lib/seo';
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
@@ -56,24 +56,17 @@ export default async function LeaderboardPage({ params }: Props) {
       </header>
 
       {game.status === 'live' ? (
-        <>
-          <section className={styles.card} aria-label={t('boards')}>
-            <LeaderboardPanel
-              gameId={manifest.id}
-              slug={game.slug}
-              order={manifest.scoring.order}
-              scoreFormat={manifest.scoring.format}
-              scoreLabel={scoreLabel}
-              limit={100}
-              compact={false}
-            />
-          </section>
-          <LastSeason
-            gameId={manifest.id}
-            scoreFormat={manifest.scoring.format}
-            scoreLabel={scoreLabel}
-          />
-        </>
+        <GameLeaderboards
+          label={t('boards')}
+          gameId={manifest.id}
+          slug={game.slug}
+          order={manifest.scoring.order}
+          scoreFormat={manifest.scoring.format}
+          scoreLabel={scoreLabel}
+          limit={100}
+          compact={false}
+          boards={boardChoices(manifest.boards, locale)}
+        />
       ) : (
         <p className={styles.card}>{t('comingSoon')}</p>
       )}

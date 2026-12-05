@@ -1,7 +1,11 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import type { CallableRequest } from 'firebase-functions/v2/https';
-import { seasonKey, type BoardKey } from '../../../packages/shared/src/leaderboard';
+import {
+  resolveModeBoard,
+  seasonKey,
+  type BoardKey,
+} from '../../../packages/shared/src/leaderboard';
 import { auth, db } from './admin';
 import { fail } from './errors';
 import { requireAdmin } from './roles';
@@ -18,7 +22,8 @@ type FlagAction = 'approve' | 'reject' | 'ban';
 /**
  * reviewScoreFlag({ sessionId, action }): decides a flagged score.
  * - approve: the score goes on the all-time board, and on the weekly board when it was reached
- *   in the current season; it keeps its original time.
+ *   in the current season; it keeps its original time. A flag from a mode board (`board`,
+ *   docs/adr/0032-mode-boards.md) goes to that board's pair.
  * - reject: the score is dropped.
  * - ban: the player is banned (see setBan) and all their pending flags are rejected.
  */
@@ -44,6 +49,13 @@ export async function reviewScoreFlag(request: CallableRequest<unknown>) {
       await flagRef.update({ status: 'rejected', note: 'player-or-game-gone', ...review });
       return { status: 'rejected' };
     }
+    // A mode board the game no longer lists: the score must not land on its default board.
+    const flagged: unknown = flag.get('board');
+    const mode = resolveModeBoard(game.boards, flagged);
+    if (typeof flagged === 'string' && mode === null) {
+      await flagRef.update({ status: 'rejected', note: 'board-gone', ...review });
+      return { status: 'rejected' };
+    }
     const achievedAt = (flag.get('achievedAt') as Timestamp).toMillis();
     const boards: BoardKey[] =
       seasonKey(achievedAt) === seasonKey(now) ? ['season', 'all'] : ['all'];
@@ -56,6 +68,7 @@ export async function reviewScoreFlag(request: CallableRequest<unknown>) {
       now,
       achievedAt,
       boards,
+      mode,
     });
     await flagRef.update({ status: 'approved', ...review });
     return { status: 'approved' };

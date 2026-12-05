@@ -601,6 +601,59 @@ describe('leaderboards', () => {
     await assertFails(setDoc(doc(db, 'leaderboards/orbsurge/seasons/x'), { top: [] }));
   });
 
+  it('shows mode boards, their entries and archives like the default board (slice 5.62)', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      for (const path of [
+        'leaderboards/lastconvoy/boards/season_last-stand',
+        'leaderboards/lastconvoy/boards/all_last-stand',
+        'leaderboards/lastconvoy/boards/all_last-stand/entries/u1',
+        'leaderboards/lastconvoy/seasons/s-2026-W49_last-stand',
+      ]) {
+        await setDoc(doc(db, path), { periodKey: 'all', top: [], score: 10 });
+      }
+    });
+    const visitor = env.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(visitor, 'leaderboards/lastconvoy/boards/season_last-stand')));
+    await assertSucceeds(getDoc(doc(visitor, 'leaderboards/lastconvoy/boards/all_last-stand')));
+    await assertSucceeds(
+      getDoc(doc(visitor, 'leaderboards/lastconvoy/boards/all_last-stand/entries/u1')),
+    );
+    await assertSucceeds(
+      getDocs(collection(visitor, 'leaderboards/lastconvoy/boards/all_last-stand/entries')),
+    );
+    await assertSucceeds(
+      getDoc(doc(visitor, 'leaderboards/lastconvoy/seasons/s-2026-W49_last-stand')),
+    );
+    // Writing stays with the functions.
+    const db = google('u1');
+    await assertFails(
+      setDoc(doc(db, 'leaderboards/lastconvoy/boards/all_last-stand/entries/u1'), { score: 1e9 }),
+    );
+    await assertFails(setDoc(doc(db, 'leaderboards/lastconvoy/boards/season_last-stand'), {}));
+    await assertFails(setDoc(doc(db, 'leaderboards/lastconvoy/seasons/s-2026-W49_x'), {}));
+  });
+
+  it('refuses any other document id under leaderboards/', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      for (const path of [
+        'leaderboards/orbsurge/boards/weekly',
+        'leaderboards/orbsurge/boards/season_Last Stand',
+        'leaderboards/orbsurge/boards/season-x/entries/u1',
+        'leaderboards/orbsurge/seasons/archive',
+      ]) {
+        await setDoc(doc(db, path), { top: [], score: 1 });
+      }
+    });
+    const visitor = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(visitor, 'leaderboards/orbsurge/boards/weekly')));
+    await assertFails(getDoc(doc(visitor, 'leaderboards/orbsurge/boards/season_Last Stand')));
+    await assertFails(getDoc(doc(visitor, 'leaderboards/orbsurge/boards/season-x/entries/u1')));
+    await assertFails(getDoc(doc(visitor, 'leaderboards/orbsurge/seasons/archive')));
+    await assertFails(getDoc(doc(visitor, 'leaderboards/orbsurge')));
+  });
+
   it("shows a player's level and character only through their board rows (slice 5.40)", async () => {
     await seed('u1', { xp: 1200, level: 5, characterId: 'zombie' });
     await env.withSecurityRulesDisabled(async (ctx) => {

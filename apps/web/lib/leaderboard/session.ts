@@ -32,6 +32,11 @@ export type RunResult =
   | { status: 'flagged' }
   | {
       status: 'recorded';
+      /**
+       * The mode board the score went to (protocol 2.9, docs/adr/0032-mode-boards.md); absent
+       * for the default board. `boards` is that board's weekly and all-time pair.
+       */
+      board?: string;
       boards: { season: BoardResult; all: BoardResult };
       /** XP, level and achievements the run earned (docs/adr/0016-achievements-and-xp.md). */
       progress?: RunProgress;
@@ -45,8 +50,13 @@ export type RunResult =
       progress?: RunProgress;
     };
 
-/** Fired on window after a score reached the boards, so leaderboard views can refresh ranks. */
+/**
+ * Fired on window after a score reached the boards, so leaderboard views can refresh ranks.
+ * Detail: `{ gameId, board }`, `board` the mode board (null: the default board).
+ */
 export const SCORE_RECORDED_EVENT = 'ayvago:score-recorded';
+
+export type ScoreRecordedDetail = { gameId: string; board: string | null };
 
 async function call<T>(name: string, data: unknown): Promise<T> {
   const [functions, { httpsCallable }] = await Promise.all([
@@ -60,6 +70,8 @@ export type FinishOptions = {
   continues?: number;
   /** The run was played on Easy (protocol 2.6): practice, never ranked. */
   practice?: boolean;
+  /** The mode board of the run (protocol 2.9; resolveModeBoard); null: the default board. */
+  board?: string | null;
 };
 
 export type Run = {
@@ -123,7 +135,7 @@ export function beginRun(gameId: string, identity: Promise<unknown>): Run {
   };
 
   return {
-    async finish(score, { continues = 0, practice = false } = {}) {
+    async finish(score, { continues = 0, practice = false, board = null } = {}) {
       if (closed) return null;
       close();
       const current = await session;
@@ -136,13 +148,16 @@ export function beginRun(gameId: string, identity: Promise<unknown>): Run {
           continues,
           // Sent only for practice, so a normal run's request is unchanged.
           ...(practice ? { practice: true } : {}),
+          // Sent only for a mode board, so a default-board run's request is unchanged.
+          ...(board ? { board } : {}),
         });
         if (result.status === 'recorded' || result.status === 'practice') {
           if (!isRunProgress(result.progress)) delete result.progress;
         }
         // Practice runs leave the boards as they were: nothing for leaderboard views to refresh.
         if (result.status === 'recorded') {
-          window.dispatchEvent(new CustomEvent(SCORE_RECORDED_EVENT, { detail: { gameId } }));
+          const detail: ScoreRecordedDetail = { gameId, board: result.board ?? null };
+          window.dispatchEvent(new CustomEvent(SCORE_RECORDED_EVENT, { detail }));
         }
         return result;
       } catch (error) {

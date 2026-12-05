@@ -2,11 +2,14 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import {
   BOARD_KEYS,
+  boardDocKey,
   isBetterScore,
   periodKey,
+  seasonArchiveKey,
   upsertRow,
   type BoardKey,
   type BoardRow,
+  type ModeId,
 } from '../../../packages/shared/src/leaderboard';
 import { readCharacterId } from '../../../packages/shared/src/characters';
 import type { ScoreOrder } from '../../../packages/shared/src/library';
@@ -21,13 +24,17 @@ import { leaderboardGames, type LeaderboardGame } from './games';
 // Entries only ever hold accepted scores; flagged scores wait in scoreFlags/ for review. Practice
 // runs (difficulty Easy, docs/adr/0018-difficulty-easy-is-practice.md) never reach a board, so
 // boards and the server best they hold (GHA_START `best`, protocol 2.4) are Normal-only.
+//
+// Mode boards (docs/adr/0032-mode-boards.md): a game with `boards` keeps the documents above for
+// its default board (mode null); every other board `m` has the same layout under its own keys,
+// leaderboards/{gameId}/boards/{season_m|all_m}(/entries/{uid}) and seasons/{seasonKey_m}.
 
-export const boardRef = (gameId: string, board: BoardKey) =>
-  db().doc(`leaderboards/${gameId}/boards/${board}`);
-export const entryRef = (gameId: string, board: BoardKey, uid: string) =>
-  db().doc(`leaderboards/${gameId}/boards/${board}/entries/${uid}`);
-const archiveRef = (gameId: string, season: string) =>
-  db().doc(`leaderboards/${gameId}/seasons/${season}`);
+export const boardRef = (gameId: string, board: BoardKey, mode: ModeId = null) =>
+  db().doc(`leaderboards/${gameId}/boards/${boardDocKey(board, mode)}`);
+export const entryRef = (gameId: string, board: BoardKey, uid: string, mode: ModeId = null) =>
+  db().doc(`leaderboards/${gameId}/boards/${boardDocKey(board, mode)}/entries/${uid}`);
+const archiveRef = (gameId: string, season: string, mode: ModeId) =>
+  db().doc(`leaderboards/${gameId}/seasons/${seasonArchiveKey(season, mode)}`);
 
 type Entry = { score: number; achievedAt: Timestamp; periodKey: string };
 
@@ -96,12 +103,15 @@ export async function applyScore(options: {
   achievedAt?: number;
   /** Boards to write; defaults to both. */
   boards?: readonly BoardKey[];
+  /** The mode board (resolveModeBoard); null or absent: the game's default board. */
+  mode?: ModeId;
   /** Runs in the same transaction (finishSession awards progress here). */
   hook?: ScoreHook;
 }): Promise<BoardOutcome[]> {
   const { game, uid, score, continued, sessionId, now } = options;
   const achievedAt = options.achievedAt ?? now;
   const keys = options.boards ?? BOARD_KEYS;
+  const mode = options.mode ?? null;
   const order = game.scoring.order;
   return db().runTransaction(async (tx) => {
     const profile = await tx.get(db().doc(`users/${uid}`));
@@ -109,8 +119,8 @@ export async function applyScore(options: {
     const reads = await Promise.all(
       keys.map(async (board) => {
         const [boardDoc, entry] = await Promise.all([
-          tx.get(boardRef(game.gameId, board)),
-          tx.get(entryRef(game.gameId, board, uid)),
+          tx.get(boardRef(game.gameId, board, mode)),
+          tx.get(entryRef(game.gameId, board, uid, mode)),
         ]);
         return { board, boardDoc, entry };
       }),
@@ -119,7 +129,7 @@ export async function applyScore(options: {
       reads.map(async ({ board, boardDoc }) => {
         const stale = staleSeason(board, boardDoc.data(), now);
         return stale
-          ? { board, stale, exists: (await tx.get(archiveRef(game.gameId, stale))).exists }
+          ? { board, stale, exists: (await tx.get(archiveRef(game.gameId, stale, mode))).exists }
           : null;
       }),
     );
@@ -130,7 +140,9 @@ export async function applyScore(options: {
       const archive = archives[i];
       let top = rows(boardDoc.data());
       if (archive) {
-        if (!archive.exists) writeArchive(tx, game.gameId, archive.stale, boardDoc.data(), order);
+        if (!archive.exists) {
+          writeArchive(tx, game.gameId, mode, archive.stale, boardDoc.data(), order);
+        }
         top = [];
       }
       const previousPlace = placeOf(top, uid);
@@ -138,7 +150,7 @@ export async function applyScore(options: {
       const previous = old && old.periodKey === period ? old.score : null;
       const improved = previous === null || isBetterScore(score, previous, order);
       if (!improved) {
-        if (archive) writeBoard(tx, game.gameId, board, period, order, top);
+        if (archive) writeBoard(tx, game.gameId, mode, board, period, order, top);
         return {
           board,
           improved,
@@ -149,7 +161,7 @@ export async function applyScore(options: {
           place: previousPlace,
         };
       }
-      tx.set(entryRef(game.gameId, board, uid), {
+      tx.set(entryRef(game.gameId, board, uid, mode), {
         score,
         achievedAt: Timestamp.fromMillis(achievedAt),
         periodKey: period,
@@ -157,7 +169,7 @@ export async function applyScore(options: {
         sessionId,
       });
       top = upsertRow(top, { uid, ...card, score, achievedAt, continued }, order);
-      writeBoard(tx, game.gameId, board, period, order, top);
+      writeBoard(tx, game.gameId, mode, board, period, order, top);
       return {
         board,
         improved,
@@ -185,12 +197,13 @@ function staleSeason(
 function writeBoard(
   tx: FirebaseFirestore.Transaction,
   gameId: string,
+  mode: ModeId,
   board: BoardKey,
   period: string,
   order: ScoreOrder,
   top: BoardRow[],
 ) {
-  tx.set(boardRef(gameId, board), {
+  tx.set(boardRef(gameId, board, mode), {
     periodKey: period,
     order,
     top,
@@ -201,11 +214,12 @@ function writeBoard(
 function writeArchive(
   tx: FirebaseFirestore.Transaction,
   gameId: string,
+  mode: ModeId,
   season: string,
   data: FirebaseFirestore.DocumentData | undefined,
   order: ScoreOrder,
 ) {
-  tx.set(archiveRef(gameId, season), {
+  tx.set(archiveRef(gameId, season, mode), {
     periodKey: season,
     order,
     top: rows(data),
@@ -216,7 +230,7 @@ function writeArchive(
 /**
  * 1-based rank of a score among the period's entries: players with a better score, plus players
  * with the same score reached earlier, plus one. Uses count() queries (composite indexes in
- * firestore.indexes.json).
+ * firestore.indexes.json; they cover every board's `entries`, mode boards included).
  */
 export async function rankOf(
   gameId: string,
@@ -225,9 +239,10 @@ export async function rankOf(
   score: number,
   achievedAt: number,
   now = Date.now(),
+  mode: ModeId = null,
 ): Promise<number> {
   const entries = db()
-    .collection(`leaderboards/${gameId}/boards/${board}/entries`)
+    .collection(`leaderboards/${gameId}/boards/${boardDocKey(board, mode)}/entries`)
     .where('periodKey', '==', periodKey(board, now));
   const [better, tied] = await Promise.all([
     entries
@@ -243,12 +258,22 @@ export async function rankOf(
   return better.data().count + tied.data().count + 1;
 }
 
-/** Board documents that contain a row for `uid`, found through the player's entries. */
+/**
+ * Board documents that contain a row for `uid`, found through the player's entries: every board
+ * of every game, mode boards included (one batched read).
+ */
 async function boardsWithPlayer(
   uid: string,
-): Promise<{ game: LeaderboardGame; board: BoardKey }[]> {
+): Promise<{ game: LeaderboardGame; board: BoardKey; mode: ModeId }[]> {
   const targets = leaderboardGames().flatMap((game) =>
-    BOARD_KEYS.map((board) => ({ game, board, ref: entryRef(game.gameId, board, uid) })),
+    game.modes.flatMap((mode) =>
+      BOARD_KEYS.map((board) => ({
+        game,
+        board,
+        mode,
+        ref: entryRef(game.gameId, board, uid, mode),
+      })),
+    ),
   );
   if (targets.length === 0) return [];
   const snapshots = await db().getAll(...targets.map((target) => target.ref));
@@ -261,8 +286,8 @@ async function boardsWithPlayer(
  */
 export async function syncPlayerRows(uid: string, card: PlayerCard | null): Promise<number> {
   const boards = await boardsWithPlayer(uid);
-  for (const { game, board } of boards) {
-    const ref = boardRef(game.gameId, board);
+  for (const { game, board, mode } of boards) {
+    const ref = boardRef(game.gameId, board, mode);
     await db().runTransaction(async (tx) => {
       const top = rows((await tx.get(ref)).data());
       if (top.some((row) => row.uid === uid)) {
@@ -273,7 +298,7 @@ export async function syncPlayerRows(uid: string, card: PlayerCard | null): Prom
           updatedAt: FieldValue.serverTimestamp(),
         });
       }
-      if (!card) tx.delete(entryRef(game.gameId, board, uid));
+      if (!card) tx.delete(entryRef(game.gameId, board, uid, mode));
     });
   }
   return boards.length;
@@ -296,14 +321,14 @@ export async function refreshPlayerRows(uid: string): Promise<number> {
  */
 export async function moveScores(guestUid: string, uid: string, now = Date.now()) {
   const boards = await boardsWithPlayer(guestUid);
-  for (const { game, board } of boards) {
+  for (const { game, board, mode } of boards) {
     const order = game.scoring.order;
     const period = periodKey(board, now);
     await db().runTransaction(async (tx) => {
       const [guestEntry, entry, boardDoc, profile] = await Promise.all([
-        tx.get(entryRef(game.gameId, board, guestUid)),
-        tx.get(entryRef(game.gameId, board, uid)),
-        tx.get(boardRef(game.gameId, board)),
+        tx.get(entryRef(game.gameId, board, guestUid, mode)),
+        tx.get(entryRef(game.gameId, board, uid, mode)),
+        tx.get(boardRef(game.gameId, board, mode)),
         tx.get(db().doc(`users/${uid}`)),
       ]);
       const moved = guestEntry.data() as (Entry & { continued?: boolean }) | undefined;
@@ -327,34 +352,37 @@ export async function moveScores(guestUid: string, uid: string, now = Date.now()
 }
 
 /**
- * Weekly job (Monday 09:00 UTC): archives every season board still holding last week's list,
- * starts the new season and deletes entries from finished seasons. Returns the archived count.
+ * Weekly job (Monday 09:00 UTC): archives every season board still holding last week's list
+ * (mode boards included), starts the new season and deletes entries from finished seasons.
+ * Returns the archived count.
  */
 export async function closeSeasons(now = Date.now()): Promise<number> {
   const current = periodKey('season', now);
   let archived = 0;
   for (const game of leaderboardGames()) {
-    const ref = boardRef(game.gameId, 'season');
-    const closed = await db().runTransaction(async (tx) => {
-      const boardDoc = await tx.get(ref);
-      const stale = staleSeason('season', boardDoc.data(), now);
-      if (!stale) return false;
-      const archive = await tx.get(archiveRef(game.gameId, stale));
-      if (!archive.exists) {
-        writeArchive(tx, game.gameId, stale, boardDoc.data(), game.scoring.order);
-      }
-      writeBoard(tx, game.gameId, 'season', current, game.scoring.order, []);
-      return true;
-    });
-    if (closed) archived++;
-    await deleteOldEntries(game.gameId, current);
+    for (const mode of game.modes) {
+      const ref = boardRef(game.gameId, 'season', mode);
+      const closed = await db().runTransaction(async (tx) => {
+        const boardDoc = await tx.get(ref);
+        const stale = staleSeason('season', boardDoc.data(), now);
+        if (!stale) return false;
+        const archive = await tx.get(archiveRef(game.gameId, stale, mode));
+        if (!archive.exists) {
+          writeArchive(tx, game.gameId, mode, stale, boardDoc.data(), game.scoring.order);
+        }
+        writeBoard(tx, game.gameId, mode, 'season', current, game.scoring.order, []);
+        return true;
+      });
+      if (closed) archived++;
+      await deleteOldEntries(game.gameId, mode, current);
+    }
   }
   return archived;
 }
 
-async function deleteOldEntries(gameId: string, current: string) {
+async function deleteOldEntries(gameId: string, mode: ModeId, current: string) {
   const old = db()
-    .collection(`leaderboards/${gameId}/boards/season/entries`)
+    .collection(`leaderboards/${gameId}/boards/${boardDocKey('season', mode)}/entries`)
     .where('periodKey', '<', current)
     .limit(400);
   for (;;) {
@@ -363,6 +391,6 @@ async function deleteOldEntries(gameId: string, current: string) {
     const batch = db().batch();
     page.docs.forEach((doc) => batch.delete(doc.ref));
     await batch.commit();
-    logger.info('Deleted finished season entries', { gameId, count: page.size });
+    logger.info('Deleted finished season entries', { gameId, mode, count: page.size });
   }
 }

@@ -1,5 +1,6 @@
 import { readCharacterId, type CharacterId } from './characters';
 import type { ScoreOrder } from './library';
+import type { ModeBoard } from './manifest';
 import { MAX_LEVEL } from './progress';
 
 // Leaderboard rules shared by the Cloud Functions (which write the boards) and the web app
@@ -45,6 +46,46 @@ export function rowLevel(row: Pick<BoardRow, 'level'>): number | null {
 /** A row's character, or null when it has none (an old row, no choice, or a retired id). */
 export function rowCharacter(row: Pick<BoardRow, 'characterId'>): CharacterId | null {
   return readCharacterId(row.characterId);
+}
+
+/**
+ * Mode boards (docs/adr/0032-mode-boards.md). A game may declare 2 to 4 `boards` in its manifest;
+ * the first is its default board and keeps today's documents (`season`, `all`), every other board
+ * has its own pair (`season_<id>`, `all_<id>`) beside them, with their own entries and season
+ * archives (`<seasonKey>_<id>`). `null` stands for the default board everywhere.
+ */
+export type ModeId = string | null;
+
+/** Separates a board's period from its mode in document ids; never part of a mode id. */
+const MODE_SEPARATOR = '_';
+
+/** The id of a board document under leaderboards/{gameId}/boards/. */
+export function boardDocKey(board: BoardKey, mode: ModeId = null): string {
+  return mode ? `${board}${MODE_SEPARATOR}${mode}` : board;
+}
+
+/** The id of a season archive under leaderboards/{gameId}/seasons/. */
+export function seasonArchiveKey(season: string, mode: ModeId = null): string {
+  return mode ? `${season}${MODE_SEPARATOR}${mode}` : season;
+}
+
+/** The game's boards as mode ids, the default board (null) first; [null] without `boards`. */
+export function gameModes(boards: readonly Pick<ModeBoard, 'id'>[] | undefined): ModeId[] {
+  return [null, ...(boards ?? []).slice(1).map((board) => board.id)];
+}
+
+/**
+ * The board a run belongs to (protocol 2.9, GHA_END `board`): a known board other than the
+ * first, or null for the default board. A missing, malformed or unknown id is the default board,
+ * so older games and games without boards behave as before.
+ */
+export function resolveModeBoard(
+  boards: readonly Pick<ModeBoard, 'id'>[] | undefined,
+  requested: unknown,
+): ModeId {
+  if (!boards || typeof requested !== 'string') return null;
+  const index = boards.findIndex((board) => board.id === requested);
+  return index > 0 ? boards[index]!.id : null;
 }
 
 /** The board document: one read shows a whole board. */
@@ -101,7 +142,7 @@ export function previousSeasonKey(now: number): string {
   return seasonKey(seasonStart(now) - 1);
 }
 
-/** The current period of a board. */
+/** The current period of a board (the same for every mode board). */
 export function periodKey(board: BoardKey, now: number): string {
   return board === 'season' ? seasonKey(now) : ALL_TIME_PERIOD;
 }
